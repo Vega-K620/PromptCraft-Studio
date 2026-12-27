@@ -11,6 +11,10 @@ import {
   FileCode2,
   Camera,
   Check,
+  ImageUp,
+  Sun,
+  Moon,
+  Keyboard,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useEditorStore } from '@/stores/editor'
@@ -33,12 +37,22 @@ let quickSnapTimer: ReturnType<typeof setTimeout> | null = null
 const allCollapsed = ref(false)
 
 async function handleQuickSnapshot() {
-  await workspace.createSnapshot()
+  const snap = await workspace.createSnapshot()
   quickSnapSaved.value = true
+  app.showToast(`已保存快照「${snap.name}」`, 'success')
   if (quickSnapTimer) clearTimeout(quickSnapTimer)
   quickSnapTimer = setTimeout(() => {
     quickSnapSaved.value = false
   }, 1800)
+}
+
+function handleToggleTheme() {
+  app.toggleTheme()
+  app.showToast(
+    app.theme === 'dark' ? '已切换至 OLED 暗色工作台主题' : '已切换至明亮高对比工作台主题',
+    'info',
+    1800,
+  )
 }
 
 function handleToggleCollapseAll() {
@@ -156,146 +170,190 @@ function handleClearClick() {
     </nav>
 
     <!-- Right: Contextual Stats + Quick Actions -->
-    <div v-if="app.activeView === 'prompt'" class="flex items-center gap-2 shrink-0">
-      <div
-        class="hidden xl:flex items-center gap-2.5 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
-      >
-        <span>
-          词库 <strong class="text-slate-200">{{ catalog.danbooruIndex.length }}</strong>
-        </span>
-        <span class="text-slate-600">|</span>
-        <span>
-          激活 <strong class="text-emerald-400">{{ editor.documentStats.activeTokens }}</strong>
-        </span>
-        <span v-if="editor.documentStats.mutedTokens > 0">
-          静音 <strong class="text-amber-400">{{ editor.documentStats.mutedTokens }}</strong>
-        </span>
-      </div>
-
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Global Import PNG / Smart Text Button -->
       <button
         type="button"
-        class="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors duration-150"
-        :class="
-          quickSnapSaved
-            ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-            : 'border-slate-700/70 bg-[#1E293B] text-slate-300 hover:border-emerald-500/60 hover:text-emerald-300'
-        "
-        title="快速保存当前提示词与参数为一版历史快照"
-        @click="handleQuickSnapshot"
+        class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/12 px-2 sm:px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition-colors duration-150 hover:bg-emerald-500/20 hover:text-emerald-200"
+        title="导入 ComfyUI PNG 元数据或外部纯文本智能拆块 (Ctrl+I)"
+        aria-label="导入 PNG 或文本"
+        @click="app.openImportModal('png')"
       >
-        <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
-        <Camera v-else class="h-3.5 w-3.5 shrink-0" />
-        <span class="hidden md:inline">{{ quickSnapSaved ? '已快照' : '打快照' }}</span>
+        <ImageUp class="h-3.5 w-3.5 shrink-0" />
+        <span class="hidden md:inline">导入 PNG/文本</span>
+      </button>
+
+      <template v-if="app.activeView === 'prompt'">
+        <div
+          class="hidden 2xl:flex items-center gap-2 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
+        >
+          <span>
+            词库 <strong class="text-slate-200">{{ catalog.danbooruIndex.length }}</strong>
+          </span>
+          <span class="text-slate-600">|</span>
+          <span>
+            激活 <strong class="text-emerald-400">{{ editor.documentStats.activeTokens }}</strong>
+          </span>
+          <span v-if="editor.documentStats.mutedTokens > 0">
+            静音 <strong class="text-amber-400">{{ editor.documentStats.mutedTokens }}</strong>
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors duration-150"
+          :class="
+            quickSnapSaved
+              ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+              : 'border-slate-700/70 bg-[#1E293B] text-slate-300 hover:border-emerald-500/60 hover:text-emerald-300'
+          "
+          title="快速保存当前提示词与参数为一版历史快照 (Ctrl+Shift+S)"
+          aria-label="快速打快照"
+          @click="handleQuickSnapshot"
+        >
+          <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
+          <Camera v-else class="h-3.5 w-3.5 shrink-0" />
+          <span class="hidden xl:inline">{{ quickSnapSaved ? '已快照' : '打快照' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs font-medium text-slate-200 transition-colors duration-150 hover:border-emerald-500/50 hover:text-emerald-300"
+          title="载入一组标准 Illustrious 正负面起手词，快速体验选词、冲突与输出"
+          aria-label="载入起手模板"
+          @click="editor.loadStarterTemplate()"
+        >
+          <Sparkles class="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+          <span class="hidden lg:inline">起手模板</span>
+        </button>
+
+        <button
+          type="button"
+          class="hidden sm:inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
+          title="折叠或展开全部分区"
+          aria-label="折叠或展开全部分区"
+          @click="handleToggleCollapseAll"
+        >
+          <ChevronsUpDown class="h-3.5 w-3.5 shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          class="hidden sm:inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
+          title="恢复默认 8 大分区输出语序"
+          aria-label="恢复默认分区语序"
+          @click="editor.resetZoneOrder()"
+        >
+          <RotateCcw class="h-3.5 w-3.5 shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors duration-150"
+          :class="
+            confirmClear
+              ? 'border-red-500 bg-red-500/20 text-red-200'
+              : 'border-slate-700/70 bg-[#1E293B] text-slate-300 hover:border-red-500/50 hover:text-red-300'
+          "
+          :title="confirmClear ? '再次点击确认清空全部已选词条' : '清空全部已选词条'"
+          :aria-label="confirmClear ? '再次点击确认清空全部已选词条' : '清空全部已选词条'"
+          @click="handleClearClick"
+        >
+          <Trash2 class="h-3.5 w-3.5 shrink-0" />
+          <span class="hidden lg:inline">{{ confirmClear ? '确认清空' : '清空' }}</span>
+        </button>
+      </template>
+
+      <template v-else-if="app.activeView === 'params'">
+        <div
+          class="hidden 2xl:flex items-center gap-2 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
+        >
+          <span class="text-emerald-300">
+            {{ paramsStore.params.width }}×{{ paramsStore.params.height }}
+          </span>
+          <span class="text-slate-600">|</span>
+          <span>{{ paramsStore.params.steps }}s</span>
+          <span class="text-slate-600">|</span>
+          <span>CFG {{ paramsStore.params.cfg.toFixed(1) }}</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-sky-300">{{ paramsStore.params.sampler }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors duration-150"
+          :class="
+            quickSnapSaved
+              ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+              : 'border-slate-700/70 bg-[#1E293B] text-slate-300 hover:border-emerald-500/60 hover:text-emerald-300'
+          "
+          title="快速保存当前提示词与参数为一版历史快照 (Ctrl+Shift+S)"
+          aria-label="快速打快照"
+          @click="handleQuickSnapshot"
+        >
+          <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
+          <Camera v-else class="h-3.5 w-3.5 shrink-0" />
+          <span class="hidden lg:inline">{{ quickSnapSaved ? '已快照' : '打快照' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#1E293B] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors duration-150 hover:border-emerald-500/50 hover:text-emerald-300"
+          title="恢复 Illustrious 默认 ComfyUI 采样参数"
+          aria-label="恢复默认参数"
+          @click="paramsStore.resetToDefaults()"
+        >
+          <RotateCcw class="h-3.5 w-3.5 shrink-0" />
+          <span class="hidden lg:inline">恢复默认参数</span>
+        </button>
+      </template>
+
+      <template v-else>
+        <div
+          class="hidden 2xl:flex items-center gap-2 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
+        >
+          <span>
+            快照 <strong class="text-emerald-400">{{ workspace.snapshots.length }}</strong>
+          </span>
+          <span class="text-slate-600">|</span>
+          <span>
+            预设 <strong class="text-sky-300">{{ workspace.presets.length }}</strong>
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-md bg-[#22C55E] px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-emerald-400"
+          title="快速捕获当前工作区快照 (Ctrl+Shift+S)"
+          aria-label="立即打快照"
+          @click="handleQuickSnapshot"
+        >
+          <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
+          <Camera v-else class="h-3.5 w-3.5 shrink-0" />
+          <span class="hidden sm:inline">{{ quickSnapSaved ? '已捕获' : '立即打快照' }}</span>
+        </button>
+      </template>
+
+      <!-- Global Shortcuts & Theme Toggle -->
+      <button
+        type="button"
+        class="hidden sm:inline-flex items-center justify-center rounded-md border border-slate-700/70 bg-[#1E293B] p-1.5 text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
+        title="快捷键与高效操作指南 (?)"
+        aria-label="快捷键指南"
+        @click="app.openShortcutsModal()"
+      >
+        <Keyboard class="h-3.5 w-3.5 shrink-0" />
       </button>
 
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition-colors duration-150 hover:bg-emerald-500/20 hover:text-emerald-200"
-        title="载入一组标准 Illustrious 正负面起手词，快速体验选词、冲突与输出"
-        @click="editor.loadStarterTemplate()"
+        class="inline-flex items-center justify-center rounded-md border border-slate-700/70 bg-[#1E293B] p-1.5 text-slate-300 transition-colors duration-150 hover:border-emerald-500/60 hover:text-emerald-300"
+        :title="app.theme === 'dark' ? '切换至明亮主题' : '切换至 OLED 暗色主题'"
+        :aria-label="app.theme === 'dark' ? '切换至明亮主题' : '切换至 OLED 暗色主题'"
+        @click="handleToggleTheme"
       >
-        <Sparkles class="h-3.5 w-3.5 shrink-0" />
-        <span class="hidden sm:inline">起手模板</span>
-      </button>
-
-      <button
-        type="button"
-        class="hidden sm:inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
-        title="折叠或展开全部分区"
-        @click="handleToggleCollapseAll"
-      >
-        <ChevronsUpDown class="h-3.5 w-3.5 shrink-0" />
-      </button>
-
-      <button
-        type="button"
-        class="hidden sm:inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
-        title="恢复默认 8 大分区输出语序"
-        @click="editor.resetZoneOrder()"
-      >
-        <RotateCcw class="h-3.5 w-3.5 shrink-0" />
-      </button>
-
-      <button
-        type="button"
-        class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150"
-        :class="
-          confirmClear
-            ? 'border-red-500 bg-red-500/20 text-red-200'
-            : 'border-slate-700/70 bg-[#1E293B] text-slate-300 hover:border-red-500/50 hover:text-red-300'
-        "
-        :title="confirmClear ? '再次点击确认清空全部已选词条' : '清空全部已选词条'"
-        @click="handleClearClick"
-      >
-        <Trash2 class="h-3.5 w-3.5 shrink-0" />
-        <span class="hidden sm:inline">{{ confirmClear ? '确认清空' : '清空' }}</span>
-      </button>
-    </div>
-
-    <div v-else-if="app.activeView === 'params'" class="flex items-center gap-2 shrink-0">
-      <div
-        class="hidden xl:flex items-center gap-2.5 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
-      >
-        <span class="text-emerald-300">
-          {{ paramsStore.params.width }}×{{ paramsStore.params.height }}
-        </span>
-        <span class="text-slate-600">|</span>
-        <span>{{ paramsStore.params.steps }}s</span>
-        <span class="text-slate-600">|</span>
-        <span>CFG {{ paramsStore.params.cfg.toFixed(1) }}</span>
-        <span class="text-slate-600">|</span>
-        <span class="text-sky-300">{{ paramsStore.params.sampler }}</span>
-      </div>
-
-      <button
-        type="button"
-        class="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors duration-150"
-        :class="
-          quickSnapSaved
-            ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-            : 'border-slate-700/70 bg-[#1E293B] text-slate-300 hover:border-emerald-500/60 hover:text-emerald-300'
-        "
-        title="快速保存当前提示词与参数为一版历史快照"
-        @click="handleQuickSnapshot"
-      >
-        <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
-        <Camera v-else class="h-3.5 w-3.5 shrink-0" />
-        <span class="hidden sm:inline">{{ quickSnapSaved ? '已快照' : '打快照' }}</span>
-      </button>
-
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#1E293B] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors duration-150 hover:border-emerald-500/50 hover:text-emerald-300"
-        title="恢复 Illustrious 默认 ComfyUI 采样参数"
-        @click="paramsStore.resetToDefaults()"
-      >
-        <RotateCcw class="h-3.5 w-3.5 shrink-0" />
-        <span class="hidden sm:inline">恢复默认参数</span>
-      </button>
-    </div>
-
-    <div v-else class="flex items-center gap-2 shrink-0">
-      <div
-        class="hidden xl:flex items-center gap-2.5 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
-      >
-        <span>
-          快照 <strong class="text-emerald-400">{{ workspace.snapshots.length }}</strong>
-        </span>
-        <span class="text-slate-600">|</span>
-        <span>
-          预设 <strong class="text-sky-300">{{ workspace.presets.length }}</strong>
-        </span>
-      </div>
-
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-md bg-[#22C55E] px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-emerald-400"
-        title="快速捕获当前工作区快照"
-        @click="handleQuickSnapshot"
-      >
-        <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
-        <Camera v-else class="h-3.5 w-3.5 shrink-0" />
-        <span class="hidden sm:inline">{{ quickSnapSaved ? '已捕获' : '立即打快照' }}</span>
+        <Sun v-if="app.theme === 'dark'" class="h-3.5 w-3.5 shrink-0" />
+        <Moon v-else class="h-3.5 w-3.5 shrink-0" />
       </button>
     </div>
   </header>

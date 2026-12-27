@@ -1,6 +1,21 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { BookOpen, Layers, Terminal } from 'lucide-vue-next'
+import {
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+} from 'vue'
+import {
+  BookOpen,
+  Layers,
+  Terminal,
+  ImageUp,
+  CheckCircle2,
+  Info,
+  AlertTriangle,
+  X,
+} from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useCatalogStore } from '@/stores/catalog'
 import { useParamsStore } from '@/stores/params'
@@ -12,6 +27,14 @@ import OutputPanel from '@/components/OutputPanel.vue'
 import ParamsWorkbench from '@/components/params/ParamsWorkbench.vue'
 import DebugWorkbench from '@/components/debug/DebugWorkbench.vue'
 
+// Lazy-load modal dialogs per Vue 3 performance best practices
+const ImportModal = defineAsyncComponent(
+  () => import('@/components/import/ImportModal.vue'),
+)
+const ShortcutsHelpModal = defineAsyncComponent(
+  () => import('@/components/ShortcutsHelpModal.vue'),
+)
+
 const app = useAppStore()
 const catalog = useCatalogStore()
 const paramsStore = useParamsStore()
@@ -20,13 +43,165 @@ const workspace = useWorkspaceStore()
 // Responsive mobile/tablet pane switcher for prompt view (desktop >= lg shows all 3 columns)
 const mobilePane = ref<'catalog' | 'board' | 'output'>('board')
 
+// Global drag-and-drop overlay state for ComfyUI PNG files
+const globalFileDragActive = ref(false)
+let globalDragDepth = 0
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName.toLowerCase()
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return true
+  return target.isContentEditable
+}
+
+async function focusCatalogSearch() {
+  app.setActiveView('prompt')
+  mobilePane.value = 'catalog'
+  await nextTick()
+  const input = document.getElementById('catalog-search-input')
+  if (input instanceof HTMLInputElement) {
+    input.focus()
+    input.select()
+  }
+}
+
+function handleGlobalKeydown(event: KeyboardEvent) {
+  const mod = event.ctrlKey || event.metaKey
+  const key = event.key.toLowerCase()
+
+  // Ctrl/Cmd + K -> Focus catalog search
+  if (mod && !event.shiftKey && !event.altKey && key === 'k') {
+    event.preventDefault()
+    if (app.importModalOpen) app.closeImportModal()
+    if (app.shortcutsModalOpen) app.closeShortcutsModal()
+    void focusCatalogSearch()
+    return
+  }
+
+  // Ctrl/Cmd + I -> Open PNG / Smart Text Import modal
+  if (mod && !event.shiftKey && !event.altKey && key === 'i') {
+    event.preventDefault()
+    app.openImportModal('png')
+    return
+  }
+
+  // Ctrl/Cmd + Shift + S -> Quick capture snapshot
+  if (mod && event.shiftKey && !event.altKey && key === 's') {
+    event.preventDefault()
+    void workspace.createSnapshot().then((snap) => {
+      app.showToast(`已捕获历史快照「${snap.name}」`, 'success')
+    })
+    return
+  }
+
+  // Alt + 1 / 2 / 3 -> Switch top-level workspace views
+  if (event.altKey && !mod && !event.shiftKey) {
+    if (event.key === '1') {
+      event.preventDefault()
+      app.setActiveView('prompt')
+      return
+    }
+    if (event.key === '2') {
+      event.preventDefault()
+      app.setActiveView('params')
+      return
+    }
+    if (event.key === '3') {
+      event.preventDefault()
+      app.setActiveView('debug')
+      return
+    }
+  }
+
+  // Non-editable single-key shortcuts
+  if (!mod && !event.altKey && !isEditableElement(event.target)) {
+    if (event.key === '/' && !app.importModalOpen && !app.shortcutsModalOpen) {
+      event.preventDefault()
+      void focusCatalogSearch()
+      return
+    }
+    if (event.key === '?') {
+      event.preventDefault()
+      if (app.shortcutsModalOpen) {
+        app.closeShortcutsModal()
+      } else {
+        app.openShortcutsModal()
+      }
+      return
+    }
+  }
+}
+
+function isFileDragEvent(event: DragEvent): boolean {
+  const types = event.dataTransfer?.types
+  if (!types) return false
+  return Array.from(types).includes('Files')
+}
+
+function handleWindowDragEnter(event: DragEvent) {
+  if (!isFileDragEvent(event)) return
+  event.preventDefault()
+  globalDragDepth += 1
+  globalFileDragActive.value = true
+}
+
+function handleWindowDragOver(event: DragEvent) {
+  if (!isFileDragEvent(event)) return
+  event.preventDefault()
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'copy'
+  }
+}
+
+function handleWindowDragLeave(event: DragEvent) {
+  if (!isFileDragEvent(event)) return
+  globalDragDepth = Math.max(0, globalDragDepth - 1)
+  if (globalDragDepth === 0) {
+    globalFileDragActive.value = false
+  }
+}
+
+function handleWindowDrop(event: DragEvent) {
+  if (!isFileDragEvent(event)) return
+  event.preventDefault()
+  globalDragDepth = 0
+  globalFileDragActive.value = false
+
+  const files = event.dataTransfer?.files
+  if (!files || files.length === 0) return
+
+  const pngFile = Array.from(files).find(
+    (f) => f.type === 'image/png' || f.name.toLowerCase().endsWith('.png'),
+  )
+
+  if (pngFile) {
+    app.openImportModal('png', pngFile)
+  } else {
+    app.showToast('请拖入 ComfyUI 生成的 .png 图片文件以反解析元数据', 'warning')
+  }
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', handleGlobalKeydown)
+  window.addEventListener('dragenter', handleWindowDragEnter)
+  window.addEventListener('dragover', handleWindowDragOver)
+  window.addEventListener('dragleave', handleWindowDragLeave)
+  window.addEventListener('drop', handleWindowDrop)
+
   await Promise.all([
     catalog.loadCatalogs(),
     paramsStore.loadKnowledgeBase(),
     workspace.hydrateFromStorage(),
   ])
   workspace.enableAutoSave()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown)
+  window.removeEventListener('dragenter', handleWindowDragEnter)
+  window.removeEventListener('dragover', handleWindowDragOver)
+  window.removeEventListener('dragleave', handleWindowDragLeave)
+  window.removeEventListener('drop', handleWindowDrop)
 })
 </script>
 
@@ -35,9 +210,10 @@ onMounted(async () => {
     <WorkbenchHeader />
 
     <!-- View 1: Structured Prompt Workbench (v-show preserves scroll & editing state losslessly) -->
-    <div
+    <main
       v-show="app.activeView === 'prompt'"
       class="flex flex-1 min-h-0 flex-col overflow-hidden"
+      aria-label="结构化提示词编排工作台"
     >
       <!-- Mobile / Tablet Pane Switcher (< lg) -->
       <div
@@ -98,12 +274,72 @@ onMounted(async () => {
           :class="mobilePane === 'output' ? 'flex' : 'hidden lg:flex'"
         />
       </div>
-    </div>
+    </main>
 
     <!-- View 2: ComfyUI Generation Parameters Visual Guide -->
     <ParamsWorkbench v-show="app.activeView === 'params'" />
 
     <!-- View 3: Debug, Preset Library & Snapshot A/B Diff Workbench -->
     <DebugWorkbench v-show="app.activeView === 'debug'" />
+
+    <!-- Global PNG Drag-and-Drop Overlay -->
+    <div
+      v-if="globalFileDragActive && !app.importModalOpen"
+      class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-6"
+    >
+      <div
+        class="flex max-w-md flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-emerald-400 bg-[#131B2E]/95 px-8 py-10 text-center shadow-2xl"
+      >
+        <div
+          class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-400"
+        >
+          <ImageUp class="h-7 w-7" />
+        </div>
+        <p class="text-base font-semibold text-slate-50">
+          松开鼠标解析 ComfyUI PNG 元数据
+        </p>
+        <p class="text-xs text-slate-300">
+          纯本地反解析 <code class="font-mono text-emerald-300">prompt</code> / <code class="font-mono text-emerald-300">workflow</code> 节点图，自动提取词条与采样参数
+        </p>
+      </div>
+    </div>
+
+    <!-- Lazy-Loaded Import & Shortcuts Modals -->
+    <ImportModal v-if="app.importModalOpen" />
+    <ShortcutsHelpModal v-if="app.shortcutsModalOpen" />
+
+    <!-- Accessible Global Status Toast -->
+    <div
+      v-if="app.toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-4 right-4 z-50 flex max-w-sm items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-xl"
+      :class="
+        app.toast.tone === 'warning'
+          ? 'border-amber-500/50 bg-[#1B2336] text-amber-200'
+          : app.toast.tone === 'info'
+            ? 'border-sky-500/50 bg-[#1B2336] text-sky-200'
+            : 'border-emerald-500/50 bg-[#1B2336] text-emerald-200'
+      "
+    >
+      <AlertTriangle
+        v-if="app.toast.tone === 'warning'"
+        class="h-4 w-4 shrink-0 text-amber-400"
+      />
+      <Info
+        v-else-if="app.toast.tone === 'info'"
+        class="h-4 w-4 shrink-0 text-sky-400"
+      />
+      <CheckCircle2 v-else class="h-4 w-4 shrink-0 text-emerald-400" />
+      <span class="leading-snug">{{ app.toast.text }}</span>
+      <button
+        type="button"
+        class="ml-1 rounded p-0.5 text-slate-400 hover:text-slate-100"
+        aria-label="关闭通知"
+        @click="app.dismissToast()"
+      >
+        <X class="h-3.5 w-3.5" />
+      </button>
+    </div>
   </div>
 </template>

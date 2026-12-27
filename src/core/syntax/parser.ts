@@ -20,6 +20,8 @@ export interface ParsePromptResult {
 const WEIGHT_NUMBER_REGEX = /^[+-]?(?:\d+\.?\d*|\.\d+)$/
 const LORA_BLOCK_REGEX =
   /<lora:([^:>]+):([+-]?(?:\d+\.?\d*|\.\d+))(?::[+-]?(?:\d+\.?\d*|\.\d+))?>/gi
+const ANGLE_BLOCK_START_REGEX =
+  /^<(?:lora|lyco|hypernet|embedding):[^,>\n\r]+>/i
 
 function roundParsedWeight(weight: number): number {
   return Math.round(weight * 10000) / 10000
@@ -66,7 +68,7 @@ function splitTopLevelSegments(input: string): string[] {
       else if (ch === ')' && parenDepth > 0) parenDepth -= 1
       else if (ch === '{') braceDepth += 1
       else if (ch === '}' && braceDepth > 0) braceDepth -= 1
-      else if (ch === '<') angleDepth += 1
+      else if (ch === '<' && ANGLE_BLOCK_START_REGEX.test(input.slice(i))) angleDepth += 1
       else if (ch === '>' && angleDepth > 0) angleDepth -= 1
     }
 
@@ -181,7 +183,7 @@ function splitWeightColon(inner: string): { content: string; weight: number } | 
     else if (ch === ')' && parenDepth > 0) parenDepth -= 1
     else if (ch === '{') braceDepth += 1
     else if (ch === '}' && braceDepth > 0) braceDepth -= 1
-    else if (ch === '<') angleDepth += 1
+    else if (ch === '<' && ANGLE_BLOCK_START_REGEX.test(inner.slice(i))) angleDepth += 1
     else if (ch === '>' && angleDepth > 0) angleDepth -= 1
     else if (
       ch === ':' &&

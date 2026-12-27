@@ -141,3 +141,168 @@ input[type="range"].pc-range::-moz-range-thumb:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================================
+ * High-Contrast Daylight Light Theme (`html[data-theme="light"]`)
+ * Preserves Dark Mode OLED tokens untouched by default, while offering a crisp
+ * WCAG AA/AAA daylight surface palette when toggled.
+ * ============================================================================ */
+html[data-theme="light"] {
+  --pc-background: #F1F5F9;
+  --pc-foreground: #0F172A;
+  --pc-card: #FFFFFF;
+  --pc-card-foreground: #0F172A;
+  --pc-primary: #E2E8F0;
+  --pc-on-primary: #0F172A;
+  --pc-secondary: #CBD5E1;
+  --pc-on-secondary: #0F172A;
+  --pc-muted: #E2E8F0;
+  --pc-muted-foreground: #475569;
+  --pc-border: #CBD5E1;
+  --pc-border-subtle: rgba(148, 163, 184, 0.55);
+  --pc-accent: #16A34A;
+  --pc-on-accent: #FFFFFF;
+}
+
+html[data-theme="light"] body,
+html[data-theme="light"] #app {
+  background-color: var(--pc-background);
+  color: var(--pc-foreground);
+}
+
+/* Light surfaces remapping OLED workbench dark canvas & panel layers */
+html[data-theme="light"] .bg-\[\#0F172A\],
+html[data-theme="light"] .bg-\[\#0F172A\]\/95,
+html[data-theme="light"] .bg-\[\#0F172A\]\/90,
+html[data-theme="light"] .bg-\[\#0F172A\]\/85,
+html[data-theme="light"] .bg-\[\#0F172A\]\/80,
+html[data-theme="light"] .bg-\[\#0F172A\]\/75,
+html[data-theme="light"] .bg-\[\#0F172A\]\/70,
+html[data-theme="light"] .bg-\[\#0F172A\]\/65,
+html[data-theme="light"] .bg-\[\#0F172A\]\/50,
+html[data-theme="light"] .bg-\[\#0F172A\]\/40 {
+  background-color: #F1F5F9 !important;
+}
+
+html[data-theme="light"] .bg-\[\#131B2E\],
+html[data-theme="light"] .bg-\[\#131B2E\]\/95,
+html[data-theme="light"] .bg-\[\#141B2D\] {
+  background-color: #F8FAFC !important;
+}
+
+html[data-theme="light"] .bg-\[\#161F34\],
+html[data-theme="light"] .bg-\[\#172235\] {
+  background-color: #EFF6FF !important;
+}
+
+html[data-theme="light"] .bg-\[\#231926\] {
+  background-color: #FEF2F2 !important;
+}
+
+html[data-theme="light"] .bg-\[\#1B2336\],
+html[data-theme="light"] .bg-\[\#1B2336\]\/90,
+html[data-theme="light"] .bg-\[\#1B2336\]\/80,
+html[data-theme="light"] .bg-\[\#1B2336\]\/70,
+html[data-theme="light"] .bg-\[\#1B2336\]\/50 {
+  background-color: #FFFFFF !important;
+}
+
+html[data-theme="light"] .bg-\[\#1E293B\],
+html[data-theme="light"] .bg-\[\#273449\],
+html[data-theme="light"] .bg-slate-800 {
+  background-color: #E2E8F0 !important;
+}
+
+html[data-theme="light"] .hover\:bg-\[\#1E293B\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#273449\]:hover,
+html[data-theme="light"] .hover\:bg-slate-800:hover {
+  background-color: #CBD5E1 !important;
+}
+
+/* Light theme readable typography */
+html[data-theme="light"] .text-\[\#F8FAFC\],
+html[data-theme="light"] .text-slate-50,
+html[data-theme="light"] .text-slate-100 {
+  color: #0F172A !important;
+}
+
+html[data-theme="light"] .text-slate-200 {
+  color: #1E293B !important;
+}
+
+html[data-theme="light"] .text-slate-300 {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .text-slate-400 {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .text-slate-500 {
+  color: #64748B !important;
+}
+
+html[data-theme="light"] .hover\:text-slate-100:hover,
+html[data-theme="light"] .hover\:text-slate-200:hover {
+  color: #0F172A !important;
+}
+
+/* High-contrast semantic accent text in Light Mode */
+html[data-theme="light"] .text-emerald-200,
+html[data-theme="light"] .text-emerald-300,
+html[data-theme="light"] .text-emerald-400 {
+  color: #15803D !important;
+}
+
+html[data-theme="light"] .text-sky-200,
+html[data-theme="light"] .text-sky-300,
+html[data-theme="light"] .text-sky-400 {
+  color: #0369A1 !important;
+}
+
+html[data-theme="light"] .text-amber-100,
+html[data-theme="light"] .text-amber-200,
+html[data-theme="light"] .text-amber-300,
+html[data-theme="light"] .text-amber-400 {
+  color: #B45309 !important;
+}
+
+html[data-theme="light"] .text-red-200,
+html[data-theme="light"] .text-red-300,
+html[data-theme="light"] .text-red-400 {
+  color: #B91C1C !important;
+}
+
+html[data-theme="light"] .text-violet-200,
+html[data-theme="light"] .text-violet-300,
+html[data-theme="light"] .text-rose-200,
+html[data-theme="light"] .text-rose-300,
+html[data-theme="light"] .text-cyan-200,
+html[data-theme="light"] .text-cyan-300,
+html[data-theme="light"] .text-indigo-200,
+html[data-theme="light"] .text-indigo-300 {
+  color: #1E293B !important;
+}
+
+/* Light borders & range slider track */
+html[data-theme="light"] .border-slate-700,
+html[data-theme="light"] .border-slate-700\/80,
+html[data-theme="light"] .border-slate-700\/70,
+html[data-theme="light"] .border-slate-700\/60,
+html[data-theme="light"] .border-slate-700\/50,
+html[data-theme="light"] .border-slate-600\/80,
+html[data-theme="light"] .border-slate-600\/75,
+html[data-theme="light"] .border-slate-600\/70,
+html[data-theme="light"] .border-slate-600\/60,
+html[data-theme="light"] .border-slate-800 {
+  border-color: rgba(148, 163, 184, 0.55) !important;
+}
+
+html[data-theme="light"] input[type="range"].pc-range {
+  background: #CBD5E1;
+  border-color: #94A3B8;
+}
+
+html[data-theme="light"] .pc-scroll {
+  scrollbar-color: rgba(148, 163, 184, 0.75) transparent;
+}

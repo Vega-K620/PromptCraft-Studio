@@ -134,7 +134,7 @@
 | **Phase 2** | 结构化分区编辑与智能备选词库 | ✅ Done | 调用 `dev_tool/` 确立视觉设计系统与配色 token；构建高质量 `curated-zones.json`（覆盖 8 大分区、高频细分子组与精准互斥/冲突表）与 `danbooru-index.json`（高频离线中英词典）；实现智能备选词库（按区分组、选一消一、冲突置灰 hover 说明、全局中英模糊补全）、8 大分区已选轨道（拖拽分区/词块、±0.05 权重、单 Tag/整组 Mute、动态 `{a\|b}`/`BREAK`/`<lora>` 胶囊）、右侧实时 ComfyUI 输出区（整体复制 + 单分区复制 + 空格/下划线切换）。 |
 | **Phase 3** | ComfyUI 生图参数视觉向导面板 | ✅ Done | 构建 `comfy-params.json` 与 `core/params`；实现生图参数面板（Illustrious 1MP 像素桶/画幅比例计算器 64px 对齐、Steps/CFG/Sampler/Scheduler/Noisy(`denoise` & `s_noise`) 交互控件 + 实时风格影响展示卡 + 画风推荐套餐一键套用 + 参数配置文本一键复制）。严禁加入主观对错说教诊断。 |
 | **Phase 4** | 调试工具集、预设库与本地持久化 | ✅ Done | 接入 Linter 实时提示条（重复词一键去重、正负面冲突定位、CLIP 75-Token 分块可视化条）；实现 IndexedDB 自动持久化与 JSON 全量导入导出；实现预设配方库（提示词片段预设 + 绑定参数的完整方案预设）；实现 `core/diff` 与历史快照管理 / A-B Diff 高亮对比及一键回滚。 |
-| **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ⏳ Next | 实现 `core/png-parser` 与拖拽导入弹窗（解析 ComfyUI PNG 的 `prompt`/`workflow` 元数据、支持多文本节点选择、按词库自动归类至 8 大分区、同步还原采样参数）；支持外部纯文本整段粘贴智能拆块；借助 `dev_tool/` 完成暗/亮主题、键盘可达性与响应式精修；补全端到端回归测试与终版 `README.md`。 |
+| **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ✅ Done | 实现 `core/png-parser` 与拖拽导入弹窗（解析 ComfyUI PNG 的 `prompt`/`workflow` 元数据、支持多文本节点选择、按词库自动归类至 8 大分区、同步还原采样参数）；支持外部纯文本整段粘贴智能拆块；借助 `dev_tool/` 完成暗/亮主题、键盘可达性与响应式精修；补全端到端回归测试与终版 `README.md`。 |
 
 ---
 
@@ -279,3 +279,31 @@
     - 新增纯 TS 领域模块 `src/core/png-parser/`（零 Vue/DOM 依赖，解析 PNG 二进制 `tEXt` / `iTXt` 块、提取 ComfyUI `prompt` API JSON 与 `workflow` 节点图、识别多 `CLIPTextEncode` 文本节点供用户选择、提取 `KSampler` / `EmptyLatentImage` 采样与分辨率参数、并结合 `curated-zones.json` / `danbooru-index.json` 自动将正负面词条智能归类至 8 大标准分区）。
     - 实现拖拽 PNG 导入弹窗与外部纯文本整段粘贴智能拆块入口（复用 `src/core/syntax/parser.ts` 与词库分区映射）。
     - 借助 `dev_tool/ui-ux-pro-max-skill-main/` 完成暗/亮主题切换或高对比精修、键盘可达性、响应式细节打磨、全量回归测试与终版 `README.md` 更新。
+
+### [Phase 5] 2026-12-28 — ComfyUI PNG 反解析导入、外部文本智能拆块与 v1.0 收官打磨
+
+- **设计对齐与反向约束落实**：
+  - 遵循 `dev_tool/ui-ux-pro-max-skill-main/` 检索规范（Vue 3 `defineAsyncComponent` 弹窗懒加载、WCAG 焦点陷阱 / `Esc` 关闭 / 焦点归还触发元素、可见 `:focus-visible` 轮廓、Dark OLED + Daylight Light 高对比度双主题），延续 `#0F172A` / `#1B2336` / `#1E293B` / `#22C55E` 与 `IBM Plex Sans` + `JetBrains Mono` 体系，全量使用 `lucide-vue-next` 图标（零 Emoji），`src/` 零 `dev_tool/` 引入。
+  - 严格坚守客观工具定位与纯前端零耦合约束：PNG 二进制与 zlib 解压完全在纯 TypeScript 内完成，解析与归类过程仅呈现客观节点连线、提取参数与归类置信度，**零主观风格诊断或对错说教**。
+- **完成内容**：
+  1. **纯 TypeScript ComfyUI PNG 元数据反解析引擎与智能归类器（`src/core/png-parser/`，零 Vue/DOM 依赖）**：
+     - `src/core/png-parser/types.ts`：定义 PNG 文本块、多文本节点候选（`ComfyTextNodeCandidate`）、图解析结果（`PngImportParseResult`）与 8 分区归类契约（`ClassifiedTokenItem` / `ClassifiedPromptResult`）。
+     - `src/core/png-parser/inflate.ts`：纯 TS 同步 RFC 1950 (zlib) + RFC 1951 (DEFLATE：存储块、固定/动态霍夫曼树与 LZ77 回溯) 解压器，零外部或 DOM 依赖，在浏览器与 Vitest 中行为完全一致。
+     - `src/core/png-parser/pngChunks.ts`：校验标准 8 字节 PNG 签名，提取 `IHDR` 尺寸及 `tEXt`（UTF-8 优先 + Latin-1 回退）、`iTXt`（支持未压缩与 zlib 压缩）与 `zTXt` 文本块。
+     - `src/core/png-parser/comfyGraph.ts`：实现 `parseComfyPng`，优先解析 ComfyUI `prompt` API JSON 并支持 `workflow` UI JSON 兜底；沿 `KSampler` / `KSamplerAdvanced` / `SamplerCustom` / `SamplerCustomAdvanced` / `CFGGuider` 的 `positive` / `negative` 条件连线向上回溯穿透 `ConditioningCombine` / `StringLiteral` / `StringConcatenate`，列出全部 `CLIPTextEncode` / `CLIPTextEncodeSDXL` (`text_g`/`text_l`) / `StringLiteral` 等文本候选节点供用户自由选择，并同步提取 `EmptyLatentImage` / `EmptySD3LatentImage` 分辨率与采样参数映射为 `ComfyGenParams`（附来源节点与 `checkpoint`/`seed` 元信息）。
+     - `src/core/png-parser/zoneClassifier.ts` & `src/core/png-parser/index.ts`：实现 `classifyComfyPrompts` 与 `buildDocumentFromClassifiedItems`，复用 `parseComfyPrompt`、精选词库（`curated-zones.json`）、高频索引（`danbooru-index.json`）及 Danbooru 词法启发式规则，将正负面词条智能映射至 8 大标准分区，标记 `exact` / `heuristic` / `fallback` 置信度；统一导出于 `src/core/index.ts`。
+     - **顺带修复核心语法解析器边界缺陷（`src/core/syntax/parser.ts`）**：收窄尖括号深度匹配仅针对 `<lora|lyco|hypernet|embedding:...>` 块，彻底消除颜文字（如 `>_<`、`<3`）末尾 `<` 导致后续逗号被误吞的边界问题。
+  2. **拖拽 PNG 导入向导与外部纯文本智能拆块 UI**：
+     - 新增 `src/utils/focusTrap.ts`、`src/components/import/ClassifiedPreviewGrid.vue`、`src/components/import/ImportModal.vue`（经 `defineAsyncComponent` 懒加载）。
+     - 在 `WorkbenchHeader.vue` 提供全视图可达的「导入 PNG/文本 (`Ctrl+I`)」入口，并在 `App.vue` 落地全窗口 `.png` 拖拽蒙层，松手即唤起反解析向导。
+     - **PNG 反解析导入页**：缩略图与 `prompt`/`workflow`/`checkpoint`/`seed` 徽章、多文本节点正/负面自由指定、提取到的 `ComfyGenParams` 预览与「同步覆盖生图参数」选项、8 分区归类预览（支持筛选启发式/回落词、逐词切换目标分区或移除）以及「覆盖导入 / 追加合并（自动去重）」。
+     - **外部文本智能拆块页**：双栏 Positive / Negative 等宽输入（含示例填入与清空），实时联动 `ClassifiedPreviewGrid` 逐词调整分区并一键拆块导入。
+  3. **全局体验打磨、暗/亮主题与键盘可达性**：
+     - 扩展 `src/stores/app.ts`（管理 `dark` / `light` 主题与 `localStorage` 持久化、导入/快捷键弹窗状态与全局 Toast 通知）及 `src/stores/editor.ts`（新增 `importClassifiedItems`，覆盖模式下支持仅覆盖非空极性以保护未导入极性的现有词条）。
+     - 新增 `src/components/ShortcutsHelpModal.vue`，并在 `App.vue` 接入全局快捷键（`Ctrl+K` / `/` 聚焦搜索、`Ctrl+I` 打开导入、`Ctrl+Shift+S` 快速打快照、`Alt+1/2/3` 视图切换、`?` 快捷键指南、`Esc` 关弹窗/清搜索）与 `aria-live="polite"` 状态通知栏。
+     - 在 `src/style.css` 落地完整 `html[data-theme="light"]` 明亮高对比主题覆盖层（默认保持 OLED 暗色工作台原样不变），并完善 `WorkbenchHeader.vue` 与 `CatalogPanel.vue` 的 `aria-label` 与响应式断点。
+  4. **全量回归测试、构建验证与终版文档**：
+     - 新增 `tests/png-parser.test.ts`（含真实二进制 PNG 构造器：`IHDR` + `tEXt` + 压缩/非压缩 `iTXt` + `zTXt` + CRC32，验证 zlib 解压、多节点图连线追踪、SDXL `text_g`/`text_l`、`workflow` 回退与真实双词库 8 分区归类）与 `tests/import-and-theme-store.test.ts`。
+     - `npm run test`：**13/13 测试文件、68/68 用例全部通过**。
+     - `npm run build`（`vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build`）：**严格类型检查与生产构建全部通过**，`ImportModal` 与 `ShortcutsHelpModal` 自动拆分异步 chunk，`src/` 零 `dev_tool/` 引入。
+     - 同步更新终版 [README.md](../README.md) 与 [docs/devlog.md](./devlog.md)，**PromptCraft Studio v1.0 全阶段圆满收官**。

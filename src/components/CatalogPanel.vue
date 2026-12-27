@@ -118,19 +118,29 @@ function handleAddCustomTag() {
           class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
         />
         <input
+          id="catalog-search-input"
           v-model="editor.searchQuery"
           type="text"
           autocomplete="off"
           spellcheck="false"
+          aria-label="中英文词库搜索或输入自定义 Tag"
           placeholder="中英搜索词库 / 别名 / 自定义 Tag（回车添加）"
-          class="w-full rounded-lg border border-slate-600/70 bg-[#0F172A] py-2 pl-8.5 pr-8 text-xs text-slate-100 placeholder:text-slate-400 transition-colors duration-150 focus:border-emerald-400/80 focus:outline-none"
+          class="w-full rounded-lg border border-slate-600/70 bg-[#0F172A] py-2 pl-8.5 pr-12 text-xs text-slate-100 placeholder:text-slate-400 transition-colors duration-150 focus:border-emerald-400/80 focus:outline-none"
           @keydown.enter.prevent="handleAddCustomTag"
+          @keydown.esc.stop="editor.searchQuery = ''"
         />
+        <kbd
+          v-if="!editor.searchQuery"
+          class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-slate-700/80 bg-[#1B2336] px-1.5 py-0.5 font-mono text-[10px] text-slate-400"
+        >
+          /
+        </kbd>
         <button
-          v-if="editor.searchQuery"
+          v-else
           type="button"
           class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-          title="清空搜索"
+          aria-label="清空搜索词"
+          title="清空搜索 (Esc)"
           @click="editor.searchQuery = ''"
         >
           <X class="h-3.5 w-3.5" />

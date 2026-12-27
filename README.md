@@ -1,56 +1,106 @@
 # PromptCraft Studio
 
-> 面向 AI 绘画的结构化提示词编排、生图参数视觉参考与无损调试工作台  
-> 首版深度适配 **Illustrious（SDXL / Danbooru 体系）** 与 **ComfyUI** 语法工作流，并基于可扩展 `PromptProfile` 架构面向未来多模型与多提示词逻辑演进。
+> 面向 AI 绘画的结构化提示词编排、ComfyUI 生图参数视觉向导与无损调试工作台  
+> v1.0 深度适配 **Illustrious（SDXL / Danbooru 体系）** 与 **ComfyUI** 工作流，并基于可扩展 `PromptProfile` 架构面向未来多模型（Pony / Flux / SD3.5）平滑演进。
 
-![Status](https://img.shields.io/badge/Phase-Phase%200%20Planning%20Complete-blue)
+![Version](https://img.shields.io/badge/Version-v1.0.0%20Release-22c55e)
+![Status](https://img.shields.io/badge/Phase-Phase%200--5%20All%20Complete-22c55e)
 ![Stack](https://img.shields.io/badge/Stack-Vue%203%20%2B%20TypeScript%20%2B%20Vite%20%2B%20TailwindCSS-42b883)
 ![Target](https://img.shields.io/badge/Workflow-ComfyUI%20%7C%20Illustrious-orange)
+![Tests](https://img.shields.io/badge/Vitest-13%20Suites%20%7C%2068%20Tests%20Passing-16a34a)
 
 ---
 
-## 项目愿景
+## 项目定位与设计原则
 
-在 ComfyUI 中手写和调试 Illustrious 提示词时，常见痛点集中在四个方面：
-1. **词库组织混乱**：纯文本框堆叠几十上百个 Danbooru Tag，难以管理语序、查找同类型词条或避免逻辑互斥词（如同时写了 `short hair` 和 `long hair`）。
-2. **ComfyUI 语法易错**：角色/作品 Tag 自带括号（如 `rem_(re:zero)`）漏转义会导致权重误解析；下划线与空格格式混杂；多节点分段工作流复制繁琐。
-3. **调词试错成本高**：想排查某组画师词或光影词的影响，只能反复删除粘贴，缺少静音屏蔽、版本快照与差异对比手段。
-4. **参数与风格关系不直观**：分辨率（像素总量对齐 Illustrious 训练桶）、Steps、CFG、Sampler、Scheduler、Noisy（Denoise / 采样噪声）共同决定画面质感，但缺少直观的效果影响参考与绑定存档方式。
+**PromptCraft Studio** 采用 **纯独立本地 Web 工作台（零后端、零 ComfyUI 进程耦合）** 形态，通过剪贴板编译输出、JSON 本地备份、以及纯前端 PNG 二进制元数据反解析与 ComfyUI 协作：
 
-**PromptCraft Studio** 采用 **纯独立本地 Web 工作台（零耦合 ComfyUI 环境）** 方案，将结构化选词、ComfyUI 语法编译、生图参数风格说明、调试快照与 PNG 元数据反解析整合于一体。
+- **客观工具定位**：参数向导仅客观呈现分辨率桶、Steps、CFG、Sampler、Scheduler、Denoise、`s_noise` 对画面线条、色彩、构图与细节的影响及推荐套餐，**不做任何主观的「参数 × 提示词对错诊断或说教」**。
+- **纯静态提示词检查**：Linter 只负责重复词去重、正负面同词冲突定位、括号/花括号语法闭合校验及 CLIP 75-Token 分块估算，不干涉艺术风格选择。
+- **纯本地隐私持久化**：全部词库检索、PNG 反解析、工作区草稿、预设配方与历史快照均在本地浏览器（`IndexedDB` + JSON）中完成。
 
 ---
 
-## 核心特性规划
+## v1.0 已完成核心功能
 
-### 1. 八大标准分区 + 智能备选词库
-- **标准分区轨道**：正面划分 7 大结构化分区（`质量与年代美学`、`人数与镜头景别`、`画师与画风`、`角色与作品`、`外貌与服饰`、`动作/表情/视线`、`场景/光影/氛围`）+ 独立 `负面提示词` 分区；支持折叠与拖拽调整分区最终输出语序。
-- **分区+子组聚类备选池**：备选 Danbooru 词条严格按标准分区归类，并在分区内部按同类型语义细分子组（如发色、发长、发型、瞳色、服饰、景别、时段等）排布。
-- **选一个消失一个**：点选词条进入已选轨道后自动从备选池隐藏；删除后自动还原。
-- **冲突/互斥词自动置灰**：支持互斥单选组（`mutexGroup`）与跨组显式冲突（`conflicts`），选中某词后与其冲突的备选词立即变灰禁止选择并悬停提示原因；将已选词**静音（Mute）或删除**后冲突锁自动释放。
-- **离线 Danbooru 中英检索补全**：全局支持中英文模糊搜索高频词库（含词频热度与分类色标），搜索结果同样遵守隐藏与冲突置灰规则。
+### 1. 八大标准分区 + 智能备选词库（Phase 2）
+- **8 大标准分区轨道**：正面 7 大结构化分区（`quality` 质量与年代美学、`subject` 人数与镜头景别、`artist_style` 画师与画风、`character` 角色与作品、`appearance` 外貌与服饰、`action_expression` 动作/表情/视线、`scene_lighting` 场景/光影/氛围）+ 独立 `negative` 负面提示词；支持折叠、拖拽与按钮重排分区最终输出语序。
+- **内置离线精选词库与检索索引**：
+  - `public/data/curated-zones.json`：274 条精选词条，按 8 大分区 + 细分子组聚类，内置精准互斥单选组（`mutexGroup`）与跨组双向冲突（`conflicts`）。
+  - `public/data/danbooru-index.json`：475 条高频 Danbooru 中英词典与别名，支持离线毫秒级中英文模糊补全。
+- **选一消一 + 冲突置灰 + 静音释放锁**：点选词条进入已选轨道后自动从备选池隐藏；命中互斥或显式冲突的备选词立即灰显禁用并悬停说明冲突来源；将已选词**单条或整组静音（Mute）**后冲突锁立即释放，支持原地无损切换试错。
 
-### 2. 严格遵循 ComfyUI 的提示词语法引擎
-- **智能括号转义**：自动将词条内置括号转义为 `\(...\)`（如 `fate_\(series\)`），反解析粘贴文本时准确区分权重括号 `(tag:1.15)` 与词条括号。
-- **权重精细步进**：支持 `±0.05` 步进、滚轮或直接编辑，权重为 `1.0` 输出裸词，非 `1.0` 输出标准 `(tag:1.15)`。
-- **空格 / 下划线规范切换**：一键切换输出格式，内置颜文字白名单（`>_<`、`^_^`、`:d` 等防误替换）。
-- **动态与扩展语法支持**：支持 ComfyUI 原生动态抽卡 `{a|b|c}`（可视化编辑与单分支静音）、`BREAK` 分段符以及 `<lora:name:weight>` 块。
-- **双模式一键复制**：支持复制完整正/负面文本，也支持**按单个分区单独复制**（完美适配多 `CLIP Text Encode` 分段拼接工作流）。
+### 2. ComfyUI 双向语法引擎（Phase 1 & 2）
+- **智能括号转义与反解析**：自动转义词条内置括号（如 `rem_(re:zero)` → `rem_\(re:zero\)`），反解析时准确区分权重括号 `(tag:1.15)`、简写加权 `((tag))` 与词条内置括号。
+- **权重精细调节**：支持 `±0.05` 步进按钮、滚轮与内联编辑，中性权重 `1.0` 输出裸词。
+- **空格 / 下划线切换 + 颜文字保护**：默认贴合 Illustrious 空格格式，可一键切换下划线；内置白名单保护 `>_<`、`^_^`、`:d` 等颜文字不被破坏。
+- **扩展与动态语法**：可视化编辑 ComfyUI 动态抽卡 `{a|b|c}`（支持单分支静音）、`BREAK` 分段符与 `<lora:name:weight>` 块。
+- **双模式一键复制**：支持完整 Positive / Negative 一键复制，以及适配多 `CLIP Text Encode` 分段工作流的**按单分区独立复制**。
 
-### 3. ComfyUI 生图参数影响可视化与推荐套餐
-- **全参数风格影响直出呈现**：对齐 ComfyUI 原生命名，覆盖 **分辨率与画幅比例**（锚定 Illustrious `~1MP` 训练像素范围与 `64px` 步进对齐）、**Steps**、**CFG**、**Sampler**、**Scheduler**、**Noisy（`denoise` 去噪幅度与采样噪声特性）**，直观展示每个取值区间对线条、色彩、构图、锐度与细节的影响。
-- **画风参数推荐套餐**：内置 Illustrious 常用画风参考套餐（如清爽赛璐璐、华丽厚涂光影、锁种严格对比调词、二阶段高清放大参考），一键套用并附说明。
-- **参数绑定保存**：支持随预设与调试快照一并保存，不做主观对错说教，把画面评判权完全留给实际跑图。
+### 3. ComfyUI 生图参数视觉向导面板（Phase 3）
+- **Illustrious `~1MP` 像素桶计算器**：锚定 `1,048,576 px` 训练预算与 `64px` 潜空间步进对齐，内置 9 组 `~1MP` 标准画幅与 4 组高分/二阶段放大档位，支持可视化画幅比例框、横竖翻转与任意自定义宽高比换算。
+- **全参数风格影响实时展示**：对齐 ComfyUI 原生命名（10 种 Sampler、7 种 Scheduler、Steps、CFG、`denoise`、`s_noise`），实时生成 7 张客观画面影响参考卡。
+- **7 套 Illustrious 画风推荐套餐**：清爽赛璐璐、华丽厚涂光影、锁种严格对比调词、柔光淡彩、高速构图探索、宽屏叙事场景、二阶段高清放大参考，一键套用并支持多格式（文本 / `comfy_json` / 单行速记）复制。
 
-### 4. 无损调试与工作流闭环
-- **单 Tag / 整组静音（Mute）**：不删词即可临时剔除输出，快速排查单个元素对画面的影响。
-- **纯提示词静态检查（Linter）**：跨分区重复词定位与一键去重、正负面同词冲突提醒、未闭合语法校验、CLIP `75 / 150 / 225` Token 分块边界估算。
-- **历史快照（Snapshot）与 A/B Diff 对比**：随时存档当前提示词与参数配置，支持任选两版快照高亮对比增删、权重及参数差异并一键回滚。
-- **ComfyUI PNG 元数据拖拽反解析**：纯前端解析 ComfyUI 生成 PNG 内嵌的 `prompt` / `workflow` 元数据，提取正负面提示词（自动按词库智能归类至对应分区）与采样参数一键还原调试。
-- **纯本地持久化**：浏览器 `IndexedDB` 自动保存 + 全量/单项 JSON 备份导入导出。
+### 4. 无损调试工具集、预设配方库与本地持久化（Phase 4）
+- **实时静态 Linter 与 CLIP 75-Token 分块条**：跨分区/区内重复词一键去重、正负面同词冲突点击定位高亮、语法括号校验，以及 `75 / 150 / 225` CLIP 分块可视化进度条。
+- **预设配方库**：同时支持「纯提示词片段（可勾选指定分区）」与「绑定 `ComfyGenParams` 的完整方案」保存、检索、覆盖套用与增量追加。
+- **历史快照与 A/B Diff 对比**：随时一键打快照，任选两版快照高亮对比分区词条增删、权重/静音/语序变化及生图参数差值，并支持一键回滚。
+- **IndexedDB 自动持久化 + JSON 备份**：300ms 防抖自动保存草稿至本地 `IndexedDB`（不可用时自动安全回退），支持全量工作区与单项预设/快照的 JSON 导入导出。
 
-### 5. 面向未来的可扩展架构
-- 核心层通过 **`PromptProfile`（模型分区 + 语法方言 + 参数配置包）** 解耦：首版内置完整的 `illustrious-comfyui` 配置包，未来可直接扩展 Pony、Flux、SD3.5、自然语言混合提示词等不同提示词逻辑，无需重写底层编辑器与调试引擎。
+### 5. ComfyUI PNG 反解析导入、外部纯文本智能拆块与体验打磨（Phase 5）
+- **纯前端 PNG 二进制元数据反解析（`src/core/png-parser/`）**：纯 TypeScript 解析 PNG `IHDR` / `tEXt` / `iTXt`（内置纯 TS RFC 1950/1951 zlib 解压） / `zTXt` 块，零外部依赖提取 ComfyUI `prompt` API JSON 与 `workflow` UI JSON。
+- **多文本节点选择与参数还原**：自动追踪 `KSampler` / `KSamplerAdvanced` / `SamplerCustom` 连线关系，识别 `CLIPTextEncode`、`CLIPTextEncodeSDXL`、`StringLiteral` 等全部文本节点供自由指定 Positive / Negative，并提取分辨率与采样参数映射为 `ComfyGenParams`。
+- **8 大分区智能归类与外部纯文本拆块**：结合精选词库、Danbooru 索引与 Danbooru 启发式规则，将 PNG 提取词条或直接粘贴的外部 ComfyUI 纯文本自动拆块归类至 8 大标准分区，支持导入前逐词微调目标分区、筛选回落词、覆盖或增量去重导入。
+- **全局交互与无障碍打磨**：支持全窗口拖拽 `.png` 自动唤起解析、OLED 暗色 / 明亮高对比双主题切换、焦点陷阱与 `Esc` 键盘导航以及完整快捷键体系。
+
+---
+
+## 键盘快捷键一览
+
+| 快捷键 | 功能 |
+| :--- | :--- |
+| `Ctrl + K` / `⌘ + K` 或 `/` | 聚焦左侧全局中英文词库搜索框 |
+| `Ctrl + I` / `⌘ + I` | 打开「导入 PNG 元数据 / 外部纯文本智能拆块」向导 |
+| `Ctrl + Shift + S` / `⌘ + Shift + S` | 快速捕获当前提示词与参数为一版历史快照 |
+| `Alt + 1` / `Alt + 2` / `Alt + 3` | 在「提示词编排」「生图参数」「调试与快照」视图间切换 |
+| `?` | 打开 / 关闭快捷键指南弹窗 |
+| `Esc` | 关闭当前弹窗，或在搜索框内清空检索词 |
+| 任意位置拖入 `.png` | 自动唤起 ComfyUI PNG 反解析导入向导 |
+
+---
+
+## 架构与目录结构
+
+```text
+PromptCraft Studio/
+├── docs/
+│   └── devlog.md                      # 全局架构决策、数据契约与 Phase 0–5 完整开发日志
+├── public/
+│   └── data/
+│       ├── curated-zones.json         # 8 大分区 + 细分子组 + 互斥/冲突精选词库 (274 条)
+│       ├── danbooru-index.json        # 离线高频 Danbooru 中英补全索引 (475 条)
+│       └── comfy-params.json          # Illustrious 1MP 像素桶、参数影响库与 7 套画风套餐
+├── src/
+│   ├── core/                          # 纯 TS 领域核心层（零 Vue / DOM 依赖，全量 Vitest 单测）
+│   │   ├── types/                     # 统一数据契约与可扩展 PromptProfile 接口
+│   │   ├── syntax/                    # ComfyUI 双向语法解析/序列化/转义/扩展语法
+│   │   ├── conflict/                  # 选一消一 + mutexGroup & conflicts 冲突计算引擎
+│   │   ├── linter/                    # 重复词、正负面冲突、语法闭合、CLIP 75-Token 估算
+│   │   ├── params/                    # 1MP 像素桶计算器、风格影响映射与多格式摘要
+│   │   ├── diff/                      # 快照 A/B 差异对比引擎
+│   │   └── png-parser/                # 纯 TS zlib/PNG 块读取、ComfyUI 节点图解析与 8 分区归类器
+│   ├── stores/                        # Pinia 状态仓（app / catalog / editor / params / workspace）
+│   ├── components/                    # 模块化前端工作台（编辑器 / 参数向导 / 调试与快照 / PNG 导入）
+│   ├── utils/                         # IndexedDB 持久化、JSON 备份、离线模糊搜索、焦点陷阱与剪贴板
+│   ├── App.vue
+│   ├── main.ts
+│   └── style.css                      # Dark Mode OLED + Daylight Light 主题 Token
+├── tests/                             # 13 组 Vitest 单元测试与集成回归测试（68 用例）
+├── dev_tool/                          # （本地开发期辅助）UI/UX 设计规范库，构建与 Git 严格隔离
+├── README.md
+└── package.json
+```
 
 ---
 
@@ -58,81 +108,56 @@
 
 | 维度 | 选型 |
 | :--- | :--- |
-| 前端框架 | Vue 3 (`<script setup lang="ts">`) + TypeScript (strict) |
-| 构建工具 | Vite |
-| 样式与图标 | TailwindCSS + `lucide-vue-next` |
+| 前端框架 | Vue 3 (`<script setup lang="ts">`) + TypeScript (`strict` + `noUncheckedIndexedAccess`) |
+| 构建与打包 | Vite 6 + `vue-tsc` |
+| 样式与图标 | TailwindCSS v4 + `lucide-vue-next`（全量矢量图标，零 Emoji 按钮） |
 | 状态管理 | Pinia |
-| 数据持久化 | IndexedDB + localStorage + JSON 导入导出 |
+| 本地持久化 | IndexedDB + localStorage + JSON 导入导出 |
 | 单元测试 | Vitest |
 
 ---
 
-## 项目目录结构规划
+## 分阶段路线图完成情况
 
-```text
-lllustrious_helper/
-├── docs/
-│   └── devlog.md                # 全局架构决策、数据契约与分阶段开发日志
-├── public/
-│   └── data/
-│       ├── curated-zones.json   # 8 大分区 + 细分子组 + 互斥/冲突规则精选词库
-│       ├── danbooru-index.json  # 离线高频 Danbooru 中英补全索引
-│       └── comfy-params.json    # Illustrious 分辨率桶、参数影响库与画风套餐
-├── src/
-│   ├── core/                    # 纯 TS 领域核心层（零 UI 依赖，全量 Vitest 单测）
-│   │   ├── types/               # 统一数据契约与 PromptProfile 扩展接口
-│   │   ├── syntax/              # ComfyUI 语法解析/序列化/转义/扩展语法
-│   │   ├── conflict/            # 选一消一 + mutexGroup & conflicts 冲突计算引擎
-│   │   ├── linter/              # 重复词、正负面冲突、语法闭合、75-Token 估算
-│   │   ├── params/              # 1MP 像素桶计算器 & 参数影响/套餐逻辑
-│   │   ├── diff/                # 快照版本 A/B Diff 引擎
-│   │   └── png-parser/          # 纯前端 PNG tEXt/iTXt 解析与 ComfyUI 参数提取
-│   ├── stores/                  # Pinia 状态仓
-│   ├── components/              # 模块化前端工作台组件
-│   ├── utils/                   # IndexedDB 封装、剪贴板、JSON 导入导出
-│   └── App.vue / main.ts
-├── tests/                       # Vitest 单元测试
-├── dev_tool/                    # （本地开发辅助）前端 UI/UX 风格优化技能库，不打包进生产产物
-├── README.md
-└── package.json
-```
+详细设计与每阶段记录见 [docs/devlog.md](./docs/devlog.md)。
 
----
-
-## 分阶段实施路线图
-
-详细设计与每阶段验收颗粒度见 [docs/devlog.md](./docs/devlog.md)。
-
-| 阶段 | 名称 | 状态 | 核心目标 |
+| 阶段 | 名称 | 状态 | 核心交付 |
 | :--- | :--- | :--- | :--- |
-| **Phase 0** | 需求定稿与工程规划 | ✅ 已完成 | 明确项目定位与架构方案，落地 `README.md` 与 `docs/devlog.md` |
-| **Phase 1** | 工程初始化与核心引擎层 | ⏳ 待开工 | 搭建 Vue 3 + TS + Vite + Tailwind + Pinia + Vitest 骨架，完成 `core/types`、`core/syntax`、`core/conflict`、`core/linter` 与全量单测 |
-| **Phase 2** | 结构化分区编辑与智能备选词库 | ⏳ 待开工 | 内置分区/子组/互斥词库与中英补全，实现选一消一、冲突置灰、拖拽排序、静音 Mute、ComfyUI 双模式复制 |
-| **Phase 3** | ComfyUI 生图参数视觉向导面板 | ⏳ 待开工 | 实现 Illustrious `~1MP` 分辨率桶、Steps/CFG/Sampler/Scheduler/Noisy 参数调节、影响说明与风格推荐套餐 |
-| **Phase 4** | 调试工具集、预设库与本地持久化 | ⏳ 待开工 | 接入 Linter 面板与 Token 条、IndexedDB 持久化、JSON 备份、预设配方库与快照 A/B Diff 回滚 |
-| **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ⏳ 待开工 | 实现 PNG 元数据拖拽反解析（含多节点选择与自动分区归类）、外部文本智能拆块、主题完善与全量回归测试 |
+| **Phase 0** | 需求定稿与工程规划 | ✅ Done | 明确产品定位、反向约束、数据契约与 `PromptProfile` 架构 |
+| **Phase 1** | 工程初始化与核心引擎层 | ✅ Done | Vue 3 + TS + Vite + Tailwind + Pinia + Vitest 骨架与 `types` / `syntax` / `conflict` / `linter` 核心引擎 |
+| **Phase 2** | 结构化分区编辑与智能备选词库 | ✅ Done | 274 精选词库 + 475 中英索引、选一消一、冲突置灰、拖拽轨道、Mute 与 ComfyUI 双模式输出 |
+| **Phase 3** | ComfyUI 生图参数视觉向导面板 | ✅ Done | `comfy-params.json` + `core/params`、1MP 像素桶计算器、7 张参数影响卡与 7 套画风套餐 |
+| **Phase 4** | 调试工具集、预设库与本地持久化 | ✅ Done | 实时 Linter 与 75-Token 条、IndexedDB 自动保存、JSON 备份、预设配方库、快照 A/B Diff 回滚 |
+| **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ✅ Done | 纯 TS PNG `tEXt`/`iTXt` 解析器、多节点选择、8 分区智能归类、外部文本拆块、暗/亮双主题与快捷键体系 |
 
 ---
 
-## 本地运行（Phase 1 工程初始化后生效）
+## 本地运行与构建指南
+
+> 环境要求：Node.js 18+（建议 Node.js 20+）
 
 ```bash
-# 安装依赖
+# 1. 安装依赖
 npm install
 
-# 启动本地开发工作台
+# 2. 启动本地开发工作台（默认 Vite 本地端口）
 npm run dev
 
-# 运行核心引擎单元测试
+# 3. 运行全量核心引擎与状态集成测试（13 suites / 68 tests）
 npm run test
 
-# 构建生产静态产物
+# 4. 运行严格 TypeScript 类型检查
+npm run typecheck
+
+# 5. 构建纯静态生产产物（输出至 dist/，可任意本地静态托管）
 npm run build
+
+# 6. 本地预览生产构建结果
+npm run preview
 ```
 
 ---
 
-## 开发协作文档
+## 协作与架构文档
 
-- 开发日志与架构基准：[docs/devlog.md](./docs/devlog.md)
-- 前端 UI/UX 设计辅助工具（本地工作区）：`dev_tool/ui-ux-pro-max-skill-main/`（详见其 `README.zh.md` 与 `AGENTS.md`）
+- 架构决策与全阶段开发日志：[docs/devlog.md](./docs/devlog.md)

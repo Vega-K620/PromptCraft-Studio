@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import {
   DEFAULT_ILLUSTRIOUS_SYNTAX_OPTIONS,
   ILLUSTRIOUS_COMFYUI_PROFILE,
+  buildDocumentFromClassifiedItems,
   createEmptyPromptDocument,
   evaluateCatalogConflicts,
   getZonePolarity,
@@ -13,6 +14,7 @@ import {
   type BreakTokenItem,
   type CatalogConflictResult,
   type CatalogTagState,
+  type ClassifiedTokenItem,
   type CuratedTagEntry,
   type DynamicTokenItem,
   type LintReport,
@@ -841,6 +843,43 @@ export const useEditorStore = defineStore('editor', () => {
     return { appliedTokens }
   }
 
+  function importClassifiedItems(
+    items: readonly ClassifiedTokenItem<ZoneId>[],
+    mode: 'replace' | 'append',
+    options?: { replacePositive?: boolean; replaceNegative?: boolean },
+  ): { appliedTokens: number } {
+    const incomingDoc = buildDocumentFromClassifiedItems(items, profile)
+    if (mode === 'append') {
+      const touchedZones = profile.defaultZoneOrder.filter(
+        (z) => incomingDoc.tracks[z].items.length > 0,
+      )
+      return applyPresetDocument(incomingDoc, 'append', touchedZones)
+    }
+
+    const hasPos = items.some((i) => i.zoneId !== 'negative')
+    const hasNeg = items.some((i) => i.zoneId === 'negative')
+    const replacePositive = options?.replacePositive ?? hasPos
+    const replaceNegative = options?.replaceNegative ?? hasNeg
+
+    const includedZones: ZoneId[] = []
+    if (replacePositive) {
+      for (const z of profile.zones) {
+        if (z.polarity === 'positive') includedZones.push(z.id)
+      }
+    }
+    if (replaceNegative) {
+      includedZones.push('negative')
+    }
+
+    if (includedZones.length === 0) {
+      return { appliedTokens: 0 }
+    }
+    if (includedZones.length === profile.defaultZoneOrder.length) {
+      return applyPresetDocument(incomingDoc, 'replace')
+    }
+    return applyPresetDocument(incomingDoc, 'replace', includedZones)
+  }
+
   // ---------------------------------------------------------------------------
   // Quick starter preset for immediate hands-on workflow
   // ---------------------------------------------------------------------------
@@ -929,6 +968,7 @@ export const useEditorStore = defineStore('editor', () => {
     deduplicateAllTags,
     replaceWorkspaceDocument,
     applyPresetDocument,
+    importClassifiedItems,
     loadStarterTemplate,
   }
 })
