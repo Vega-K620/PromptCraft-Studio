@@ -130,8 +130,8 @@
 | 阶段 | 名称 | 状态 | 严格范围边界与验收标准 |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | 需求定稿与工程规划 | ✅ Done | 产出 `README.md`、`docs/devlog.md`、Phase 0 Pushlog、Phase 1 开工提示词。不写业务代码。 |
-| **Phase 1** | 工程初始化与核心引擎层 | ⏳ Next | 初始化 Vue 3 + TS + Vite + Tailwind + Pinia + Vitest；配好 `.gitignore`（排除 `dev_tool/`、产物等）；实现 `core/types`、`core/syntax`、`core/conflict`、`core/linter` 及 `illustrious-comfyui` Profile 定义；所有核心模块 Vitest 单测 100% 通过；提供一个最小可运行的工程占位页。**不提前实现 Phase 2 的完整编辑器 UI 与词库 JSON**。 |
-| **Phase 2** | 结构化分区编辑与智能备选词库 | ⏳ Planned | 调用 `dev_tool/` 确立视觉设计系统与配色 token；构建高质量 `curated-zones.json`（覆盖 8 大分区、高频细分子组与精准互斥/冲突表）与 `danbooru-index.json`（高频离线中英词典）；实现智能备选词库（按区分组、选一消一、冲突置灰 hover 说明、全局中英模糊补全）、8 大分区已选轨道（拖拽分区/词块、±0.05 权重、单 Tag/整组 Mute、动态 `{a\|b}`/`BREAK`/`<lora>` 胶囊）、右侧实时 ComfyUI 输出区（整体复制 + 单分区复制 + 空格/下划线切换）。 |
+| **Phase 1** | 工程初始化与核心引擎层 | ✅ Done | 初始化 Vue 3 + TS + Vite + Tailwind + Pinia + Vitest；配好 `.gitignore`（排除 `dev_tool/`、产物等）；实现 `core/types`、`core/syntax`、`core/conflict`、`core/linter` 及 `illustrious-comfyui` Profile 定义；所有核心模块 Vitest 单测 100% 通过；提供一个最小可运行的工程占位页。**不提前实现 Phase 2 的完整编辑器 UI 与词库 JSON**。 |
+| **Phase 2** | 结构化分区编辑与智能备选词库 | ⏳ Next | 调用 `dev_tool/` 确立视觉设计系统与配色 token；构建高质量 `curated-zones.json`（覆盖 8 大分区、高频细分子组与精准互斥/冲突表）与 `danbooru-index.json`（高频离线中英词典）；实现智能备选词库（按区分组、选一消一、冲突置灰 hover 说明、全局中英模糊补全）、8 大分区已选轨道（拖拽分区/词块、±0.05 权重、单 Tag/整组 Mute、动态 `{a\|b}`/`BREAK`/`<lora>` 胶囊）、右侧实时 ComfyUI 输出区（整体复制 + 单分区复制 + 空格/下划线切换）。 |
 | **Phase 3** | ComfyUI 生图参数视觉向导面板 | ⏳ Planned | 构建 `comfy-params.json` 与 `core/params`；实现生图参数面板（Illustrious 1MP 像素桶/画幅比例计算器 64px 对齐、Steps/CFG/Sampler/Scheduler/Noisy(`denoise` & `s_noise`) 交互控件 + 实时风格影响展示卡 + 画风推荐套餐一键套用 + 参数配置文本一键复制）。严禁加入主观对错说教诊断。 |
 | **Phase 4** | 调试工具集、预设库与本地持久化 | ⏳ Planned | 接入 Linter 实时提示条（重复词一键去重、正负面冲突定位、CLIP 75-Token 分块可视化条）；实现 IndexedDB 自动持久化与 JSON 全量导入导出；实现预设配方库（提示词片段预设 + 绑定参数的完整方案预设）；实现 `core/diff` 与历史快照管理 / A-B Diff 高亮对比及一键回滚。 |
 | **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ⏳ Planned | 实现 `core/png-parser` 与拖拽导入弹窗（解析 ComfyUI PNG 的 `prompt`/`workflow` 元数据、支持多文本节点选择、按词库自动归类至 8 大分区、同步还原采样参数）；支持外部纯文本整段粘贴智能拆块；借助 `dev_tool/` 完成暗/亮主题、键盘可达性与响应式精修；补全端到端回归测试与终版 `README.md`。 |
@@ -166,3 +166,27 @@
 - **下一阶段（Phase 1）交接要点**：
   - 脚手架初始化时务必配置 `.gitignore` 与编译配置忽略 `dev_tool/`。
   - 重点把 `src/core/types`、`src/core/syntax`、`src/core/conflict`、`src/core/linter` 的边界场景（嵌套权重、已转义与未转义括号混合、颜文字下划线保护、静音释放冲突锁、双向对称冲突、动态语法内分支静音、Token 估算）用 Vitest 单测打牢，为 Phase 2 铺平道路。
+
+### [Phase 1] 2026-12-28 — 工程初始化与核心领域引擎落地
+
+- **完成内容**：
+  1. **工程脚手架初始化与隔离配置**：
+     - 初始化 `Vue 3 (<script setup lang="ts">) + TypeScript (strict + noUncheckedIndexedAccess) + Vite 6 + TailwindCSS v4 (@tailwindcss/vite) + Pinia + lucide-vue-next + Vitest` 工程：`package.json`、`tsconfig.json`、`tsconfig.app.json`、`tsconfig.node.json`、`vite.config.ts`、`index.html`、`src/main.ts`、`src/style.css`、`src/vite-env.d.ts`。
+     - 完善 `.gitignore`，并在 `tsconfig.app.json`、`tsconfig.node.json`、`vite.config.ts`（`optimizeDeps.entries`、`server.watch.ignored`、`server.fs.deny`、`test.exclude`）多处确保 `dev_tool/` 彻底排除在版本控制、监听、类型检查、测试与生产构建之外。
+     - 建立标准分层目录并落地最小占位验证页：`src/stores/app.ts`、`src/components/EngineHealthCard.vue`、`src/utils/id.ts`、`src/App.vue`。
+  2. **纯 TypeScript 核心领域层（`src/core/`，零 Vue/DOM 耦合）**：
+     - **`src/core/types/`**（`models.ts`、`profile.ts`、`profiles.ts`、`index.ts`）：完整落地 `ZoneId`、`PromptTokenItem`（`tag`/`dynamic`/`break`/`lora`）、`ZoneTrack`、`PromptDocument`、`SyntaxOptions`、`CuratedTagEntry`、`CatalogTagState`、`ComfyGenParams`、`LintReport`、`ClipTokenEstimate` 及泛型可扩展接口 `PromptProfile<TZoneId>`；内置 `ILLUSTRIOUS_COMFYUI_PROFILE`（8 大标准分区、~1MP 像素预算、64px 步进、75-Token 分块及默认采样参数）与 `createEmptyPromptDocument` / `getBuiltinPromptProfile` / `listBuiltinPromptProfiles` / `getZonePolarity`。
+     - **`src/core/syntax/`**（`normalize.ts`、`serializer.ts`、`parser.ts`、`index.ts`）：
+       - 实现 `normalizeTagKey`、`isUnderscoreProtectedTag`、`formatTagText`、`formatWeight`、`isDefaultWeight`，内置颜文字与特殊符号白名单及正则保护，支持用户扩展 `preserveUnderscoreWhitelist`。
+       - 实现 `serializeToken`、`serializeTokens`、`serializeZone`、`serializeDocument`：支持内部括号自动转义 `\(...\)` 且防重复转义、权重格式化与中性权重 `1.0` 省略、空格/下划线切换、`{a|b|c}` 单分支静音及单活跃项简化开关、`BREAK` / `<lora:name:weight>` 开关控制、完整正/负面输出与按 `ZoneId` 独立输出（遵循自定义 `zoneOrder` 与整组 Mute）。
+       - 实现 `parseComfyPrompt` 双向解析器：准确区分已转义/未转义词条括号（含 `rem_(re:zero)` 内置冒号防误切）与权重括号；支持 `(tag:1.15)`、简写 `(tag)`（1.1x）、多层嵌套 `((tag))`（`1.1^n`）、多词加权组 `(a, b:1.2)`、动态 `{a|b}`（含外层权重）、逗号或空白/换行分隔的 `BREAK` 以及行内/双权重 `<lora:name:weight[:clip]>`。
+     - **`src/core/conflict/`**（`engine.ts`、`index.ts`）：实现 `evaluateCatalogConflicts` 与 `evaluateZoneCatalogConflicts`，基于 `normalizeTagKey` 且按正/负向极性严格隔离；已选词（无论是否静音）标为 `selected_hidden`；仅激活态（`!token.muted && !track.muted`）触发 `mutexGroup` 与双向对称显式 `conflicts` 锁（含手写词触发对称冲突），标为 `conflicted_disabled` 并附完整 `conflictReasons` 来源；单条静音或整组静音立即释放冲突锁。
+     - **`src/core/linter/`**（`tokenEstimator.ts`、`linter.ts`、`index.ts`）：严格限定纯提示词客观静态检查，实现 `lintRawComfySyntax`、`lintPromptDocument`、`estimateClipTokens`；覆盖同极性跨分区/区内重复词、正负面同词冲突、未闭合/多余括号与花括号（跳过白名单颜文字如 `:)` 防误报）、非法权重、空动态块、异常 LoRA 语法以及剥离权重/LoRA 语法、按动态最坏分支估算并支持 `BREAK` 分块补齐的 CLIP 75-Token 估算器。
+  3. **单元测试与构建验证**：
+     - 编写 `tests/profile.test.ts`、`tests/syntax.test.ts`、`tests/conflict.test.ts`、`tests/linter.test.ts` 共 4 组 28 个测试用例。
+     - `npm run test`（Vitest）：**4/4 文件、28/28 用例全部通过**。
+     - `npm run build`（`vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build`）：**严格类型检查与生产构建全部通过**（Tailwind v4 CSS 正常产出）。
+- **下一阶段（Phase 2）交接要点**：
+  - 动手编写任何 Phase 2 前端组件与样式前，**必须先调用 `dev_tool/ui-ux-pro-max-skill-main/`** 生成 PromptCraft Studio 设计系统与 Vue/Tailwind 规范（参考本文档第 2 节 CLI 命令）。
+  - Phase 2 直接复用 `src/core/` 全部导出（`src/core/index.ts`），重点建设 `public/data/curated-zones.json`、`public/data/danbooru-index.json`、Pinia 编辑器状态仓（`src/stores/`）以及三栏结构化编辑工作台 UI（左侧智能备选词库 + 中央 8 大分区可拖拽轨道 + 右侧实时 ComfyUI 输出区）。
+  - 注：`npm install` 时 npm 11 提示 `lucide-vue-next@0.487.0` 已标记 deprecated 并建议 `@lucide/vue`，当前运行与打包完全正常，后续如需升级图标包可在合适阶段平滑替换。
