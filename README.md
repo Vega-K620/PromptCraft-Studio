@@ -7,7 +7,7 @@
 ![Status](https://img.shields.io/badge/Phase-Phase%200--5%20All%20Complete-22c55e)
 ![Stack](https://img.shields.io/badge/Stack-Vue%203%20%2B%20TypeScript%20%2B%20Vite%20%2B%20TailwindCSS-42b883)
 ![Target](https://img.shields.io/badge/Workflow-ComfyUI%20%7C%20Illustrious-orange)
-![Tests](https://img.shields.io/badge/Vitest-13%20Suites%20%7C%2068%20Tests%20Passing-16a34a)
+![Tests](https://img.shields.io/badge/Vitest-15%20Suites%20%7C%2071%20Tests%20Passing-16a34a)
 
 ---
 
@@ -25,9 +25,10 @@
 
 ### 1. 八大标准分区 + 智能备选词库（Phase 2）
 - **8 大标准分区轨道**：正面 7 大结构化分区（`quality` 质量与年代美学、`subject` 人数与镜头景别、`artist_style` 画师与画风、`character` 角色与作品、`appearance` 外貌与服饰、`action_expression` 动作/表情/视线、`scene_lighting` 场景/光影/氛围）+ 独立 `negative` 负面提示词；支持折叠、拖拽与按钮重排分区最终输出语序。
-- **内置离线精选词库与检索索引**：
+- **内置离线精选词库与 12.9 万全量检索索引**：
   - `public/data/curated-zones.json`：274 条精选词条，按 8 大分区 + 细分子组聚类，内置精准互斥单选组（`mutexGroup`）与跨组双向冲突（`conflicts`）。
-  - `public/data/danbooru-index.json`：475 条高频 Danbooru 中英词典与别名，支持离线毫秒级中英文模糊补全。
+  - `public/data/danbooru-full.tsv.gz`：**128,993 条**紧凑 Gzip 压缩离线 Danbooru 中英词库（含 82,450 中文释义、49,884 画师、37,506 角色、7,336 作品与 33,669 通用词条，仅 4.10 MB），配合 `shallowRef` 扁平预编译索引支持毫秒级中英模糊搜索与类别筛选（并保留 475 条 `danbooru-index.json` 种子兜底）。
+- **树状文件目录浏览器 + NSFW (18+) 专项卡片**：左侧词库采用默认全折叠的多级文件树结构（按 8 大分区、精选互斥库、热门 Top 榜单与 A-Z 目录分组，支持「仅中文」过滤、目录内搜索与渐进分页）；内置默认锁定的 **NSFW (18+) 专项分类卡片**，需显式勾选满 18 周岁后解锁，汇总 5 大类成人向提示词并自动归入标准分区。
 - **选一消一 + 冲突置灰 + 静音释放锁**：点选词条进入已选轨道后自动从备选池隐藏；命中互斥或显式冲突的备选词立即灰显禁用并悬停说明冲突来源；将已选词**单条或整组静音（Mute）**后冲突锁立即释放，支持原地无损切换试错。
 
 ### 2. ComfyUI 双向语法引擎（Phase 1 & 2）
@@ -79,7 +80,8 @@ PromptCraft Studio/
 ├── public/
 │   └── data/
 │       ├── curated-zones.json         # 8 大分区 + 细分子组 + 互斥/冲突精选词库 (274 条)
-│       ├── danbooru-index.json        # 离线高频 Danbooru 中英补全索引 (475 条)
+│       ├── danbooru-full.tsv.gz       # 紧凑 Gzip 全量离线 Danbooru 中英词库 (128,993 条)
+│       ├── danbooru-index.json        # 离线高频 Danbooru 种子回退索引 (475 条)
 │       └── comfy-params.json          # Illustrious 1MP 像素桶、参数影响库与 7 套画风套餐
 ├── src/
 │   ├── core/                          # 纯 TS 领域核心层（零 Vue / DOM 依赖，全量 Vitest 单测）
@@ -96,8 +98,12 @@ PromptCraft Studio/
 │   ├── App.vue
 │   ├── main.ts
 │   └── style.css                      # Dark Mode OLED + Daylight Light 主题 Token
-├── tests/                             # 13 组 Vitest 单元测试与集成回归测试（68 用例）
+├── tests/                             # 15 组 Vitest 单元测试与集成回归测试（71 用例）
+├── electron/                          # Electron 桌面外壳（app:// 协议 + 原生暗/亮标题栏）
+├── scripts/                           # 快速预览、词库编译、图标生成与 Release 打包脚本
 ├── dev_tool/                          # （本地开发期辅助）UI/UX 设计规范库，构建与 Git 严格隔离
+├── start.bat                          # Windows 一键热更新快速预览入口
+├── electron-builder.yml               # Windows NSIS 自选目录安装包 + 绿色 ZIP 发布配置
 ├── README.md
 └── package.json
 ```
@@ -140,10 +146,11 @@ PromptCraft Studio/
 # 1. 安装依赖
 npm install
 
-# 2. 启动本地开发工作台（默认 Vite 本地端口）
-npm run dev
+# 2. 启动本地开发工作台 / 快速独立窗口预览（Vite HMR 热更新，免打包）
+npm start
+# 或直接双击根目录下的 `start.bat`；也可使用 `npm run dev` 在浏览器打开
 
-# 3. 运行全量核心引擎与状态集成测试（13 suites / 68 tests）
+# 3. 运行全量核心引擎与状态集成测试（15 suites / 71 tests）
 npm run test
 
 # 4. 运行严格 TypeScript 类型检查
@@ -152,8 +159,13 @@ npm run typecheck
 # 5. 构建纯静态生产产物（输出至 dist/，可任意本地静态托管）
 npm run build
 
-# 6. 本地预览生产构建结果
-npm run preview
+# 6. 构建 Windows GitHub Release 双分发包（NSIS 自选目录安装包 + 绿色 ZIP + SHA256SUMS.txt）
+npm run release:win
+# 产物输出至 release/v1.0.0/：
+# - PromptCraft-Studio-v1.0.0-win-x64-setup.exe     （Windows 安装包，支持自选安装目录）
+# - PromptCraft-Studio-v1.0.0-win-x64-portable.zip  （Windows 绿色免安装压缩包）
+# - SHA256SUMS.txt                                  （SHA-256 完整性校验哈希表）
+# - RELEASE_NOTES_v1.0.0.md                         （GitHub Release 发布说明）
 ```
 
 ---

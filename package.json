@@ -1,16 +1,25 @@
 {
   "name": "promptcraft-studio",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
+  "main": "electron/main.cjs",
+  "author": "PromptCraft Studio",
   "description": "Structured AI painting prompt workbench and ComfyUI workflow assistant for Illustrious",
   "scripts": {
+    "start": "node scripts/dev-preview.mjs",
     "dev": "vite",
     "build": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "icon:build": "node scripts/generate-icon.mjs",
+    "dict:build": "node scripts/build-danbooru-index.mjs",
+    "electron:start": "electron .",
+    "electron:pack": "npm run build && electron-builder --win dir",
+    "electron:dist": "npm run build && electron-builder --win nsis zip",
+    "release:win": "node scripts/build-release.mjs"
   },
   "dependencies": {
     "lucide-vue-next": "^0.487.0",
@@ -21,6 +30,8 @@
     "@tailwindcss/vite": "^4.1.4",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^5.2.3",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "tailwindcss": "^4.1.4",
     "typescript": "^5.8.3",
     "vite": "^6.3.2",

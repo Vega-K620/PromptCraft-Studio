@@ -307,3 +307,16 @@
      - `npm run test`：**13/13 测试文件、68/68 用例全部通过**。
      - `npm run build`（`vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build`）：**严格类型检查与生产构建全部通过**，`ImportModal` 与 `ShortcutsHelpModal` 自动拆分异步 chunk，`src/` 零 `dev_tool/` 引入。
      - 同步更新终版 [README.md](../README.md) 与 [docs/devlog.md](./devlog.md)，**PromptCraft Studio v1.0 全阶段圆满收官**。
+
+### [v1.0.0 Release Polish] 2026-12-28 — 12.9 万全量离线词库、树状文件标签浏览器、NSFW (18+) 专项卡片与双形态桌面端发布
+
+- **全量离线词库扩容与毫秒级检索引擎**：
+  - 编写可复用词库编译器 `scripts/build-danbooru-index.mjs`（`npm run dict:build`），融合开源 `danbooru.csv`（140k）与 `danbooru_zh_dict.csv`（125k 中文名/同义词）及项目精选词库，编译为紧凑 Gzip TSV `public/data/danbooru-full.tsv.gz`（**128,993 条词条**，82,450 中文译名，49,884 画师，37,506 角色，7,336 作品，仅 4.10 MB）。
+  - 新增 `src/utils/danbooruTsv.ts`（原生 `DecompressionStream('gzip')` 单遍解码）；升级 `src/stores/catalog.ts` 使用 `shallowRef` 彻底消除深层 Proxy 开销；重构 `src/utils/catalogSearch.ts` 为预编译扁平并行数组单遍扫描 + 频次分层截断，12.9 万词条检索耗时仅 `11–28ms`，并支持搜索类别筛选（`全部/通用/画师/角色/作品/元标签`）。
+- **树状文件结构标签系统与 NSFW (18+) 专项卡片**：
+  - 新增 `src/utils/catalogTree.ts` 与递归组件 `src/components/CatalogTreeNode.vue`，改造 `CatalogPanel.vue` 为**默认全折叠**的 8 大分区文件树（挂载精选互斥库、语义子目录、热门画师/角色 Top 500 与 A-Z 索引，支持「仅中文」开关、大目录内快速过滤与 +80 渐进分页）。
+  - 新增 `src/utils/nsfwCatalog.ts`、`src/components/NsfwAgeGateModal.vue` 及 `src/stores/app.ts` 18+ 状态机：默认隐藏锁定，需显式勾选确认年满 18 周岁后解锁，汇总分级审查、内衣泳装、裸露体态、神态姿势与私密场景 5 大类成人向 Danbooru 词条（内置严格安全排除过滤），并支持一键隐藏或重新上锁。
+- **桌面端打包形态重构（面向 GitHub Release `v1.0.0`）**：
+  - 清理旧单文件便携 `.exe` 配置与冗余 Edge 启动器（移除 `PromptCraft Studio.vbs`、`start-workbench.bat`、`scripts/launch-app.mjs` 与旧 `dist-electron/` 产物）；保留开发期热更新快速预览入口 `start.bat` + `scripts/dev-preview.mjs`（并将 Chromium 临时配置迁至项目外 `%LOCALAPPDATA%` 避免触发 Vite `EBUSY`）。
+  - 重构 `electron-builder.yml` 为 **Windows NSIS 自选目录安装包**（`PromptCraft-Studio-v1.0.0-win-x64-setup.exe`，`oneClick: false` + `allowToChangeInstallationDirectory: true`）与 **Windows 绿色免安装压缩包**（`PromptCraft-Studio-v1.0.0-win-x64-portable.zip`），配套 `scripts/build-release.mjs` 自动输出至 `release/v1.0.0/` 并生成 `SHA256SUMS.txt` 与 `RELEASE_NOTES_v1.0.0.md`。
+- **验证结果**：`npm run test`（**15/15 测试文件、71/71 用例**）与 `npm run build`（`vue-tsc` + `vite build`）100% 通过。

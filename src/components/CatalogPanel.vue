@@ -11,18 +11,51 @@ import {
   Info,
   Loader2,
   AlertCircle,
+  FolderTree,
+  ChevronsDownUp,
+  Languages,
+  ShieldAlert,
+  Lock,
+  EyeOff,
 } from 'lucide-vue-next'
-import type { ConflictReason, CuratedTagEntry, ZoneId } from '@/core'
+import type { ConflictReason, DanbooruTagCategory, ZoneId } from '@/core'
+import { useAppStore } from '@/stores/app'
 import { useCatalogStore } from '@/stores/catalog'
 import { useEditorStore } from '@/stores/editor'
 import { formatFrequencyHeat, getZoneAccent } from '@/utils/zoneTheme'
+import CatalogTreeNode from './CatalogTreeNode.vue'
 
+const app = useAppStore()
 const catalog = useCatalogStore()
 const editor = useEditorStore()
 
 const customTargetZone = ref<ZoneId>('quality')
 
-// Keep custom add target aligned with active zone tab unless manually changed
+// Default: ALL folders collapsed to keep navigation clean & compact
+const expandedFolderIds = ref<Set<string>>(new Set())
+const zhOnlyFilter = ref(false)
+
+function toggleTreeFolder(folderId: string) {
+  const next = new Set(expandedFolderIds.value)
+  if (next.has(folderId)) {
+    next.delete(folderId)
+  } else {
+    next.add(folderId)
+    // Sync activeCatalogZoneId & custom target zone when opening a zone folder
+    if (folderId.startsWith('zone:')) {
+      const zoneId = folderId.slice(5) as ZoneId
+      editor.activeCatalogZoneId = zoneId
+      customTargetZone.value = zoneId
+    }
+  }
+  expandedFolderIds.value = next
+}
+
+function collapseAllFolders() {
+  if (expandedFolderIds.value.size === 0) return
+  expandedFolderIds.value = new Set()
+}
+
 const effectiveCustomZone = computed<ZoneId>({
   get: () => customTargetZone.value,
   set: (val) => {
@@ -30,20 +63,46 @@ const effectiveCustomZone = computed<ZoneId>({
   },
 })
 
-function selectZoneTab(zoneId: ZoneId) {
-  editor.activeCatalogZoneId = zoneId
-  customTargetZone.value = zoneId
-}
-
-const activeZoneDef = computed(() =>
-  editor.profile.zones.find((z) => z.id === editor.activeCatalogZoneId),
-)
-
 const isSearching = computed(() => editor.searchQuery.trim().length > 0)
 
 function getZoneLabel(zoneId: ZoneId): string {
   return editor.profile.zones.find((z) => z.id === zoneId)?.label ?? zoneId
 }
+
+const SEARCH_CATEGORY_FILTERS: readonly { id: DanbooruTagCategory | 'all'; label: string }[] = [
+  { id: 'all', label: '全部' },
+  { id: 'general', label: '通用' },
+  { id: 'artist', label: '画师' },
+  { id: 'character', label: '角色' },
+  { id: 'copyright', label: '作品' },
+  { id: 'meta', label: '元标签' },
+]
+
+function getCategoryLabel(cat: DanbooruTagCategory): string {
+  const map: Record<DanbooruTagCategory, string> = {
+    general: '通用',
+    artist: '画师',
+    character: '角色',
+    copyright: '作品',
+    meta: '元标签',
+    quality: '画质',
+  }
+  return map[cat] ?? cat
+}
+
+const formattedCatalogCount = computed(() => {
+  const count = catalog.danbooruIndex.length
+  if (count >= 10000) {
+    return `${(count / 10000).toFixed(1)}万`
+  }
+  return count.toLocaleString()
+})
+
+const searchPlaceholder = computed(() =>
+  catalog.loaded && catalog.danbooruIndex.length > 0
+    ? `搜索 ${formattedCatalogCount.value} 条中英词库 / 画师 / 角色（回车自定义）`
+    : '中英搜索词库 / 别名 / 自定义 Tag（回车添加）',
+)
 
 function getZoneShortLabel(zoneId: ZoneId): string {
   const shortMap: Record<ZoneId, string> = {
@@ -57,10 +116,6 @@ function getZoneShortLabel(zoneId: ZoneId): string {
     negative: '负面提示',
   }
   return shortMap[zoneId]
-}
-
-function getZoneTokenCount(zoneId: ZoneId): number {
-  return editor.doc.tracks[zoneId]?.items.length ?? 0
 }
 
 function formatConflictTooltip(reasons: ConflictReason[]): string {
@@ -82,10 +137,6 @@ function formatShortConflict(reasons: ConflictReason[]): string {
   return reasons.length > 1 ? `冲突: ${label} 等${reasons.length}项` : `冲突: ${label}`
 }
 
-function handlePickCurated(entry: CuratedTagEntry<ZoneId>) {
-  editor.addCuratedEntry(entry)
-}
-
 function handlePickSearchResult(
   tag: string,
   zh: string,
@@ -93,7 +144,7 @@ function handlePickSearchResult(
   disabled: boolean,
 ) {
   if (disabled) return
-  editor.addTagToken(targetZone, { raw: tag, zh })
+  editor.addTagToken(targetZone, { raw: tag, zh: zh || undefined })
 }
 
 function handleAddCustomTag() {
@@ -111,8 +162,8 @@ function handleAddCustomTag() {
     class="flex h-full flex-col border-r border-slate-700/60 bg-[#131B2E] min-h-0"
     aria-label="智能备选词库"
   >
-    <!-- Top: Global Bilingual Fuzzy Search + Custom Add -->
-    <div class="shrink-0 border-b border-slate-700/50 p-3 space-y-2.5 bg-[#161F34]">
+    <!-- Top: Global Bilingual Fuzzy Search + Custom Add / Tree Toolbar -->
+    <div class="shrink-0 border-b border-slate-700/50 p-3 space-y-2 bg-[#161F34]">
       <div class="relative">
         <Search
           class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
@@ -124,7 +175,7 @@ function handleAddCustomTag() {
           autocomplete="off"
           spellcheck="false"
           aria-label="中英文词库搜索或输入自定义 Tag"
-          placeholder="中英搜索词库 / 别名 / 自定义 Tag（回车添加）"
+          :placeholder="searchPlaceholder"
           class="w-full rounded-lg border border-slate-600/70 bg-[#0F172A] py-2 pl-8.5 pr-12 text-xs text-slate-100 placeholder:text-slate-400 transition-colors duration-150 focus:border-emerald-400/80 focus:outline-none"
           @keydown.enter.prevent="handleAddCustomTag"
           @keydown.esc.stop="editor.searchQuery = ''"
@@ -147,64 +198,94 @@ function handleAddCustomTag() {
         </button>
       </div>
 
-      <!-- Custom Tag Quick Add Row (visible while typing) -->
-      <div
-        v-if="isSearching"
-        class="flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#0F172A]/90 px-2 py-1.5"
-      >
-        <select
-          v-model="effectiveCustomZone"
-          aria-label="自定义词条目标分区"
-          class="rounded border border-slate-700 bg-[#1E293B] px-1.5 py-1 text-[11px] text-slate-200 focus:border-emerald-400 focus:outline-none shrink-0"
+      <!-- Mode A Controls: Custom Tag Quick Add + Category Filters -->
+      <div v-if="isSearching" class="space-y-1.5">
+        <div
+          class="flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#0F172A]/90 px-2 py-1.5"
         >
-          <option
-            v-for="z in editor.profile.zones"
-            :key="z.id"
-            :value="z.id"
+          <select
+            v-model="effectiveCustomZone"
+            aria-label="自定义词条目标分区"
+            class="rounded border border-slate-700 bg-[#1E293B] px-1.5 py-1 text-[11px] text-slate-200 focus:border-emerald-400 focus:outline-none shrink-0"
           >
-            {{ getZoneShortLabel(z.id) }}
-          </option>
-        </select>
-        <button
-          type="button"
-          class="flex flex-1 min-w-0 items-center justify-between gap-1.5 rounded bg-emerald-500/15 border border-emerald-500/35 px-2 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/25 transition-colors duration-150"
-          @click="handleAddCustomTag"
-        >
-          <span class="truncate">
-            添加自定义 <code class="font-mono text-emerald-200">{{ editor.searchQuery.trim() }}</code>
-          </span>
-          <CornerDownLeft class="h-3 w-3 shrink-0" />
-        </button>
+            <option
+              v-for="z in editor.profile.zones"
+              :key="z.id"
+              :value="z.id"
+            >
+              {{ getZoneShortLabel(z.id) }}
+            </option>
+          </select>
+          <button
+            type="button"
+            class="flex flex-1 min-w-0 items-center justify-between gap-1.5 rounded bg-emerald-500/15 border border-emerald-500/35 px-2 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/25 transition-colors duration-150"
+            @click="handleAddCustomTag"
+          >
+            <span class="truncate">
+              添加自定义 <code class="font-mono text-emerald-200">{{ editor.searchQuery.trim() }}</code>
+            </span>
+            <CornerDownLeft class="h-3 w-3 shrink-0" />
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1" role="group" aria-label="按 Danbooru 词条类别筛选">
+          <button
+            v-for="cat in SEARCH_CATEGORY_FILTERS"
+            :key="cat.id"
+            type="button"
+            class="rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors duration-150"
+            :class="
+              editor.searchCategoryFilter === cat.id
+                ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+                : 'border-slate-700/60 bg-[#0F172A]/70 text-slate-400 hover:border-slate-500/80 hover:text-slate-200'
+            "
+            @click="editor.searchCategoryFilter = cat.id"
+          >
+            {{ cat.label }}
+          </button>
+        </div>
       </div>
 
-      <!-- 8-Zone Quick Selector Grid (hidden during global search to maximize results area) -->
-      <div v-else class="grid grid-cols-2 gap-1.5">
-        <button
-          v-for="zone in editor.profile.zones"
-          :key="zone.id"
-          type="button"
-          class="group flex items-center justify-between gap-1.5 rounded-md border px-2 py-1.5 text-left text-xs transition-all duration-150"
-          :class="
-            editor.activeCatalogZoneId === zone.id
-              ? getZoneAccent(zone.accentToken).activeTab
-              : 'border-slate-700/60 bg-[#1B2336]/80 text-slate-300 hover:border-slate-500/80 hover:bg-[#1E293B] hover:text-slate-100'
-          "
-          @click="selectZoneTab(zone.id)"
-        >
-          <span class="flex items-center gap-1.5 min-w-0">
-            <span
-              class="h-2 w-2 rounded-full shrink-0"
-              :class="getZoneAccent(zone.accentToken).dot"
-            />
-            <span class="truncate font-medium">{{ getZoneShortLabel(zone.id) }}</span>
-          </span>
+      <!-- Mode B Controls: Compact File-Tree Explorer Toolbar -->
+      <div v-else class="flex items-center justify-between gap-2 pt-0.5">
+        <div class="flex items-center gap-1.5 text-[11px] text-slate-300 min-w-0">
+          <FolderTree class="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+          <span class="font-medium truncate">标签目录树</span>
           <span
-            v-if="getZoneTokenCount(zone.id) > 0"
-            class="rounded-full bg-[#0F172A]/80 px-1.5 py-0.2 font-mono text-[10px] text-slate-300 shrink-0"
+            v-if="catalog.loaded"
+            class="rounded bg-[#0F172A] border border-slate-700/60 px-1.5 py-0.2 font-mono text-[10px] text-slate-400 shrink-0"
           >
-            {{ getZoneTokenCount(zone.id) }}
+            {{ formattedCatalogCount }}
           </span>
-        </button>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors duration-150"
+            :class="
+              zhOnlyFilter
+                ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+                : 'border-slate-700/60 bg-[#0F172A]/70 text-slate-400 hover:border-slate-500/80 hover:text-slate-200'
+            "
+            title="仅显示包含中文释义的词条"
+            @click="zhOnlyFilter = !zhOnlyFilter"
+          >
+            <Languages class="h-3 w-3 shrink-0" />
+            <span>仅中文</span>
+          </button>
+
+          <button
+            type="button"
+            :disabled="expandedFolderIds.size === 0"
+            class="inline-flex items-center gap-1 rounded border border-slate-700/60 bg-[#0F172A]/70 px-1.5 py-0.5 text-[10px] text-slate-400 transition-colors duration-150 hover:border-slate-500/80 hover:text-slate-200 disabled:opacity-40"
+            title="一键折叠全部目录"
+            @click="collapseAllFolders"
+          >
+            <ChevronsDownUp class="h-3 w-3 shrink-0" />
+            <span>全折</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -232,7 +313,13 @@ function handleAddCustomTag() {
     <div v-else-if="isSearching" class="flex-1 overflow-y-auto pc-scroll p-3 space-y-2">
       <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5">
         <span>
-          匹配 <strong class="text-slate-200">{{ editor.searchResults.items.length }}</strong> 条候选
+          <template v-if="editor.searchResults.totalMatchedCount > editor.searchResults.items.length">
+            显示前 <strong class="text-slate-200">{{ editor.searchResults.items.length }}</strong> / 共
+            <strong class="text-slate-200">{{ editor.searchResults.totalMatchedCount.toLocaleString() }}</strong> 条
+          </template>
+          <template v-else>
+            匹配 <strong class="text-slate-200">{{ editor.searchResults.items.length }}</strong> 条候选
+          </template>
         </span>
         <span
           v-if="editor.searchResults.hiddenSelectedCount > 0"
@@ -284,13 +371,14 @@ function handleAddCustomTag() {
               <div class="flex items-center gap-1.5 min-w-0">
                 <span
                   class="text-xs font-medium truncate"
-                  :class="
+                  :class="[
                     item.state === 'conflicted_disabled'
                       ? 'text-slate-400 line-through'
-                      : 'text-slate-100'
-                  "
+                      : 'text-slate-100',
+                    !item.entry.zh ? 'font-mono' : '',
+                  ]"
                 >
-                  {{ item.entry.zh }}
+                  {{ item.entry.zh || item.entry.tag }}
                 </span>
                 <span
                   class="rounded border px-1 py-0.2 text-[10px] shrink-0"
@@ -301,6 +389,12 @@ function handleAddCustomTag() {
                   "
                 >
                   {{ getZoneShortLabel(item.targetZoneId) }}
+                </span>
+                <span
+                  v-if="item.entry.category !== 'general'"
+                  class="rounded border border-slate-700/70 bg-[#0F172A]/80 px-1 py-0.2 text-[10px] text-slate-400 shrink-0"
+                >
+                  {{ getCategoryLabel(item.entry.category) }}
                 </span>
               </div>
               <div class="mt-0.5 flex items-center gap-2 text-[11px] font-mono text-slate-400">
@@ -340,116 +434,126 @@ function handleAddCustomTag() {
       </div>
     </div>
 
-    <!-- Mode B: Curated Zone Subgroups Candidate Pool -->
-    <div v-else class="flex-1 overflow-y-auto pc-scroll p-3 space-y-4">
-      <!-- Active Zone Summary Header -->
-      <div
-        v-if="activeZoneDef"
-        class="rounded-lg border border-slate-700/60 bg-[#1B2336]/90 p-2.5 space-y-1.5"
-      >
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span
-              class="h-2.5 w-2.5 rounded-full shrink-0"
-              :class="getZoneAccent(activeZoneDef.accentToken).dot"
-            />
-            <h2 class="text-xs font-semibold text-slate-100 truncate">
-              {{ activeZoneDef.label }}
-            </h2>
-          </div>
-          <span class="font-mono text-[10px] text-slate-400 shrink-0">
-            {{ activeZoneDef.labelEn }}
-          </span>
-        </div>
-        <p class="text-[11px] leading-relaxed text-slate-400">
-          {{ activeZoneDef.description }}
-        </p>
-        <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] font-mono">
-          <span class="text-emerald-400">
-            可选 {{ editor.activeZoneCatalogSummary.available }}
-          </span>
-          <span class="text-slate-600">·</span>
-          <span class="text-slate-400">
-            已选隐藏 {{ editor.activeZoneCatalogSummary.hidden }}
-          </span>
-          <span v-if="editor.activeZoneCatalogSummary.conflicted > 0" class="text-slate-600">·</span>
-          <span
-            v-if="editor.activeZoneCatalogSummary.conflicted > 0"
-            class="text-amber-400"
-          >
-            冲突禁选 {{ editor.activeZoneCatalogSummary.conflicted }}
-          </span>
-        </div>
-      </div>
+    <!-- Mode B: Collapsible File-Tree Tag Browser (Default All Collapsed) -->
+    <div
+      v-else
+      class="flex-1 overflow-y-auto pc-scroll p-2.5 space-y-1.5"
+      role="tree"
+      aria-label="8 大分区树状标签目录"
+    >
+      <CatalogTreeNode
+        v-for="rootFolder in catalog.catalogTree"
+        :key="rootFolder.id"
+        :folder="rootFolder"
+        :depth="0"
+        :expanded-ids="expandedFolderIds"
+        :zh-only="zhOnlyFilter"
+        @toggle="toggleTreeFolder"
+      />
 
-      <!-- Subgroups List -->
+      <!-- Dedicated 18+ NSFW Categorized Option Card -->
       <section
-        v-for="group in editor.activeZoneSubGroups"
-        :key="group.subGroupId"
-        class="space-y-2"
+        aria-label="NSFW 18+ 专项分类卡片"
+        class="mt-2.5 rounded-xl border transition-colors"
+        :class="
+          app.nsfwCardEnabled
+            ? 'border-rose-500/40 bg-[#181426]/90'
+            : 'border-slate-700/60 bg-[#161F34]/75'
+        "
       >
-        <div class="flex items-center justify-between gap-2 px-0.5">
-          <h3 class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">
-            {{ group.subGroupLabel }}
-          </h3>
-          <div class="flex items-center gap-2 text-[10px] font-mono text-slate-500">
-            <span v-if="group.hiddenCount > 0" class="text-emerald-400/80">
-              已选 {{ group.hiddenCount }}
-            </span>
-            <span v-if="group.conflictedCount > 0" class="text-amber-400/85">
-              锁定 {{ group.conflictedCount }}
-            </span>
-          </div>
-        </div>
-
+        <!-- Locked / Collapsed State -->
         <div
-          v-if="group.visibleItems.length === 0"
-          class="rounded-md border border-dashed border-slate-700/60 bg-[#0F172A]/40 px-2.5 py-2 text-[11px] text-slate-500"
+          v-if="!app.nsfwCardEnabled"
+          class="p-2.5 space-y-2"
         >
-          本子组词条已全部选入右侧轨道（删除后将自动恢复显示）
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <Lock class="h-3.5 w-3.5 shrink-0 text-rose-400/85" />
+              <span class="text-xs font-semibold text-slate-200 truncate">
+                NSFW 专项分类卡片
+              </span>
+              <span
+                class="rounded border border-rose-500/40 bg-rose-500/12 px-1 py-0.2 font-mono text-[9px] font-semibold text-rose-300 shrink-0"
+              >
+                18+
+              </span>
+            </div>
+
+            <button
+              type="button"
+              class="shrink-0 rounded-md border border-rose-500/45 bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-200 hover:bg-rose-500/25 hover:text-rose-100 transition-colors"
+              @click="app.requestEnableNsfwCard()"
+            >
+              开启
+            </button>
+          </div>
+
+          <p class="text-[10px] leading-relaxed text-slate-400">
+            汇总分级审查、内衣泳装、裸露体态、神态姿势与私密场景 5 大类词条（共 {{ catalog.nsfwCatalogFolder.totalCount.toLocaleString() }} 条）。需确认年满 18 周岁后解锁。
+          </p>
         </div>
 
-        <div v-else class="flex flex-wrap gap-1.5">
-          <button
-            v-for="item in group.visibleItems"
-            :key="item.entry.id"
-            type="button"
-            :disabled="item.state === 'conflicted_disabled'"
-            :title="
-              item.state === 'conflicted_disabled'
-                ? formatConflictTooltip(item.conflictReasons)
-                : item.entry.desc
-                  ? `${item.entry.tag} — ${item.entry.desc}`
-                  : `点击添加 ${item.entry.tag}`
-            "
-            class="group relative inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 text-left transition-all duration-150"
-            :class="
-              item.state === 'conflicted_disabled'
-                ? 'border-dashed border-slate-700/70 bg-[#141B2D] text-slate-500 opacity-50'
-                : `border-slate-700/70 bg-[#1E293B] text-slate-100 ${getZoneAccent(activeZoneDef?.accentToken).hoverBorder} hover:bg-[#273449]`
-            "
-            @click="handlePickCurated(item.entry)"
-          >
-            <Ban
-              v-if="item.state === 'conflicted_disabled'"
-              class="h-3 w-3 shrink-0 text-amber-500/80"
+        <!-- Unlocked & Enabled State -->
+        <div v-else class="p-2 space-y-2">
+          <div class="flex items-center justify-between gap-1.5 px-0.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <ShieldAlert class="h-3.5 w-3.5 shrink-0 text-rose-400" />
+              <span class="text-xs font-semibold text-rose-200 truncate">
+                NSFW 专项分类
+              </span>
+              <span
+                class="rounded border border-rose-500/40 bg-rose-500/15 px-1 py-0.2 font-mono text-[9px] text-rose-300 shrink-0"
+              >
+                18+
+              </span>
+              <span class="font-mono text-[10px] text-slate-400 shrink-0">
+                {{ catalog.nsfwCatalogFolder.totalCount.toLocaleString() }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                class="inline-flex items-center gap-0.5 rounded border border-slate-700/70 bg-[#0F172A]/80 px-1.5 py-0.5 text-[10px] text-slate-300 hover:border-slate-500 hover:text-slate-100 transition-colors"
+                title="隐藏 NSFW 卡片"
+                @click="app.disableNsfwCard(false)"
+              >
+                <EyeOff class="h-2.5 w-2.5" />
+                <span>隐藏</span>
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center gap-0.5 rounded border border-rose-500/35 bg-rose-500/10 px-1.5 py-0.5 text-[10px] text-rose-300 hover:bg-rose-500/20 transition-colors"
+                title="关闭并清除 18+ 确认状态（下次需重新确认）"
+                @click="app.disableNsfwCard(true)"
+              >
+                <Lock class="h-2.5 w-2.5" />
+                <span>重锁</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="px-0.5 text-[10px] leading-relaxed text-slate-400">
+            {{ catalog.nsfwCatalogFolder.summary }}
+          </p>
+
+          <div class="space-y-1">
+            <CatalogTreeNode
+              v-for="nsfwGroup in catalog.nsfwCatalogFolder.children"
+              :key="nsfwGroup.id"
+              :folder="nsfwGroup"
+              :depth="1"
+              :expanded-ids="expandedFolderIds"
+              :zh-only="zhOnlyFilter"
+              @toggle="toggleTreeFolder"
             />
-            <Plus
-              v-else
-              class="h-3 w-3 shrink-0 text-slate-400 transition-colors group-hover:text-emerald-400"
-            />
-            <span
-              class="text-xs font-medium min-w-0 whitespace-nowrap truncate"
-              :class="item.state === 'conflicted_disabled' ? 'line-through' : ''"
-            >
-              {{ item.entry.zh }}
-            </span>
-            <span class="font-mono text-[10px] text-slate-400 min-w-0 whitespace-nowrap truncate">
-              {{ item.entry.tag }}
-            </span>
-          </button>
+          </div>
         </div>
       </section>
+
+      <p class="pt-2 px-1 text-[10px] leading-relaxed text-slate-500">
+        目录默认折叠以节省空间；点击任意分区展开「精选互斥词库」与「全量 12.9 万 Danbooru 分类目录」，或在顶部直接中英搜索。
+      </p>
     </div>
   </aside>
 </template>

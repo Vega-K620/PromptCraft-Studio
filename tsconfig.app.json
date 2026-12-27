@@ -27,5 +27,5 @@
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "tests/**/*.ts"],
-  "exclude": ["dev_tool", "dist", "node_modules"]
+  "exclude": ["dev_tool", "dist", "dist-electron", "node_modules"]
 }

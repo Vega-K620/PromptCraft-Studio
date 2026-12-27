@@ -17,6 +17,18 @@ export interface AppToast {
 }
 
 const THEME_STORAGE_KEY = 'promptcraft_theme_v1'
+const NSFW_AGE_VERIFIED_KEY = 'promptcraft_nsfw_18_verified_v1'
+
+function readStoredNsfwAgeVerified(): boolean {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage.getItem(NSFW_AGE_VERIFIED_KEY) === 'true'
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return false
+}
 
 function readStoredTheme(): ThemeMode {
   try {
@@ -41,6 +53,10 @@ function applyThemeToDocument(mode: ThemeMode): void {
   } else {
     root.classList.remove('dark')
   }
+  if (typeof window !== 'undefined' && window.promptcraftDesktop?.isElectron) {
+    root.classList.add('is-electron')
+    window.promptcraftDesktop.setTitleBarTheme(mode)
+  }
 }
 
 export const useAppStore = defineStore('app', () => {
@@ -52,6 +68,11 @@ export const useAppStore = defineStore('app', () => {
   const importModalTab = ref<ImportModalTab>('png')
   const pendingDroppedPngFile = ref<File | null>(null)
   const shortcutsModalOpen = ref(false)
+
+  // 18+ NSFW option card state (always hidden by default on startup)
+  const nsfwAgeVerified = ref<boolean>(readStoredNsfwAgeVerified())
+  const nsfwCardEnabled = ref<boolean>(false)
+  const ageGateModalOpen = ref<boolean>(false)
 
   const toast = ref<AppToast | null>(null)
   let toastSeq = 0
@@ -114,6 +135,50 @@ export const useAppStore = defineStore('app', () => {
     shortcutsModalOpen.value = false
   }
 
+  function requestEnableNsfwCard(): void {
+    if (nsfwCardEnabled.value) return
+    if (nsfwAgeVerified.value) {
+      nsfwCardEnabled.value = true
+      return
+    }
+    importModalOpen.value = false
+    shortcutsModalOpen.value = false
+    ageGateModalOpen.value = true
+  }
+
+  function confirmAgeGateAndEnableNsfw(rememberChoice = true): void {
+    nsfwAgeVerified.value = true
+    nsfwCardEnabled.value = true
+    ageGateModalOpen.value = false
+    if (rememberChoice) {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(NSFW_AGE_VERIFIED_KEY, 'true')
+        }
+      } catch {
+        // Ignore storage write failure
+      }
+    }
+  }
+
+  function closeAgeGateModal(): void {
+    ageGateModalOpen.value = false
+  }
+
+  function disableNsfwCard(resetAgeVerification = false): void {
+    nsfwCardEnabled.value = false
+    if (resetAgeVerification) {
+      nsfwAgeVerified.value = false
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.removeItem(NSFW_AGE_VERIFIED_KEY)
+        }
+      } catch {
+        // Ignore storage write failure
+      }
+    }
+  }
+
   function showToast(
     text: string,
     tone: 'success' | 'info' | 'warning' = 'success',
@@ -145,6 +210,9 @@ export const useAppStore = defineStore('app', () => {
     importModalTab,
     pendingDroppedPngFile,
     shortcutsModalOpen,
+    nsfwAgeVerified,
+    nsfwCardEnabled,
+    ageGateModalOpen,
     toast,
     setActiveView,
     setTheme,
@@ -154,6 +222,10 @@ export const useAppStore = defineStore('app', () => {
     consumePendingDroppedPng,
     openShortcutsModal,
     closeShortcutsModal,
+    requestEnableNsfwCard,
+    confirmAgeGateAndEnableNsfw,
+    closeAgeGateModal,
+    disableNsfwCard,
     showToast,
     dismissToast,
   }

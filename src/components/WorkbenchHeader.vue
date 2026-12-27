@@ -77,7 +77,7 @@ function handleClearClick() {
 
 <template>
   <header
-    class="h-13 shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 select-none"
+    class="pc-titlebar-drag h-13 shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 select-none"
   >
     <!-- Left: Brand + Profile -->
     <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -188,7 +188,7 @@ function handleClearClick() {
           class="hidden 2xl:flex items-center gap-2 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
         >
           <span>
-            词库 <strong class="text-slate-200">{{ catalog.danbooruIndex.length }}</strong>
+            词库 <strong class="text-slate-200">{{ catalog.danbooruIndex.length.toLocaleString() }}</strong>
           </span>
           <span class="text-slate-600">|</span>
           <span>

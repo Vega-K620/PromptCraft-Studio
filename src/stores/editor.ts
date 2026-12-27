@@ -16,6 +16,7 @@ import {
   type CatalogTagState,
   type ClassifiedTokenItem,
   type CuratedTagEntry,
+  type DanbooruTagCategory,
   type DynamicTokenItem,
   type LintReport,
   type LoraTokenItem,
@@ -30,7 +31,10 @@ import {
   type ZonePolarity,
 } from '@/core'
 import { createId } from '@/utils/id'
-import { searchDanbooruCatalog, type CatalogSearchResponse } from '@/utils/catalogSearch'
+import {
+  searchCompiledDanbooruCatalog,
+  type CatalogSearchResponse,
+} from '@/utils/catalogSearch'
 import { clonePlain } from '@/utils/storage'
 import { useCatalogStore } from './catalog'
 
@@ -60,6 +64,7 @@ export const useEditorStore = defineStore('editor', () => {
 
   const activeCatalogZoneId = ref<ZoneId>('quality')
   const searchQuery = ref('')
+  const searchCategoryFilter = ref<DanbooruTagCategory | 'all'>('all')
   const highlightedLocation = ref<{ zoneId: ZoneId; tokenId: string } | null>(null)
   let highlightTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -90,6 +95,23 @@ export const useEditorStore = defineStore('editor', () => {
   const negativeZoneDefs = computed(() =>
     orderedZoneDefs.value.filter((z) => z.polarity === 'negative'),
   )
+
+  const selectedTagKeysByPolarity = computed<Record<ZonePolarity, Set<string>>>(() => {
+    const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
+    const positive = new Set<string>()
+    const negative = new Set<string>()
+    for (const zone of profile.zones) {
+      const track = doc.value.tracks[zone.id]
+      if (!track) continue
+      const target = zone.polarity === 'negative' ? negative : positive
+      for (const item of track.items) {
+        if (item.kind !== 'tag') continue
+        const key = normalizeTagKey(item.raw, whitelist)
+        if (key) target.add(key)
+      }
+    }
+    return { positive, negative }
+  })
 
   const catalogConflictResult = computed<CatalogConflictResult<ZoneId>>(() =>
     evaluateCatalogConflicts(catalogStore.curatedEntries, doc.value, profile, {
@@ -156,15 +178,20 @@ export const useEditorStore = defineStore('editor', () => {
   })
 
   const searchResults = computed<CatalogSearchResponse<ZoneId>>(() =>
-    searchDanbooruCatalog(
-      catalogStore.danbooruIndex,
+    searchCompiledDanbooruCatalog(
+      catalogStore.compiledIndex,
       searchQuery.value,
       doc.value,
       profile,
       catalogConflictResult.value,
       {
-        limit: 28,
-        preserveUnderscoreWhitelist: syntaxOptions.value.preserveUnderscoreWhitelist,
+        limit: 40,
+        categoryFilter: searchCategoryFilter.value,
+        preserveUnderscoreWhitelist:
+          syntaxOptions.value.preserveUnderscoreWhitelist ===
+          DEFAULT_ILLUSTRIOUS_SYNTAX_OPTIONS.preserveUnderscoreWhitelist
+            ? undefined
+            : syntaxOptions.value.preserveUnderscoreWhitelist,
       },
     ),
   )
@@ -925,10 +952,12 @@ export const useEditorStore = defineStore('editor', () => {
     syntaxOptions,
     activeCatalogZoneId,
     searchQuery,
+    searchCategoryFilter,
     highlightedLocation,
     orderedZoneDefs,
     positiveZoneDefs,
     negativeZoneDefs,
+    selectedTagKeysByPolarity,
     catalogConflictResult,
     serializedOutput,
     lintReport,

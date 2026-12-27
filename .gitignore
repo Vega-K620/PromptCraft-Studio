@@ -5,7 +5,11 @@ dev_tool/
 node_modules/
 dist/
 dist-ssr/
+dist-electron/
+release/
 .vite/
+.app-profile/
+.app-profile-dev/
 coverage/
 *.tsbuildinfo
 

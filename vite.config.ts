@@ -15,7 +15,7 @@ export default defineConfig({
   },
   server: {
     watch: {
-      ignored: ['**/dev_tool/**'],
+      ignored: ['**/dev_tool/**', '**/dist-electron/**', '**/.app-profile/**', '**/.app-profile-dev/**'],
     },
     fs: {
       deny: ['dev_tool'],
@@ -24,6 +24,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
-    exclude: ['dev_tool/**', 'node_modules/**', 'dist/**'],
+    exclude: ['dev_tool/**', 'node_modules/**', 'dist/**', 'dist-electron/**'],
   },
 })

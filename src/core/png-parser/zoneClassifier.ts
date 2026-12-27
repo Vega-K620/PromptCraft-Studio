@@ -319,7 +319,7 @@ function classifySingleTagRaw(
       source: 'danbooru',
       confidence: 'exact',
       reason: `Danbooru 词典索引匹配 (${danbooru.category})`,
-      zh: danbooru.zh,
+      zh: danbooru.zh || undefined,
     }
   }
 
@@ -330,7 +330,7 @@ function classifySingleTagRaw(
       source: 'heuristic',
       confidence: 'heuristic',
       reason: heuristic.reason,
-      zh: curated?.zh ?? danbooru?.zh,
+      zh: curated?.zh || danbooru?.zh || undefined,
     }
   }
 
@@ -339,7 +339,7 @@ function classifySingleTagRaw(
     source: 'fallback',
     confidence: 'fallback',
     reason: '未精确命中词库，暂归入默认分区（可在下方手动微调）',
-    zh: curated?.zh ?? danbooru?.zh,
+    zh: curated?.zh || danbooru?.zh || undefined,
   }
 }
 

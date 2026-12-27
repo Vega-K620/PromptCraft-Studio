@@ -1,0 +1,49 @@
+appId: com.promptcraft.studio
+productName: PromptCraft Studio
+copyright: Copyright © 2026 PromptCraft Studio
+asar: true
+compression: normal
+
+directories:
+  output: dist-electron
+  buildResources: build
+
+files:
+  - dist/**/*
+  - electron/**/*
+  - build/icon.ico
+  - build/icon.png
+  - package.json
+  - "!dev_tool/**"
+  - "!tests/**"
+  - "!docs/**"
+  - "!scripts/**"
+  - "!.app-profile/**"
+  - "!.app-profile-dev/**"
+  - "!release/**"
+  - "!start.bat"
+
+win:
+  icon: build/icon.ico
+  artifactName: "PromptCraft-Studio-v${version}-win-${arch}-portable.${ext}"
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PromptCraft Studio
+  uninstallDisplayName: PromptCraft Studio
+  deleteAppDataOnUninstall: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  artifactName: "PromptCraft-Studio-v${version}-win-${arch}-setup.${ext}"

@@ -191,11 +191,14 @@ html[data-theme="light"] .bg-\[\#141B2D\] {
 }
 
 html[data-theme="light"] .bg-\[\#161F34\],
+html[data-theme="light"] .bg-\[\#161F34\]\/80,
+html[data-theme="light"] .bg-\[\#161F34\]\/75,
 html[data-theme="light"] .bg-\[\#172235\] {
   background-color: #EFF6FF !important;
 }
 
-html[data-theme="light"] .bg-\[\#231926\] {
+html[data-theme="light"] .bg-\[\#231926\],
+html[data-theme="light"] .bg-\[\#181426\]\/90 {
   background-color: #FEF2F2 !important;
 }
 
@@ -305,4 +308,20 @@ html[data-theme="light"] input[type="range"].pc-range {
 
 html[data-theme="light"] .pc-scroll {
   scrollbar-color: rgba(148, 163, 184, 0.75) transparent;
+}
+
+/* ============================================================================
+ * Electron Native OLED Frameless Titlebar Integration (`html.is-electron`)
+ * ============================================================================ */
+html.is-electron .pc-titlebar-drag {
+  -webkit-app-region: drag;
+  padding-right: 146px;
+}
+
+html.is-electron .pc-titlebar-drag button,
+html.is-electron .pc-titlebar-drag nav,
+html.is-electron .pc-titlebar-drag input,
+html.is-electron .pc-titlebar-drag select,
+html.is-electron .pc-titlebar-drag a {
+  -webkit-app-region: no-drag;
 }

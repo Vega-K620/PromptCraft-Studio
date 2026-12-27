@@ -34,6 +34,9 @@ const ImportModal = defineAsyncComponent(
 const ShortcutsHelpModal = defineAsyncComponent(
   () => import('@/components/ShortcutsHelpModal.vue'),
 )
+const NsfwAgeGateModal = defineAsyncComponent(
+  () => import('@/components/NsfwAgeGateModal.vue'),
+)
 
 const app = useAppStore()
 const catalog = useCatalogStore()
@@ -74,6 +77,7 @@ function handleGlobalKeydown(event: KeyboardEvent) {
     event.preventDefault()
     if (app.importModalOpen) app.closeImportModal()
     if (app.shortcutsModalOpen) app.closeShortcutsModal()
+    if (app.ageGateModalOpen) app.closeAgeGateModal()
     void focusCatalogSearch()
     return
   }
@@ -304,9 +308,10 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Lazy-Loaded Import & Shortcuts Modals -->
+    <!-- Lazy-Loaded Import, Shortcuts & 18+ Age Gate Modals -->
     <ImportModal v-if="app.importModalOpen" />
     <ShortcutsHelpModal v-if="app.shortcutsModalOpen" />
+    <NsfwAgeGateModal v-if="app.ageGateModalOpen" />
 
     <!-- Accessible Global Status Toast -->
     <div
