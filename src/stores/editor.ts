@@ -6,6 +6,7 @@ import {
   createEmptyPromptDocument,
   evaluateCatalogConflicts,
   getZonePolarity,
+  lintPromptDocument,
   normalizeTagKey,
   serializeDocument,
   unescapeParentheses,
@@ -14,17 +15,21 @@ import {
   type CatalogTagState,
   type CuratedTagEntry,
   type DynamicTokenItem,
+  type LintReport,
   type LoraTokenItem,
   type PromptDocument,
   type PromptProfile,
+  type PromptTokenItem,
   type SerializedPromptOutput,
   type SyntaxOptions,
   type TagTokenItem,
   type ZoneDefinition,
   type ZoneId,
+  type ZonePolarity,
 } from '@/core'
 import { createId } from '@/utils/id'
 import { searchDanbooruCatalog, type CatalogSearchResponse } from '@/utils/catalogSearch'
+import { clonePlain } from '@/utils/storage'
 import { useCatalogStore } from './catalog'
 
 export interface CuratedSubGroupView {
@@ -53,6 +58,8 @@ export const useEditorStore = defineStore('editor', () => {
 
   const activeCatalogZoneId = ref<ZoneId>('quality')
   const searchQuery = ref('')
+  const highlightedLocation = ref<{ zoneId: ZoneId; tokenId: string } | null>(null)
+  let highlightTimer: ReturnType<typeof setTimeout> | null = null
 
   // ---------------------------------------------------------------------------
   // Derived views
@@ -90,6 +97,12 @@ export const useEditorStore = defineStore('editor', () => {
 
   const serializedOutput = computed<SerializedPromptOutput<ZoneId>>(() =>
     serializeDocument(doc.value, profile, syntaxOptions.value),
+  )
+
+  const lintReport = computed<LintReport>(() =>
+    lintPromptDocument(doc.value, profile, {
+      syntaxOptions: syntaxOptions.value,
+    }),
   )
 
   const activeZoneSubGroups = computed<CuratedSubGroupView[]>(() => {
@@ -579,6 +592,256 @@ export const useEditorStore = defineStore('editor', () => {
   }
 
   // ---------------------------------------------------------------------------
+  // Linter navigation & one-click deduplication
+  // ---------------------------------------------------------------------------
+  function focusTokenLocation(zoneId: ZoneId, tokenId: string): void {
+    const track = doc.value.tracks[zoneId]
+    if (track?.collapsed) {
+      track.collapsed = false
+    }
+    highlightedLocation.value = { zoneId, tokenId }
+    if (highlightTimer) clearTimeout(highlightTimer)
+    highlightTimer = setTimeout(() => {
+      if (
+        highlightedLocation.value?.zoneId === zoneId &&
+        highlightedLocation.value?.tokenId === tokenId
+      ) {
+        highlightedLocation.value = null
+      }
+    }, 2600)
+  }
+
+  function clearHighlightedLocation(): void {
+    highlightedLocation.value = null
+    if (highlightTimer) {
+      clearTimeout(highlightTimer)
+      highlightTimer = null
+    }
+  }
+
+  /**
+   * Deduplicates all active occurrences of a given normalized tag key within a polarity,
+   * preserving the first occurrence according to current `zoneOrder`.
+   */
+  function deduplicateTag(polarity: ZonePolarity, normalizedKey: string): number {
+    const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
+    let keptFirst = false
+    let removedCount = 0
+
+    for (const zoneId of doc.value.zoneOrder) {
+      if (getZonePolarity(profile, zoneId) !== polarity) continue
+      const track = doc.value.tracks[zoneId]
+      if (!track || track.muted) continue
+
+      const nextItems: PromptTokenItem[] = []
+      for (const item of track.items) {
+        if (item.kind === 'tag' && !item.muted) {
+          const key = normalizeTagKey(item.raw, whitelist)
+          if (key === normalizedKey) {
+            if (!keptFirst) {
+              keptFirst = true
+              nextItems.push(item)
+            } else {
+              removedCount += 1
+            }
+            continue
+          }
+        }
+        nextItems.push(item)
+      }
+      if (nextItems.length !== track.items.length) {
+        track.items = nextItems
+      }
+    }
+
+    return removedCount
+  }
+
+  /**
+   * Removes all duplicate active tags across both positive and negative polarities,
+   * keeping the first occurrence of each normalized tag key.
+   */
+  function deduplicateAllTags(): number {
+    const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
+    const seenByPolarity: Record<ZonePolarity, Set<string>> = {
+      positive: new Set<string>(),
+      negative: new Set<string>(),
+    }
+    let removedCount = 0
+
+    for (const zoneId of doc.value.zoneOrder) {
+      const polarity = getZonePolarity(profile, zoneId)
+      if (!polarity) continue
+      const track = doc.value.tracks[zoneId]
+      if (!track || track.muted) continue
+
+      const seen = seenByPolarity[polarity]
+      const nextItems: PromptTokenItem[] = []
+      for (const item of track.items) {
+        if (item.kind === 'tag' && !item.muted) {
+          const key = normalizeTagKey(item.raw, whitelist)
+          if (key) {
+            if (seen.has(key)) {
+              removedCount += 1
+              continue
+            }
+            seen.add(key)
+          }
+        }
+        nextItems.push(item)
+      }
+
+      if (nextItems.length !== track.items.length) {
+        track.items = nextItems
+      }
+    }
+
+    return removedCount
+  }
+
+  // ---------------------------------------------------------------------------
+  // Workspace hydration, rollback & preset application
+  // ---------------------------------------------------------------------------
+  function cloneTokenWithFreshIds(token: PromptTokenItem): PromptTokenItem {
+    const copy = clonePlain(token)
+    if (copy.kind === 'tag') {
+      copy.id = createId('tag')
+      return copy
+    }
+    if (copy.kind === 'dynamic') {
+      copy.id = createId('dyn')
+      copy.options = copy.options.map((o) => ({
+        ...o,
+        id: createId('opt'),
+      }))
+      return copy
+    }
+    if (copy.kind === 'break') {
+      copy.id = createId('brk')
+      return copy
+    }
+    copy.id = createId('lora')
+    return copy
+  }
+
+  function replaceWorkspaceDocument(
+    nextDoc: PromptDocument<ZoneId>,
+    nextSyntax?: SyntaxOptions,
+  ): void {
+    const fresh = createEmptyPromptDocument(profile)
+    const cloned = clonePlain(nextDoc)
+    fresh.profileId = cloned.profileId || profile.id
+
+    const validSet = new Set<ZoneId>(profile.defaultZoneOrder)
+    const seen = new Set<ZoneId>()
+    const order: ZoneId[] = []
+    for (const z of cloned.zoneOrder) {
+      if (validSet.has(z) && !seen.has(z)) {
+        seen.add(z)
+        order.push(z)
+      }
+    }
+    for (const z of profile.defaultZoneOrder) {
+      if (!seen.has(z)) {
+        seen.add(z)
+        order.push(z)
+      }
+    }
+    fresh.zoneOrder = order
+
+    for (const z of profile.defaultZoneOrder) {
+      const src = cloned.tracks[z]
+      if (src) {
+        fresh.tracks[z] = {
+          zoneId: z,
+          items: src.items,
+          muted: Boolean(src.muted),
+          collapsed: Boolean(src.collapsed),
+        }
+      }
+    }
+
+    doc.value = fresh
+    if (nextSyntax) {
+      syntaxOptions.value = clonePlain(nextSyntax)
+    }
+  }
+
+  function applyPresetDocument(
+    presetDoc: PromptDocument<ZoneId>,
+    mode: 'replace' | 'append',
+    includedZones?: ZoneId[],
+  ): { appliedTokens: number } {
+    const targetZones: ZoneId[] =
+      includedZones && includedZones.length > 0
+        ? includedZones.filter((z) => Boolean(doc.value.tracks[z]))
+        : [...profile.defaultZoneOrder]
+
+    let appliedTokens = 0
+    const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
+
+    if (mode === 'replace') {
+      if (!includedZones || includedZones.length === 0) {
+        // Full document replacement (preserve zoneOrder from preset)
+        const freshDoc = clonePlain(presetDoc)
+        for (const z of profile.defaultZoneOrder) {
+          const track = freshDoc.tracks[z]
+          if (track) {
+            track.items = track.items.map(cloneTokenWithFreshIds)
+            appliedTokens += track.items.length
+          }
+        }
+        replaceWorkspaceDocument(freshDoc)
+        return { appliedTokens }
+      }
+
+      // Partial zone replacement
+      for (const zoneId of targetZones) {
+        const srcTrack = presetDoc.tracks[zoneId]
+        const dstTrack = doc.value.tracks[zoneId]
+        if (!srcTrack || !dstTrack) continue
+        dstTrack.items = srcTrack.items.map(cloneTokenWithFreshIds)
+        dstTrack.muted = Boolean(srcTrack.muted)
+        if (dstTrack.items.length > 0) {
+          dstTrack.collapsed = false
+        }
+        appliedTokens += dstTrack.items.length
+      }
+      return { appliedTokens }
+    }
+
+    // Append mode: merge tokens into each target zone, skipping exact same-zone tag duplicates
+    for (const zoneId of targetZones) {
+      const srcTrack = presetDoc.tracks[zoneId]
+      const dstTrack = doc.value.tracks[zoneId]
+      if (!srcTrack || !dstTrack || srcTrack.items.length === 0) continue
+
+      const existingKeys = new Set<string>()
+      for (const existing of dstTrack.items) {
+        if (existing.kind === 'tag') {
+          existingKeys.add(normalizeTagKey(existing.raw, whitelist))
+        }
+      }
+
+      for (const srcItem of srcTrack.items) {
+        if (srcItem.kind === 'tag') {
+          const key = normalizeTagKey(srcItem.raw, whitelist)
+          if (existingKeys.has(key)) continue
+          existingKeys.add(key)
+        }
+        dstTrack.items.push(cloneTokenWithFreshIds(srcItem))
+        appliedTokens += 1
+      }
+
+      if (srcTrack.items.length > 0) {
+        dstTrack.collapsed = false
+      }
+    }
+
+    return { appliedTokens }
+  }
+
+  // ---------------------------------------------------------------------------
   // Quick starter preset for immediate hands-on workflow
   // ---------------------------------------------------------------------------
   function loadStarterTemplate(): void {
@@ -623,11 +886,13 @@ export const useEditorStore = defineStore('editor', () => {
     syntaxOptions,
     activeCatalogZoneId,
     searchQuery,
+    highlightedLocation,
     orderedZoneDefs,
     positiveZoneDefs,
     negativeZoneDefs,
     catalogConflictResult,
     serializedOutput,
+    lintReport,
     activeZoneSubGroups,
     activeZoneCatalogSummary,
     searchResults,
@@ -658,6 +923,12 @@ export const useEditorStore = defineStore('editor', () => {
     resetZoneOrder,
     toggleFormatMode,
     setSyntaxOption,
+    focusTokenLocation,
+    clearHighlightedLocation,
+    deduplicateTag,
+    deduplicateAllTags,
+    replaceWorkspaceDocument,
+    applyPresetDocument,
     loadStarterTemplate,
   }
 })

@@ -16,6 +16,7 @@ import type { ZoneId } from '@/core'
 import { useEditorStore } from '@/stores/editor'
 import { copyToClipboard } from '@/utils/clipboard'
 import { getZoneAccent } from '@/utils/zoneTheme'
+import ClipTokenMeter from './ClipTokenMeter.vue'
 
 const editor = useEditorStore()
 
@@ -234,12 +235,17 @@ function getZoneOutput(zoneId: ZoneId): string {
           </button>
         </div>
 
-        <div class="p-3">
+        <div class="p-3 space-y-2.5">
+          <ClipTokenMeter
+            label="CLIP 75 / 150 / 225"
+            :estimate="editor.lintReport.positiveTokens"
+            polarity="positive"
+          />
           <pre
             v-if="editor.serializedOutput.positive"
-            class="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-100 select-all"
+            class="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-100 select-all border-t border-slate-700/40 pt-2"
           >{{ editor.serializedOutput.positive }}</pre>
-          <p v-else class="font-mono text-xs text-slate-500 italic">
+          <p v-else class="font-mono text-xs text-slate-500 italic border-t border-slate-700/40 pt-2">
             // 尚未添加激活的正面提示词，可从左侧选词或点击顶部「起手模板」
           </p>
         </div>
@@ -279,12 +285,17 @@ function getZoneOutput(zoneId: ZoneId): string {
           </button>
         </div>
 
-        <div class="p-3">
+        <div class="p-3 space-y-2.5">
+          <ClipTokenMeter
+            label="CLIP 75 / 150 / 225"
+            :estimate="editor.lintReport.negativeTokens"
+            polarity="negative"
+          />
           <pre
             v-if="editor.serializedOutput.negative"
-            class="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-200 select-all"
+            class="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-200 select-all border-t border-slate-700/40 pt-2"
           >{{ editor.serializedOutput.negative }}</pre>
-          <p v-else class="font-mono text-xs text-slate-500 italic">
+          <p v-else class="font-mono text-xs text-slate-500 italic border-t border-slate-700/40 pt-2">
             // 尚未添加激活的负面提示词
           </p>
         </div>

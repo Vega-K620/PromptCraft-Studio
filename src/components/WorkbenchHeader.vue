@@ -9,21 +9,37 @@ import {
   SlidersHorizontal,
   History,
   FileCode2,
+  Camera,
+  Check,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useEditorStore } from '@/stores/editor'
 import { useCatalogStore } from '@/stores/catalog'
 import { useParamsStore } from '@/stores/params'
+import { useWorkspaceStore } from '@/stores/workspace'
 
 const app = useAppStore()
 const editor = useEditorStore()
 const catalog = useCatalogStore()
 const paramsStore = useParamsStore()
+const workspace = useWorkspaceStore()
 
 const confirmClear = ref(false)
 let clearTimer: ReturnType<typeof setTimeout> | null = null
 
+const quickSnapSaved = ref(false)
+let quickSnapTimer: ReturnType<typeof setTimeout> | null = null
+
 const allCollapsed = ref(false)
+
+async function handleQuickSnapshot() {
+  await workspace.createSnapshot()
+  quickSnapSaved.value = true
+  if (quickSnapTimer) clearTimeout(quickSnapTimer)
+  quickSnapTimer = setTimeout(() => {
+    quickSnapSaved.value = false
+  }, 1800)
+}
 
 function handleToggleCollapseAll() {
   allCollapsed.value = !allCollapsed.value
@@ -116,14 +132,25 @@ function handleClearClick() {
 
       <button
         type="button"
-        disabled
-        title="Phase 4–5 规划中：静态 Linter、预设/快照 Diff 与 PNG 反解析"
-        class="hidden md:inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs text-slate-500"
+        :aria-current="app.activeView === 'debug' ? 'page' : undefined"
+        class="inline-flex items-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition-colors"
+        :class="
+          app.activeView === 'debug'
+            ? 'bg-[#1E293B] text-slate-100 border border-slate-600/60 shadow-xs'
+            : 'text-slate-400 hover:text-slate-200 border border-transparent'
+        "
+        @click="app.setActiveView('debug')"
       >
-        <History class="h-3.5 w-3.5 shrink-0" />
+        <History
+          class="h-3.5 w-3.5 shrink-0"
+          :class="app.activeView === 'debug' ? 'text-emerald-400' : 'text-slate-400'"
+        />
         <span>调试与快照</span>
-        <span class="font-mono text-[9px] rounded bg-slate-800 px-1 py-0.2 text-slate-500">
-          P4
+        <span
+          v-if="workspace.snapshots.length > 0"
+          class="hidden sm:inline font-mono text-[10px] rounded bg-slate-800 px-1 py-0.2 text-slate-300"
+        >
+          {{ workspace.snapshots.length }}
         </span>
       </button>
     </nav>
@@ -144,6 +171,22 @@ function handleClearClick() {
           静音 <strong class="text-amber-400">{{ editor.documentStats.mutedTokens }}</strong>
         </span>
       </div>
+
+      <button
+        type="button"
+        class="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors duration-150"
+        :class="
+          quickSnapSaved
+            ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+            : 'border-slate-700/70 bg-[#1E293B] text-slate-300 hover:border-emerald-500/60 hover:text-emerald-300'
+        "
+        title="快速保存当前提示词与参数为一版历史快照"
+        @click="handleQuickSnapshot"
+      >
+        <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
+        <Camera v-else class="h-3.5 w-3.5 shrink-0" />
+        <span class="hidden md:inline">{{ quickSnapSaved ? '已快照' : '打快照' }}</span>
+      </button>
 
       <button
         type="button"
@@ -189,7 +232,7 @@ function handleClearClick() {
       </button>
     </div>
 
-    <div v-else class="flex items-center gap-2 shrink-0">
+    <div v-else-if="app.activeView === 'params'" class="flex items-center gap-2 shrink-0">
       <div
         class="hidden xl:flex items-center gap-2.5 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
       >
@@ -206,12 +249,53 @@ function handleClearClick() {
 
       <button
         type="button"
+        class="inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors duration-150"
+        :class="
+          quickSnapSaved
+            ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+            : 'border-slate-700/70 bg-[#1E293B] text-slate-300 hover:border-emerald-500/60 hover:text-emerald-300'
+        "
+        title="快速保存当前提示词与参数为一版历史快照"
+        @click="handleQuickSnapshot"
+      >
+        <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
+        <Camera v-else class="h-3.5 w-3.5 shrink-0" />
+        <span class="hidden sm:inline">{{ quickSnapSaved ? '已快照' : '打快照' }}</span>
+      </button>
+
+      <button
+        type="button"
         class="inline-flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#1E293B] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors duration-150 hover:border-emerald-500/50 hover:text-emerald-300"
         title="恢复 Illustrious 默认 ComfyUI 采样参数"
         @click="paramsStore.resetToDefaults()"
       >
         <RotateCcw class="h-3.5 w-3.5 shrink-0" />
         <span class="hidden sm:inline">恢复默认参数</span>
+      </button>
+    </div>
+
+    <div v-else class="flex items-center gap-2 shrink-0">
+      <div
+        class="hidden xl:flex items-center gap-2.5 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
+      >
+        <span>
+          快照 <strong class="text-emerald-400">{{ workspace.snapshots.length }}</strong>
+        </span>
+        <span class="text-slate-600">|</span>
+        <span>
+          预设 <strong class="text-sky-300">{{ workspace.presets.length }}</strong>
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-md bg-[#22C55E] px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-emerald-400"
+        title="快速捕获当前工作区快照"
+        @click="handleQuickSnapshot"
+      >
+        <Check v-if="quickSnapSaved" class="h-3.5 w-3.5 shrink-0" />
+        <Camera v-else class="h-3.5 w-3.5 shrink-0" />
+        <span class="hidden sm:inline">{{ quickSnapSaved ? '已捕获' : '立即打快照' }}</span>
       </button>
     </div>
   </header>

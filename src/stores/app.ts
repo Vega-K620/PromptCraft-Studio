@@ -6,7 +6,7 @@ import {
   type PromptProfile,
 } from '@/core'
 
-export type WorkspaceView = 'prompt' | 'params'
+export type WorkspaceView = 'prompt' | 'params' | 'debug'
 
 export const useAppStore = defineStore('app', () => {
   const activeProfileId = ref<string>(ILLUSTRIOUS_COMFYUI_PROFILE.id)

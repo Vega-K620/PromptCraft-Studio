@@ -4,21 +4,29 @@ import { BookOpen, Layers, Terminal } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { useCatalogStore } from '@/stores/catalog'
 import { useParamsStore } from '@/stores/params'
+import { useWorkspaceStore } from '@/stores/workspace'
 import WorkbenchHeader from '@/components/WorkbenchHeader.vue'
 import CatalogPanel from '@/components/CatalogPanel.vue'
 import ZoneBoard from '@/components/ZoneBoard.vue'
 import OutputPanel from '@/components/OutputPanel.vue'
 import ParamsWorkbench from '@/components/params/ParamsWorkbench.vue'
+import DebugWorkbench from '@/components/debug/DebugWorkbench.vue'
 
 const app = useAppStore()
 const catalog = useCatalogStore()
 const paramsStore = useParamsStore()
+const workspace = useWorkspaceStore()
 
 // Responsive mobile/tablet pane switcher for prompt view (desktop >= lg shows all 3 columns)
 const mobilePane = ref<'catalog' | 'board' | 'output'>('board')
 
-onMounted(() => {
-  void Promise.all([catalog.loadCatalogs(), paramsStore.loadKnowledgeBase()])
+onMounted(async () => {
+  await Promise.all([
+    catalog.loadCatalogs(),
+    paramsStore.loadKnowledgeBase(),
+    workspace.hydrateFromStorage(),
+  ])
+  workspace.enableAutoSave()
 })
 </script>
 
@@ -94,5 +102,8 @@ onMounted(() => {
 
     <!-- View 2: ComfyUI Generation Parameters Visual Guide -->
     <ParamsWorkbench v-show="app.activeView === 'params'" />
+
+    <!-- View 3: Debug, Preset Library & Snapshot A/B Diff Workbench -->
+    <DebugWorkbench v-show="app.activeView === 'debug'" />
   </div>
 </template>

@@ -29,6 +29,7 @@ const props = defineProps<{
   isZoneDropTarget: boolean
   isTokenDropTargetZone: boolean
   dropTargetTokenId: string | null
+  highlightedTokenId?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -338,6 +339,7 @@ function submitQuickTag() {
           :zone-muted="props.track.muted"
           :syntax-options="props.syntaxOptions"
           :is-drop-target="props.dropTargetTokenId === token.id"
+          :is-highlighted="props.highlightedTokenId === token.id"
           @remove="emit('removeToken', token.id)"
           @toggle-mute="emit('toggleTokenMute', token.id)"
           @step-weight="(delta) => emit('stepTokenWeight', token.id, delta)"

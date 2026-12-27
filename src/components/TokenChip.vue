@@ -30,6 +30,7 @@ const props = defineProps<{
   zoneMuted: boolean
   syntaxOptions: SyntaxOptions
   isDropTarget?: boolean
+  isHighlighted?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -148,11 +149,14 @@ function handleLoraNameChange(event: Event) {
 <template>
   <div
     draggable="true"
+    :data-token-id="props.token.id"
     class="group relative rounded-lg border transition-all duration-150 select-none"
     :class="[
-      props.isDropTarget
-        ? 'ring-2 ring-emerald-400 border-emerald-400 bg-emerald-500/10'
-        : '',
+      props.isHighlighted
+        ? 'ring-2 ring-amber-400 border-amber-400 bg-amber-500/15 shadow-md'
+        : props.isDropTarget
+          ? 'ring-2 ring-emerald-400 border-emerald-400 bg-emerald-500/10'
+          : '',
       props.token.kind === 'dynamic'
         ? 'w-full sm:w-auto max-w-full border-violet-500/45 bg-violet-950/25 px-2 py-1.5'
         : props.token.kind === 'break'

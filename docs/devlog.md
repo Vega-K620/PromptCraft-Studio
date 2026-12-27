@@ -133,8 +133,8 @@
 | **Phase 1** | 工程初始化与核心引擎层 | ✅ Done | 初始化 Vue 3 + TS + Vite + Tailwind + Pinia + Vitest；配好 `.gitignore`（排除 `dev_tool/`、产物等）；实现 `core/types`、`core/syntax`、`core/conflict`、`core/linter` 及 `illustrious-comfyui` Profile 定义；所有核心模块 Vitest 单测 100% 通过；提供一个最小可运行的工程占位页。**不提前实现 Phase 2 的完整编辑器 UI 与词库 JSON**。 |
 | **Phase 2** | 结构化分区编辑与智能备选词库 | ✅ Done | 调用 `dev_tool/` 确立视觉设计系统与配色 token；构建高质量 `curated-zones.json`（覆盖 8 大分区、高频细分子组与精准互斥/冲突表）与 `danbooru-index.json`（高频离线中英词典）；实现智能备选词库（按区分组、选一消一、冲突置灰 hover 说明、全局中英模糊补全）、8 大分区已选轨道（拖拽分区/词块、±0.05 权重、单 Tag/整组 Mute、动态 `{a\|b}`/`BREAK`/`<lora>` 胶囊）、右侧实时 ComfyUI 输出区（整体复制 + 单分区复制 + 空格/下划线切换）。 |
 | **Phase 3** | ComfyUI 生图参数视觉向导面板 | ✅ Done | 构建 `comfy-params.json` 与 `core/params`；实现生图参数面板（Illustrious 1MP 像素桶/画幅比例计算器 64px 对齐、Steps/CFG/Sampler/Scheduler/Noisy(`denoise` & `s_noise`) 交互控件 + 实时风格影响展示卡 + 画风推荐套餐一键套用 + 参数配置文本一键复制）。严禁加入主观对错说教诊断。 |
-| **Phase 4** | 调试工具集、预设库与本地持久化 | ⏳ Next | 接入 Linter 实时提示条（重复词一键去重、正负面冲突定位、CLIP 75-Token 分块可视化条）；实现 IndexedDB 自动持久化与 JSON 全量导入导出；实现预设配方库（提示词片段预设 + 绑定参数的完整方案预设）；实现 `core/diff` 与历史快照管理 / A-B Diff 高亮对比及一键回滚。 |
-| **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ⏳ Planned | 实现 `core/png-parser` 与拖拽导入弹窗（解析 ComfyUI PNG 的 `prompt`/`workflow` 元数据、支持多文本节点选择、按词库自动归类至 8 大分区、同步还原采样参数）；支持外部纯文本整段粘贴智能拆块；借助 `dev_tool/` 完成暗/亮主题、键盘可达性与响应式精修；补全端到端回归测试与终版 `README.md`。 |
+| **Phase 4** | 调试工具集、预设库与本地持久化 | ✅ Done | 接入 Linter 实时提示条（重复词一键去重、正负面冲突定位、CLIP 75-Token 分块可视化条）；实现 IndexedDB 自动持久化与 JSON 全量导入导出；实现预设配方库（提示词片段预设 + 绑定参数的完整方案预设）；实现 `core/diff` 与历史快照管理 / A-B Diff 高亮对比及一键回滚。 |
+| **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ⏳ Next | 实现 `core/png-parser` 与拖拽导入弹窗（解析 ComfyUI PNG 的 `prompt`/`workflow` 元数据、支持多文本节点选择、按词库自动归类至 8 大分区、同步还原采样参数）；支持外部纯文本整段粘贴智能拆块；借助 `dev_tool/` 完成暗/亮主题、键盘可达性与响应式精修；补全端到端回归测试与终版 `README.md`。 |
 
 ---
 
@@ -143,7 +143,7 @@
 每一阶段实施完毕后，执行模型的最后回复**必须**包含以下全部 4 项交付：
 1. **验证通过证明**：核心单测（`npm run test`）与类型/构建检查（`npm run build` / `vue-tsc`）全部通过。
 2. **更新 `docs/devlog.md`**：在下方「迭代开发日志」追加本阶段完成记录（新增/修改文件清单、关键设计决策与遗留注意点），并更新第 4 节路线图状态。
-3. **输出本阶段 GitHub Pushlog**：提供清晰的 commit title、分点变更摘要与推荐 tag/branch 提示（**不要执行任何 git 命令**）。
+3. **输出本阶段 GitHub Pushlog**：按「首行写**英文**提交标题（Conventional Commits 格式）+ 空一行 + **中文**分点变更摘要」的顺序，将**全部内容一次性放在单个 `text` 代码块内**，方便用户直接一键复制提交（**不要执行任何 git 命令**）。
 4. **生成下一阶段开工提示词**：使用代码块包裹，方便用户直接复制开启下一轮新对话，且**开头第一句必须要求新对话模型先完整阅读 `docs/devlog.md` 以对齐颗粒度与规范**（涉及前端界面的阶段同时提醒调用 `dev_tool/ui-ux-pro-max-skill-main/`）。
 
 ---
@@ -250,3 +250,32 @@
     - 实现 `IndexedDB` 自动持久化封装与全量/单项 JSON 备份导入导出（同时保存提示词文档、语法选项与当前 `ComfyGenParams`）。
     - 激活顶部 `WorkbenchHeader.vue` 的「调试与快照」导航视图，实现预设配方库（纯提示词片段预设 + 绑定 `ComfyGenParams` 的完整方案预设）及历史快照管理 / A-B Diff 高亮对比与一键回滚。
   - **边界提醒**：不要提前实现 Phase 5 的 PNG `tEXt`/`iTXt` 反解析或外部纯文本整段粘贴智能拆块功能。
+
+### [Phase 4] 2026-12-28 — 调试工具集、预设库、快照 A/B Diff 与本地持久化落地
+
+- **设计对齐与反向约束落实**：
+  - 延续 `dev_tool/ui-ux-pro-max-skill-main/` 确立的暗色 OLED 工作台 Token（`#0F172A` / `#1B2336` / `#1E293B` / `#22C55E`、`IBM Plex Sans` + `JetBrains Mono`），所有操作按钮统一使用 `lucide-vue-next` 图标（零 Emoji），保留可见焦点轮廓、关联 `<label>` 与 `prefers-reduced-motion` 适配；`src/` 零 `dev_tool/` 引入。
+  - 严格坚守反向约束：实时 Linter 面板仅执行客观静态检查（同极性重复词、正负面同词冲突、手写括号/花括号闭合、非法权重/空动态块/异常 LoRA 及 CLIP `75 / 150 / 225` Token 分块边界估算），零主观风格说教；未提前实现 Phase 5 的 PNG 反解析或外部纯文本整段拆块导入。
+- **完成内容**：
+  1. **纯 TypeScript 快照 A/B 差异对比引擎（`src/core/diff/`，零 Vue/DOM 依赖）**：
+     - `src/core/diff/types.ts`：定义 `WorkspaceDraft`、`WorkspaceSnapshot`、`PromptPreset`（明确区分 `prompt_fragment` 纯提示词片段与 `full_recipe` 绑定 `ComfyGenParams` 的完整方案）、`WorkspaceBackupPayload`（含 `schemaVersion = 1` 契约）以及 `SnapshotDiffReport` 等差异结果契约。
+     - `src/core/diff/diffEngine.ts` & `src/core/diff/index.ts`：实现 `diffSnapshots(snapshotA, snapshotB, profile?)`，客观对比两版快照在 8 大分区中的词条增删、权重差值、单条/整组静音变化、区内位次与分区语序变动、动态分支与 LoRA 变动、`SyntaxOptions` 差异、`ComfyGenParams` 逐项差值以及编译后正/负面文本差异；统一由 `src/core/index.ts` 导出。
+  2. **本地持久化与 JSON 备份体系（`src/utils/storage/` & Pinia Store）**：
+     - `src/utils/storage/indexedDb.ts`：实现纯本地 `IndexedDB`（`PromptCraftStudioDB`：`meta` / `presets` / `snapshots` 三存储区）持久化封装，内置 Vue 响应式对象去代理深拷贝（`clonePlain`）及不可用/受限环境下的 `localStorage` → 内存安全回退策略。
+     - `src/utils/storage/backup.ts` & `src/utils/storage/index.ts`：实现全量工作区与单项预设/快照的 JSON 生成、版本与结构严格校验（`parseAndValidateBackupJson`）及文件读写工具。
+     - 扩展 `src/stores/app.ts`（`WorkspaceView = 'prompt' | 'params' | 'debug'`）、`src/stores/editor.ts`（实时 `lintReport`、词块定位高亮 `focusTokenLocation`、跨分区/区内一键去重 `deduplicateTag` / `deduplicateAllTags`、文档替换与预设替换/追加套用）并新增 `src/stores/workspace.ts`（启动自动恢复草稿/预设/快照、300ms 防抖自动保存、预设与快照 CRUD、A/B Diff 状态管理、一键回滚与全量/单项 JSON 导入导出）。
+  3. **实时静态 Linter 提示条与 CLIP 75-Token 分块可视化（提示词编排视图）**：
+     - `src/components/ClipTokenMeter.vue`：实现紧凑型与详细分段型（`75 / 150 / 225` 三段及超界溢出指示）CLIP Token 进度可视化条，同时集成于 Linter 抽屉与 `OutputPanel.vue` 的 Positive / Negative 实时输出卡片中。
+     - `src/components/LinterStatusBar.vue`：停靠于 `ZoneBoard.vue` 底部的静态检查状态条与可展开诊断抽屉，支持跨分区/区内重复词一键去重（单条/全部）、正负面同词冲突点击定位跳转并联动 `TokenChip.vue` 高亮滚动，以及行内快捷静音/删除与语法错误提示。
+  4. **激活顶部「调试与快照」视图（`WorkbenchHeader.vue`、`App.vue` & `src/components/debug/`）**：
+     - 激活 `WorkbenchHeader.vue` 中的「调试与快照」标签并在全视图提供一键「打快照」快捷按钮；`App.vue` 通过 `v-show` 实现三视图无损切换并在挂载时完成 IndexedDB 恢复与自动保存绑定。
+     - 新增 `DebugWorkbench.vue`、`SnapshotTimelinePanel.vue`、`SnapshotDiffViewer.vue` 与 `PresetLibraryPanel.vue`：支持本地存储引擎状态展示与全量/单项 JSON 导入导出（支持增量合并/完全覆盖）；支持历史快照捕获、命名备注、任选两版 A/B 高亮对比词条/权重/静音/语序/参数差异与一键回滚；支持预设配方库（按「纯提示词片段勾选分区」或「绑定生图参数的完整方案」保存、搜索筛选、预览、覆盖套用/追加词条与单项导出）。
+  5. **单元测试与构建验证**：
+     - 新增 `tests/diff-core.test.ts`、`tests/storage-and-backup.test.ts`、`tests/workspace-and-linter-store.test.ts`。
+     - `npm run test`：**11/11 测试文件、58/58 用例全部通过**。
+     - `npm run build`（`vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build`）：**严格类型检查与生产构建全部通过**，`src/` 零 `dev_tool/` 引入。
+- **下一阶段（Phase 5）交接要点**：
+  - Phase 5 为收官阶段，聚焦 **ComfyUI PNG 反解析导入、外部纯文本智能拆块与全局体验打磨**：
+    - 新增纯 TS 领域模块 `src/core/png-parser/`（零 Vue/DOM 依赖，解析 PNG 二进制 `tEXt` / `iTXt` 块、提取 ComfyUI `prompt` API JSON 与 `workflow` 节点图、识别多 `CLIPTextEncode` 文本节点供用户选择、提取 `KSampler` / `EmptyLatentImage` 采样与分辨率参数、并结合 `curated-zones.json` / `danbooru-index.json` 自动将正负面词条智能归类至 8 大标准分区）。
+    - 实现拖拽 PNG 导入弹窗与外部纯文本整段粘贴智能拆块入口（复用 `src/core/syntax/parser.ts` 与词库分区映射）。
+    - 借助 `dev_tool/ui-ux-pro-max-skill-main/` 完成暗/亮主题切换或高对比精修、键盘可达性、响应式细节打磨、全量回归测试与终版 `README.md` 更新。

@@ -1,11 +1,25 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { ArrowUpDown, ShieldAlert } from 'lucide-vue-next'
 import type { ZoneId } from '@/core'
 import { useEditorStore } from '@/stores/editor'
 import ZoneTrackCard from './ZoneTrackCard.vue'
+import LinterStatusBar from './LinterStatusBar.vue'
 
 const editor = useEditorStore()
+const boardScrollRef = ref<HTMLElement | null>(null)
+
+watch(
+  () => editor.highlightedLocation,
+  async (loc) => {
+    if (!loc) return
+    await nextTick()
+    const el = boardScrollRef.value?.querySelector<HTMLElement>(
+      `[data-token-id="${CSS.escape(loc.tokenId)}"]`,
+    )
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  },
+)
 
 type DragPayload =
   | { type: 'token'; fromZoneId: ZoneId; tokenId: string }
@@ -116,7 +130,7 @@ function handleTokenDropOnToken(targetZoneId: ZoneId, targetIndex: number) {
     </div>
 
     <!-- Scrollable Tracks Stack -->
-    <div class="flex-1 overflow-y-auto pc-scroll p-3.5 space-y-3">
+    <div ref="boardScrollRef" class="flex-1 overflow-y-auto pc-scroll p-3.5 space-y-3">
       <!-- Positive 7 Zones -->
       <div class="space-y-2.5">
         <ZoneTrackCard
@@ -131,6 +145,11 @@ function handleTokenDropOnToken(targetZoneId: ZoneId, targetIndex: number) {
           :is-zone-drop-target="activeDrag?.type === 'zone' && hoveredZoneId === zone.id"
           :is-token-drop-target-zone="activeDrag?.type === 'token' && hoveredZoneId === zone.id"
           :drop-target-token-id="hoveredZoneId === zone.id ? hoveredTokenId : null"
+          :highlighted-token-id="
+            editor.highlightedLocation?.zoneId === zone.id
+              ? editor.highlightedLocation.tokenId
+              : null
+          "
           @select-catalog-zone="editor.activeCatalogZoneId = zone.id"
           @toggle-mute="editor.toggleZoneMute(zone.id)"
           @toggle-collapse="editor.toggleZoneCollapse(zone.id)"
@@ -195,6 +214,11 @@ function handleTokenDropOnToken(targetZoneId: ZoneId, targetIndex: number) {
           :is-zone-drop-target="false"
           :is-token-drop-target-zone="activeDrag?.type === 'token' && hoveredZoneId === zone.id"
           :drop-target-token-id="hoveredZoneId === zone.id ? hoveredTokenId : null"
+          :highlighted-token-id="
+            editor.highlightedLocation?.zoneId === zone.id
+              ? editor.highlightedLocation.tokenId
+              : null
+          "
           @select-catalog-zone="editor.activeCatalogZoneId = zone.id"
           @toggle-mute="editor.toggleZoneMute(zone.id)"
           @toggle-collapse="editor.toggleZoneCollapse(zone.id)"
@@ -231,5 +255,8 @@ function handleTokenDropOnToken(targetZoneId: ZoneId, targetIndex: number) {
         />
       </div>
     </div>
+
+    <!-- Real-time Static Linter Status Bar & Expandable Drawer -->
+    <LinterStatusBar />
   </main>
 </template>
