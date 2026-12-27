@@ -132,8 +132,8 @@
 | **Phase 0** | 需求定稿与工程规划 | ✅ Done | 产出 `README.md`、`docs/devlog.md`、Phase 0 Pushlog、Phase 1 开工提示词。不写业务代码。 |
 | **Phase 1** | 工程初始化与核心引擎层 | ✅ Done | 初始化 Vue 3 + TS + Vite + Tailwind + Pinia + Vitest；配好 `.gitignore`（排除 `dev_tool/`、产物等）；实现 `core/types`、`core/syntax`、`core/conflict`、`core/linter` 及 `illustrious-comfyui` Profile 定义；所有核心模块 Vitest 单测 100% 通过；提供一个最小可运行的工程占位页。**不提前实现 Phase 2 的完整编辑器 UI 与词库 JSON**。 |
 | **Phase 2** | 结构化分区编辑与智能备选词库 | ✅ Done | 调用 `dev_tool/` 确立视觉设计系统与配色 token；构建高质量 `curated-zones.json`（覆盖 8 大分区、高频细分子组与精准互斥/冲突表）与 `danbooru-index.json`（高频离线中英词典）；实现智能备选词库（按区分组、选一消一、冲突置灰 hover 说明、全局中英模糊补全）、8 大分区已选轨道（拖拽分区/词块、±0.05 权重、单 Tag/整组 Mute、动态 `{a\|b}`/`BREAK`/`<lora>` 胶囊）、右侧实时 ComfyUI 输出区（整体复制 + 单分区复制 + 空格/下划线切换）。 |
-| **Phase 3** | ComfyUI 生图参数视觉向导面板 | ⏳ Next | 构建 `comfy-params.json` 与 `core/params`；实现生图参数面板（Illustrious 1MP 像素桶/画幅比例计算器 64px 对齐、Steps/CFG/Sampler/Scheduler/Noisy(`denoise` & `s_noise`) 交互控件 + 实时风格影响展示卡 + 画风推荐套餐一键套用 + 参数配置文本一键复制）。严禁加入主观对错说教诊断。 |
-| **Phase 4** | 调试工具集、预设库与本地持久化 | ⏳ Planned | 接入 Linter 实时提示条（重复词一键去重、正负面冲突定位、CLIP 75-Token 分块可视化条）；实现 IndexedDB 自动持久化与 JSON 全量导入导出；实现预设配方库（提示词片段预设 + 绑定参数的完整方案预设）；实现 `core/diff` 与历史快照管理 / A-B Diff 高亮对比及一键回滚。 |
+| **Phase 3** | ComfyUI 生图参数视觉向导面板 | ✅ Done | 构建 `comfy-params.json` 与 `core/params`；实现生图参数面板（Illustrious 1MP 像素桶/画幅比例计算器 64px 对齐、Steps/CFG/Sampler/Scheduler/Noisy(`denoise` & `s_noise`) 交互控件 + 实时风格影响展示卡 + 画风推荐套餐一键套用 + 参数配置文本一键复制）。严禁加入主观对错说教诊断。 |
+| **Phase 4** | 调试工具集、预设库与本地持久化 | ⏳ Next | 接入 Linter 实时提示条（重复词一键去重、正负面冲突定位、CLIP 75-Token 分块可视化条）；实现 IndexedDB 自动持久化与 JSON 全量导入导出；实现预设配方库（提示词片段预设 + 绑定参数的完整方案预设）；实现 `core/diff` 与历史快照管理 / A-B Diff 高亮对比及一键回滚。 |
 | **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ⏳ Planned | 实现 `core/png-parser` 与拖拽导入弹窗（解析 ComfyUI PNG 的 `prompt`/`workflow` 元数据、支持多文本节点选择、按词库自动归类至 8 大分区、同步还原采样参数）；支持外部纯文本整段粘贴智能拆块；借助 `dev_tool/` 完成暗/亮主题、键盘可达性与响应式精修；补全端到端回归测试与终版 `README.md`。 |
 
 ---
@@ -219,3 +219,34 @@
   - Phase 3 聚焦 **ComfyUI 生图参数视觉向导面板**：需先复用 `dev_tool/ui-ux-pro-max-skill-main/` 暗色 OLED 设计 Token（`src/style.css` 中 `--pc-*` 变量体系），将 `WorkbenchHeader.vue` 中的「生图参数 (P3)」导航标签激活为真实切换视图（或与提示词编排无损切换）。
   - 构建 `public/data/comfy-params.json` 与纯 TS 领域模块 `src/core/params/`（Illustrious `~1MP` 像素桶计算器 64px 对齐、Steps / CFG / Sampler / Scheduler / Noisy(`denoise` & `s_noise`) 风格影响映射、画风推荐套餐与配置文本输出），并补充对应 Pinia Store、参数面板 UI 与 Vitest 单测。
   - **严格牢记反向约束**：只客观呈现各项参数对画面线条/色彩/构图/细节的影响与推荐套餐，**严禁对参数 × 提示词搭配进行主观对错说教或诊断**。
+
+### [Phase 3] 2026-12-28 — ComfyUI 生图参数视觉向导面板落地
+
+- **设计对齐与反向约束落实**：
+  - 复用 `dev_tool/ui-ux-pro-max-skill-main/` 检索结果与 Phase 2 确立的暗色 OLED 工作台 Token（`#0F172A` 画布、`#1B2336` 卡片、`#1E293B` 控件、`#22C55E` 动作绿、`IBM Plex Sans` + `JetBrains Mono`），所有按钮均使用 `lucide-vue-next` 图标并保留可见焦点轮廓、关联 `<label>` 与 `prefers-reduced-motion` 适配；`src/` 零 `dev_tool/` 引入。
+  - 严格坚守最高优先级反向约束：全模块仅客观呈现分辨率桶、Steps、CFG、Sampler、Scheduler、`denoise` 与 `s_noise` 对画面线条、色彩、构图、锐度、细节质感与收敛特性的实际影响及 Illustrious 推荐套餐，**零主观对错说教或参数 × 提示词兼容诊断**。
+- **完成内容**：
+  1. **静态参数知识库（`public/data/comfy-params.json`）**：
+     - 锚定 Illustrious `~1MP`（`1,048,576 px`，64px 对齐）基准，收录 9 组常用 `~1MP` 标准画幅比例桶（`1:1`、`2:3`、`3:4`、`4:5`、`9:16`、`3:2`、`4:3`、`16:9`、`21:9`）及 4 组高分/二阶段放大参考档位（`1.25x` / `1.5x`）。
+     - 完整覆盖对齐 ComfyUI 原生命名的 **10 种 Sampler**（`euler_ancestral`、`euler`、`dpmpp_2m`、`dpmpp_2m_sde`、`dpmpp_sde`、`dpmpp_3m_sde`、`dpmpp_2s_ancestral`、`uni_pc`、`ddim`、`heun`）、**7 种 Scheduler**（`normal`、`karras`、`sgm_uniform`、`simple`、`beta`、`exponential`、`ddim_uniform`），以及 **分辨率像素桶、Steps、CFG、`denoise`、`s_noise`** 各区间客观风格影响描述。
+     - 内置 **7 套 Illustrious 画风参数推荐套餐**（清爽赛璐璐、华丽厚涂光影、锁种严格对比调词、柔光淡彩、高速构图探索、宽屏叙事场景、二阶段高清放大参考），覆盖文生图、调词对比与二阶段精修场景。
+  2. **纯 TypeScript 核心参数引擎（`src/core/params/`，零 Vue/DOM 依赖）**：
+     - `src/core/params/types.ts`：定义知识库、分辨率指标、影响卡片与摘要格式化数据契约。
+     - `src/core/params/resolution.ts`：实现 `alignToStep`、`analyzeResolution`、`calculateBucketForRatio`（任意宽高比换算至最贴合 `~1MP` 的 64px 对齐尺寸）、`swapResolution`、`formatExactRatio`、`formatFriendlyRatio`。
+     - `src/core/params/impact.ts`：实现 `findNumericRange`、`normalizeComfyGenParams`、`applyStylePreset`、`detectMatchingStylePreset` 与 `evaluateParamImpacts`（实时汇总 7 项参数的客观风格影响与确定性采样器 `s_noise` 说明）。
+     - `src/core/params/formatter.ts`：实现 `formatComfyParamsSummary`，支持 ComfyUI 友好的多行文本摘要（`text`）、节点结构化 `comfy_json` 以及单行速记（`compact`）三种格式，并统一通过 `src/core/index.ts` 导出。
+  3. **Pinia 参数状态层与前端视觉向导面板**：
+     - 扩展 `src/stores/app.ts`（新增 `WorkspaceView = 'prompt' | 'params'` 与视图切换动作），新增 `src/stores/params.ts`（管理当前 `ComfyGenParams`、异步加载/测试注入知识库、64px 步进、横竖翻转、自定义比例换算、套餐套用与实时摘要）。
+     - 在 `src/style.css` 补充 OLED 暗色自定义滑块样式（`.pc-range`）；更新 `src/components/WorkbenchHeader.vue` 激活「生图参数」导航标签并随视图动态呈现顶部 KPI 与快捷重置；更新 `src/App.vue` 通过 `v-show` 实现「提示词编排」与「生图参数」零状态丢失切换。
+     - 新增模块化参数工作台组件：`src/components/params/ParamsWorkbench.vue`、`StylePresetsSidebar.vue`（画风推荐套餐筛选与一键套用）、`ResolutionBucketCard.vue`（可视化画幅比例预览框、64px 步进、横竖一键翻转、1MP 像素标尺与任意比例换算器）、`SamplerControlsCard.vue`（Steps / CFG / Sampler / Scheduler / `denoise` / `s_noise` 控件与备注字段）及 `ParamImpactSidebar.vue`（多格式一键复制摘要 + 7 张实时画面风格影响展示卡）。
+  4. **单元测试与构建验证**：
+     - 新增 `tests/params-core.test.ts` 与 `tests/params-data-and-store.test.ts`。
+     - `npm run test`：**8/8 测试文件、48/48 用例全部通过**。
+     - `npm run build`（`vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build`）：**严格类型检查与生产构建全部通过**。
+- **下一阶段（Phase 4）交接要点**：
+  - Phase 4 聚焦 **调试工具集、预设库与本地持久化**：
+    - 复用 `src/core/linter/`（Phase 1 已落地的纯提示词静态检查器与 CLIP 75-Token 估算器），在提示词工作台接入实时 Linter 提示条（跨分区重复词一键去重、正负面同词冲突高亮定位、括号闭合提醒、CLIP 75/150/225 Token 分块可视化条）。
+    - 新增纯 TS 领域模块 `src/core/diff/`（快照 A/B 差异对比引擎，覆盖分区词条增删、权重/静音变动及 `ComfyGenParams` 参数差异）。
+    - 实现 `IndexedDB` 自动持久化封装与全量/单项 JSON 备份导入导出（同时保存提示词文档、语法选项与当前 `ComfyGenParams`）。
+    - 激活顶部 `WorkbenchHeader.vue` 的「调试与快照」导航视图，实现预设配方库（纯提示词片段预设 + 绑定 `ComfyGenParams` 的完整方案预设）及历史快照管理 / A-B Diff 高亮对比与一键回滚。
+  - **边界提醒**：不要提前实现 Phase 5 的 PNG `tEXt`/`iTXt` 反解析或外部纯文本整段粘贴智能拆块功能。

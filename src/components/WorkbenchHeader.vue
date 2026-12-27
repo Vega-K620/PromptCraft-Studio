@@ -10,11 +10,15 @@ import {
   History,
   FileCode2,
 } from 'lucide-vue-next'
+import { useAppStore } from '@/stores/app'
 import { useEditorStore } from '@/stores/editor'
 import { useCatalogStore } from '@/stores/catalog'
+import { useParamsStore } from '@/stores/params'
 
+const app = useAppStore()
 const editor = useEditorStore()
 const catalog = useCatalogStore()
+const paramsStore = useParamsStore()
 
 const confirmClear = ref(false)
 let clearTimer: ReturnType<typeof setTimeout> | null = null
@@ -43,10 +47,10 @@ function handleClearClick() {
 
 <template>
   <header
-    class="h-13 shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-4 flex items-center justify-between gap-3 select-none"
+    class="h-13 shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 select-none"
   >
     <!-- Left: Brand + Profile -->
-    <div class="flex items-center gap-3 min-w-0">
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
       <div
         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-400"
       >
@@ -64,40 +68,57 @@ function handleClearClick() {
           </span>
         </div>
         <p class="text-[11px] text-slate-400 truncate hidden md:block">
-          结构化分区编排 · 智能互斥词库 · ComfyUI 实时编译
+          结构化分区编排 · ComfyUI 生图参数向导 · 无损实时编译
         </p>
       </div>
     </div>
 
-    <!-- Center: Workspace Navigation (Phase 2 active, Phase 3-5 reserved tabs) -->
+    <!-- Center: Workspace Navigation (Prompt Editor + Params Guide active, Phase 4 reserved) -->
     <nav
       aria-label="工作区模块导航"
-      class="hidden lg:flex items-center gap-1 rounded-lg bg-[#0F172A] p-1 border border-slate-700/50"
+      class="flex items-center gap-1 rounded-lg bg-[#0F172A] p-1 border border-slate-700/50 shrink-0"
     >
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-md bg-[#1E293B] px-2.5 py-1 text-xs font-medium text-slate-100 border border-slate-600/60 shadow-xs"
+        :aria-current="app.activeView === 'prompt' ? 'page' : undefined"
+        class="inline-flex items-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition-colors"
+        :class="
+          app.activeView === 'prompt'
+            ? 'bg-[#1E293B] text-slate-100 border border-slate-600/60 shadow-xs'
+            : 'text-slate-400 hover:text-slate-200 border border-transparent'
+        "
+        @click="app.setActiveView('prompt')"
       >
-        <FileCode2 class="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+        <FileCode2
+          class="h-3.5 w-3.5 shrink-0"
+          :class="app.activeView === 'prompt' ? 'text-emerald-400' : 'text-slate-400'"
+        />
         <span>提示词编排</span>
       </button>
+
       <button
         type="button"
-        disabled
-        title="Phase 3 规划中：ComfyUI 生图参数影响向导与 1MP 像素桶"
-        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs text-slate-500"
+        :aria-current="app.activeView === 'params' ? 'page' : undefined"
+        class="inline-flex items-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1 text-xs font-medium transition-colors"
+        :class="
+          app.activeView === 'params'
+            ? 'bg-[#1E293B] text-slate-100 border border-slate-600/60 shadow-xs'
+            : 'text-slate-400 hover:text-slate-200 border border-transparent'
+        "
+        @click="app.setActiveView('params')"
       >
-        <SlidersHorizontal class="h-3.5 w-3.5 shrink-0" />
+        <SlidersHorizontal
+          class="h-3.5 w-3.5 shrink-0"
+          :class="app.activeView === 'params' ? 'text-emerald-400' : 'text-slate-400'"
+        />
         <span>生图参数</span>
-        <span class="font-mono text-[9px] rounded bg-slate-800 px-1 py-0.2 text-slate-500">
-          P3
-        </span>
       </button>
+
       <button
         type="button"
         disabled
         title="Phase 4–5 规划中：静态 Linter、预设/快照 Diff 与 PNG 反解析"
-        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs text-slate-500"
+        class="hidden md:inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs text-slate-500"
       >
         <History class="h-3.5 w-3.5 shrink-0" />
         <span>调试与快照</span>
@@ -107,8 +128,8 @@ function handleClearClick() {
       </button>
     </nav>
 
-    <!-- Right: Stats + Quick Workbench Actions -->
-    <div class="flex items-center gap-2 shrink-0">
+    <!-- Right: Contextual Stats + Quick Actions -->
+    <div v-if="app.activeView === 'prompt'" class="flex items-center gap-2 shrink-0">
       <div
         class="hidden xl:flex items-center gap-2.5 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
       >
@@ -136,7 +157,7 @@ function handleClearClick() {
 
       <button
         type="button"
-        class="inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
+        class="hidden sm:inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
         title="折叠或展开全部分区"
         @click="handleToggleCollapseAll"
       >
@@ -145,7 +166,7 @@ function handleClearClick() {
 
       <button
         type="button"
-        class="inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
+        class="hidden sm:inline-flex items-center gap-1 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs text-slate-300 transition-colors duration-150 hover:border-slate-500 hover:text-slate-100"
         title="恢复默认 8 大分区输出语序"
         @click="editor.resetZoneOrder()"
       >
@@ -164,7 +185,33 @@ function handleClearClick() {
         @click="handleClearClick"
       >
         <Trash2 class="h-3.5 w-3.5 shrink-0" />
-        <span>{{ confirmClear ? '确认清空' : '清空' }}</span>
+        <span class="hidden sm:inline">{{ confirmClear ? '确认清空' : '清空' }}</span>
+      </button>
+    </div>
+
+    <div v-else class="flex items-center gap-2 shrink-0">
+      <div
+        class="hidden xl:flex items-center gap-2.5 rounded-md border border-slate-700/50 bg-[#0F172A]/80 px-2.5 py-1 text-[11px] text-slate-400 font-mono"
+      >
+        <span class="text-emerald-300">
+          {{ paramsStore.params.width }}×{{ paramsStore.params.height }}
+        </span>
+        <span class="text-slate-600">|</span>
+        <span>{{ paramsStore.params.steps }}s</span>
+        <span class="text-slate-600">|</span>
+        <span>CFG {{ paramsStore.params.cfg.toFixed(1) }}</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-sky-300">{{ paramsStore.params.sampler }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#1E293B] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors duration-150 hover:border-emerald-500/50 hover:text-emerald-300"
+        title="恢复 Illustrious 默认 ComfyUI 采样参数"
+        @click="paramsStore.resetToDefaults()"
+      >
+        <RotateCcw class="h-3.5 w-3.5 shrink-0" />
+        <span class="hidden sm:inline">恢复默认参数</span>
       </button>
     </div>
   </header>

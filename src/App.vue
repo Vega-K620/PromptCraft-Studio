@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { BookOpen, Layers, Terminal } from 'lucide-vue-next'
+import { useAppStore } from '@/stores/app'
 import { useCatalogStore } from '@/stores/catalog'
+import { useParamsStore } from '@/stores/params'
 import WorkbenchHeader from '@/components/WorkbenchHeader.vue'
 import CatalogPanel from '@/components/CatalogPanel.vue'
 import ZoneBoard from '@/components/ZoneBoard.vue'
 import OutputPanel from '@/components/OutputPanel.vue'
+import ParamsWorkbench from '@/components/params/ParamsWorkbench.vue'
 
+const app = useAppStore()
 const catalog = useCatalogStore()
+const paramsStore = useParamsStore()
 
-// Responsive mobile/tablet pane switcher (desktop >= lg shows all 3 columns simultaneously)
+// Responsive mobile/tablet pane switcher for prompt view (desktop >= lg shows all 3 columns)
 const mobilePane = ref<'catalog' | 'board' | 'output'>('board')
 
 onMounted(() => {
-  void catalog.loadCatalogs()
+  void Promise.all([catalog.loadCatalogs(), paramsStore.loadKnowledgeBase()])
 })
 </script>
 
@@ -21,64 +26,73 @@ onMounted(() => {
   <div class="flex h-screen w-screen flex-col overflow-hidden bg-[#0F172A] text-[#F8FAFC]">
     <WorkbenchHeader />
 
-    <!-- Mobile / Tablet Pane Switcher (< lg) -->
+    <!-- View 1: Structured Prompt Workbench (v-show preserves scroll & editing state losslessly) -->
     <div
-      class="flex lg:hidden shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-2 py-1.5 gap-1.5"
+      v-show="app.activeView === 'prompt'"
+      class="flex flex-1 min-h-0 flex-col overflow-hidden"
     >
-      <button
-        type="button"
-        class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
-        :class="
-          mobilePane === 'catalog'
-            ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-            : 'bg-[#1B2336] text-slate-400'
-        "
-        @click="mobilePane = 'catalog'"
+      <!-- Mobile / Tablet Pane Switcher (< lg) -->
+      <div
+        class="flex lg:hidden shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-2 py-1.5 gap-1.5"
       >
-        <BookOpen class="h-3.5 w-3.5" />
-        <span>备选词库</span>
-      </button>
-      <button
-        type="button"
-        class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
-        :class="
-          mobilePane === 'board'
-            ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-            : 'bg-[#1B2336] text-slate-400'
-        "
-        @click="mobilePane = 'board'"
+        <button
+          type="button"
+          class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
+          :class="
+            mobilePane === 'catalog'
+              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+              : 'bg-[#1B2336] text-slate-400'
+          "
+          @click="mobilePane = 'catalog'"
+        >
+          <BookOpen class="h-3.5 w-3.5" />
+          <span>备选词库</span>
+        </button>
+        <button
+          type="button"
+          class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
+          :class="
+            mobilePane === 'board'
+              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+              : 'bg-[#1B2336] text-slate-400'
+          "
+          @click="mobilePane = 'board'"
+        >
+          <Layers class="h-3.5 w-3.5" />
+          <span>分区轨道</span>
+        </button>
+        <button
+          type="button"
+          class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
+          :class="
+            mobilePane === 'output'
+              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+              : 'bg-[#1B2336] text-slate-400'
+          "
+          @click="mobilePane = 'output'"
+        >
+          <Terminal class="h-3.5 w-3.5" />
+          <span>实时输出</span>
+        </button>
+      </div>
+
+      <!-- Three-Column Desktop Workbench Shell -->
+      <div
+        class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)_330px] xl:grid-cols-[340px_minmax(0,1fr)_360px]"
       >
-        <Layers class="h-3.5 w-3.5" />
-        <span>分区轨道</span>
-      </button>
-      <button
-        type="button"
-        class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
-        :class="
-          mobilePane === 'output'
-            ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-            : 'bg-[#1B2336] text-slate-400'
-        "
-        @click="mobilePane = 'output'"
-      >
-        <Terminal class="h-3.5 w-3.5" />
-        <span>实时输出</span>
-      </button>
+        <CatalogPanel
+          :class="mobilePane === 'catalog' ? 'flex' : 'hidden lg:flex'"
+        />
+        <ZoneBoard
+          :class="mobilePane === 'board' ? 'flex' : 'hidden lg:flex'"
+        />
+        <OutputPanel
+          :class="mobilePane === 'output' ? 'flex' : 'hidden lg:flex'"
+        />
+      </div>
     </div>
 
-    <!-- Three-Column Desktop Workbench Shell -->
-    <div
-      class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)_330px] xl:grid-cols-[340px_minmax(0,1fr)_360px]"
-    >
-      <CatalogPanel
-        :class="mobilePane === 'catalog' ? 'flex' : 'hidden lg:flex'"
-      />
-      <ZoneBoard
-        :class="mobilePane === 'board' ? 'flex' : 'hidden lg:flex'"
-      />
-      <OutputPanel
-        :class="mobilePane === 'output' ? 'flex' : 'hidden lg:flex'"
-      />
-    </div>
+    <!-- View 2: ComfyUI Generation Parameters Visual Guide -->
+    <ParamsWorkbench v-show="app.activeView === 'params'" />
   </div>
 </template>

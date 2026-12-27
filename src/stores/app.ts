@@ -6,8 +6,11 @@ import {
   type PromptProfile,
 } from '@/core'
 
+export type WorkspaceView = 'prompt' | 'params'
+
 export const useAppStore = defineStore('app', () => {
   const activeProfileId = ref<string>(ILLUSTRIOUS_COMFYUI_PROFILE.id)
+  const activeView = ref<WorkspaceView>('prompt')
 
   const activeProfile = computed<PromptProfile<string>>(
     () =>
@@ -15,8 +18,14 @@ export const useAppStore = defineStore('app', () => {
       ILLUSTRIOUS_COMFYUI_PROFILE,
   )
 
+  function setActiveView(view: WorkspaceView): void {
+    activeView.value = view
+  }
+
   return {
     activeProfileId,
     activeProfile,
+    activeView,
+    setActiveView,
   }
 })

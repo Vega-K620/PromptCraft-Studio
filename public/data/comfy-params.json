@@ -1,0 +1,810 @@
+{
+  "version": "1.0.0",
+  "profileId": "illustrious-comfyui",
+  "pixelBudget": {
+    "targetPixels": 1048576,
+    "pixelStep": 64,
+    "minResolution": 512,
+    "maxResolution": 2048,
+    "optimalBandRatio": [0.85, 1.18]
+  },
+  "aspectPresets": [
+    {
+      "id": "1_1",
+      "label": "1:1 正方",
+      "ratioLabel": "1:1",
+      "width": 1024,
+      "height": 1024,
+      "tier": "standard_1mp",
+      "orientation": "square",
+      "framingNote": "中心对称构图、头像特写与均等留白场景，四边空间均衡。"
+    },
+    {
+      "id": "2_3",
+      "label": "2:3 竖幅立绘",
+      "ratioLabel": "2:3",
+      "width": 832,
+      "height": 1216,
+      "tier": "standard_1mp",
+      "orientation": "portrait",
+      "framingNote": "Illustrious 高频竖版立绘比例，适合单人半身至全身构图与服饰展示。"
+    },
+    {
+      "id": "3_4",
+      "label": "3:4 竖幅肖像",
+      "ratioLabel": "3:4",
+      "width": 896,
+      "height": 1152,
+      "tier": "standard_1mp",
+      "orientation": "portrait",
+      "framingNote": "兼顾主体占比与左右背景空间，适合带环境元素的肖像与互动插画。"
+    },
+    {
+      "id": "4_5",
+      "label": "4:5 社交竖图",
+      "ratioLabel": "4:5",
+      "width": 896,
+      "height": 1088,
+      "tier": "standard_1mp",
+      "orientation": "portrait",
+      "framingNote": "偏紧凑的竖幅比例，主体面部与上半身视觉聚焦度较高。"
+    },
+    {
+      "id": "9_16",
+      "label": "9:16 竖屏壁纸",
+      "ratioLabel": "9:16",
+      "width": 768,
+      "height": 1344,
+      "tier": "standard_1mp",
+      "orientation": "portrait",
+      "framingNote": "狭长纵深构图，突出修长身形、纵向建筑层次或手机壁纸留白。"
+    },
+    {
+      "id": "3_2",
+      "label": "3:2 横幅插画",
+      "ratioLabel": "3:2",
+      "width": 1216,
+      "height": 832,
+      "tier": "standard_1mp",
+      "orientation": "landscape",
+      "framingNote": "经典横向插画与双人互动构图，横向延展自然且人物占比适中。"
+    },
+    {
+      "id": "4_3",
+      "label": "4:3 传统横幅",
+      "ratioLabel": "4:3",
+      "width": 1152,
+      "height": 896,
+      "tier": "standard_1mp",
+      "orientation": "landscape",
+      "framingNote": "略偏方正的横幅视角，适合室内中景、群像或书页跨页构图。"
+    },
+    {
+      "id": "16_9",
+      "label": "16:9 宽屏场景",
+      "ratioLabel": "16:9",
+      "width": 1344,
+      "height": 768,
+      "tier": "standard_1mp",
+      "orientation": "landscape",
+      "framingNote": "桌面壁纸与电影镜头比例，强于展现宏大背景、大气透视与横向动态。"
+    },
+    {
+      "id": "21_9",
+      "label": "21:9 电影宽银幕",
+      "ratioLabel": "21:9",
+      "width": 1536,
+      "height": 640,
+      "tier": "standard_1mp",
+      "orientation": "landscape",
+      "framingNote": "极宽叙事视角，环境横向铺陈显著，适合广角风景或远景群像。"
+    },
+    {
+      "id": "hires_2_3_125x",
+      "label": "2:3 精细高分 (1.57MP)",
+      "ratioLabel": "2:3",
+      "width": 1024,
+      "height": 1536,
+      "tier": "highres_ref",
+      "orientation": "portrait",
+      "framingNote": "1.25x 高分参考档，用于细化五官、发丝与复杂服饰纹理或二阶段重绘。"
+    },
+    {
+      "id": "hires_2_3_150x",
+      "label": "2:3 二阶段放大 (2.26MP)",
+      "ratioLabel": "2:3",
+      "width": 1216,
+      "height": 1856,
+      "tier": "highres_ref",
+      "orientation": "portrait",
+      "framingNote": "约 1.5x 边长放大档，常搭配中低 denoise 进行二阶段潜空间或像素放大。"
+    },
+    {
+      "id": "hires_1_1_150x",
+      "label": "1:1 二阶段放大 (2.36MP)",
+      "ratioLabel": "1:1",
+      "width": 1536,
+      "height": 1536,
+      "tier": "highres_ref",
+      "orientation": "square",
+      "framingNote": "正方 1.5x 高分参考档，适合大幅精细化渲染与高频纹理增强。"
+    },
+    {
+      "id": "hires_16_9_150x",
+      "label": "16:9 宽屏放大 (2.29MP)",
+      "ratioLabel": "16:9",
+      "width": 1984,
+      "height": 1152,
+      "tier": "highres_ref",
+      "orientation": "landscape",
+      "framingNote": "接近 2K 的宽屏高分档位，常用于二阶段场景细节与光影锐化。"
+    }
+  ],
+  "resolutionBands": [
+    {
+      "id": "res_low",
+      "min": 0.0,
+      "max": 0.749,
+      "label": "低像素草图档 (<0.75 MP)",
+      "summary": "单张推理速度较快，笔触与块面概括感偏强，细小五官与复杂饰品信息密度较低。",
+      "traits": [
+        { "dimension": "细节密度", "effect": "以大色块与剪影为主，微小纹理易简化" },
+        { "dimension": "出图速度", "effect": "计算量显著降低，适合极速构图摸底" }
+      ]
+    },
+    {
+      "id": "res_compact",
+      "min": 0.75,
+      "max": 0.899,
+      "label": "紧凑像素档 (0.75–0.90 MP)",
+      "summary": "略低于 1MP 训练中心，主体形态与构图节奏保持稳定，边缘线条相对偏柔和紧凑。",
+      "traits": [
+        { "dimension": "构图稳定性", "effect": "整体比例均衡，镜头主体聚焦明显" },
+        { "dimension": "细节密度", "effect": "中等偏高，适合中近景与快速批量抽卡" }
+      ]
+    },
+    {
+      "id": "res_optimal_1mp",
+      "min": 0.9,
+      "max": 1.18,
+      "label": "Illustrious 标准 ~1MP 训练桶",
+      "summary": "落在 SDXL / Illustrious 原生 1,048,576 px 附近，人物比例、景深层次与细节颗粒度均衡自然。",
+      "traits": [
+        { "dimension": "构图表现", "effect": "人体结构、多主体排布与透视关系最贴近底模训练分布" },
+        { "dimension": "细节质感", "effect": "发丝、眼部高光与材质纹理清晰且较少出现局部重复" }
+      ]
+    },
+    {
+      "id": "res_extended",
+      "min": 1.181,
+      "max": 1.7,
+      "label": "高像素扩展档 (1.18–1.70 MP)",
+      "summary": "画面可容纳更多前景/背景微小元素与精细线稿，直出时局部纹理更丰富，构图延展度增大。",
+      "traits": [
+        { "dimension": "细节质感", "effect": "服饰纹样、睫毛与远景元素解析度显著提升" },
+        { "dimension": "构图特性", "effect": "视野更开阔，部分极端长宽比可能出现局部元素重复倾向" }
+      ]
+    },
+    {
+      "id": "res_highres",
+      "min": 1.701,
+      "max": 10.0,
+      "label": "高分参考 / 二阶段放大档 (>1.70 MP)",
+      "summary": "像素量达到原生 1MP 的 1.7 倍以上，通常用于二阶段 Hires.fix / 局部重绘以补充锐度与高频材质。",
+      "traits": [
+        { "dimension": "锐度与材质", "effect": "配合中低 denoise 可大幅提升线稿锐度与布料/金属微质感" },
+        { "dimension": "计算开销", "effect": "显存占用与单步耗时显著增加，直出 txt2img 易出现画面元素重复" }
+      ]
+    }
+  ],
+  "stepsRanges": [
+    {
+      "id": "steps_low",
+      "min": 1,
+      "max": 16,
+      "label": "极速草图区间 (1–16 Steps)",
+      "summary": "去噪过程在较早期截止，画面保留较明显的概括笔触与柔和过渡，适合极速构图筛选或低 denoise 二阶段精修。",
+      "traits": [
+        { "dimension": "线条与边缘", "effect": "轮廓略软，细线闭合度偏低" },
+        { "dimension": "细节质感", "effect": "大氛围与光影方向已成型，微小装饰处于草绘感" },
+        { "dimension": "推理耗时", "effect": "出图极快" }
+      ]
+    },
+    {
+      "id": "steps_mid_low",
+      "min": 17,
+      "max": 23,
+      "label": "轻快清透区间 (17–23 Steps)",
+      "summary": "主体形态与色彩块面基本完整，画面干净利落、不过度堆砌杂点，偏轻快平涂与清爽动漫观感。",
+      "traits": [
+        { "dimension": "线条与边缘", "effect": "线稿明快简洁，较少多余碎线" },
+        { "dimension": "细节质感", "effect": "中景细节清晰，背景保持适度概括" }
+      ]
+    },
+    {
+      "id": "steps_balanced",
+      "min": 24,
+      "max": 32,
+      "label": "均衡主流区间 (24–32 Steps)",
+      "summary": "Illustrious 常见均衡步数带，线稿收束清晰、明暗渐变平滑、发丝与眼部高光刻画充分。",
+      "traits": [
+        { "dimension": "线条与边缘", "effect": "边缘锐利清晰，结构交代稳定" },
+        { "dimension": "色彩与光影", "effect": "影调过渡自然，高光与环境反光层次完整" },
+        { "dimension": "细节质感", "effect": "复杂配饰与材质肌理呈现充分" }
+      ]
+    },
+    {
+      "id": "steps_high",
+      "min": 33,
+      "max": 48,
+      "label": "高精雕琢区间 (33–48 Steps)",
+      "summary": "去噪步长更细，对 SDE 或复杂光影场景提供更细腻的微纹理与色彩过渡；收敛型采样器在此区间画面变化逐渐趋缓。",
+      "traits": [
+        { "dimension": "细节质感", "effect": "布料褶皱、背景粒子、厚涂笔触层次进一步丰富" },
+        { "dimension": "线条与边缘", "effect": "对随机型采样器会持续演化微调小物件形态" },
+        { "dimension": "推理耗时", "effect": "耗时增加约 30%–60%" }
+      ]
+    },
+    {
+      "id": "steps_ultra",
+      "min": 49,
+      "max": 100,
+      "label": "极高步数区间 (49+ Steps)",
+      "summary": "边际视觉增量明显放缓；收敛型采样器基本定型，祖先/SDE 采样器则会因持续注入噪声而不断产生局部细节微变。",
+      "traits": [
+        { "dimension": "细节质感", "effect": "极细微纹理与噪点重组持续变化，整体构图通常已固定" },
+        { "dimension": "推理耗时", "effect": "耗时显著拉长，收益递减" }
+      ]
+    }
+  ],
+  "cfgRanges": [
+    {
+      "id": "cfg_very_low",
+      "min": 1.0,
+      "max": 3.5,
+      "label": "低引导柔雾区间 (CFG 1.0–3.5)",
+      "summary": "提示词约束力度温和，画面呈低对比、柔和灰调与朦胧电影质感，色块过渡舒缓、少见生硬黑边。",
+      "traits": [
+        { "dimension": "色彩与对比", "effect": "低饱和度、柔光氛围、暗部通透偏灰" },
+        { "dimension": "线条与锐度", "effect": "轮廓线偏柔，空气感与水彩晕染感较强" },
+        { "dimension": "词条响应", "effect": "优先遵循大氛围与底模先验，细碎修饰词介入度较低" }
+      ]
+    },
+    {
+      "id": "cfg_soft",
+      "min": 3.51,
+      "max": 4.9,
+      "label": "轻柔自然区间 (CFG 3.6–4.9)",
+      "summary": "色彩通透柔和、光影过渡自然不炸色，兼具较好构图自由度与舒适观感，常用于淡彩、厚涂光感与柔焦风格。",
+      "traits": [
+        { "dimension": "色彩与对比", "effect": "中低对比度，肤色与柔和渐变过渡细腻" },
+        { "dimension": "线条与锐度", "effect": "线条自然顺滑，较少出现过锐边缘" }
+      ]
+    },
+    {
+      "id": "cfg_balanced",
+      "min": 4.91,
+      "max": 6.5,
+      "label": "标准清亮区间 (CFG 5.0–6.5)",
+      "summary": "Illustrious 常用视觉甜点带：色彩明快通透、线稿清晰利落、明暗反差适中，各类属性标签与画风词响应均衡。",
+      "traits": [
+        { "dimension": "色彩与对比", "effect": "明快干净，高光与暗部层次分明而不失真" },
+        { "dimension": "线条与锐度", "effect": "赛璐璐与插画线稿清晰干净，边缘控制稳定" },
+        { "dimension": "词条响应", "effect": "主体特征、服饰与构图指令执行度均衡" }
+      ]
+    },
+    {
+      "id": "cfg_strong",
+      "min": 6.51,
+      "max": 8.5,
+      "label": "高反差强执行区间 (CFG 6.6–8.5)",
+      "summary": "画面对比度、色彩饱和度与线条锐度进一步抬升，赛璐璐硬边与强烈光影冲击力增强，对细粒度标签响应更紧。",
+      "traits": [
+        { "dimension": "色彩与对比", "effect": "高饱和、强明暗反差、视觉冲击力突出" },
+        { "dimension": "线条与锐度", "effect": "轮廓更硬朗锐利，细节边界分明" },
+        { "dimension": "质感倾向", "effect": "在极高细节区域可能出现轻微过锐或色块边缘溢出" }
+      ]
+    },
+    {
+      "id": "cfg_extreme",
+      "min": 8.51,
+      "max": 20.0,
+      "label": "极高引导过饱和区间 (CFG 8.6+)",
+      "summary": "条件引导极强，带来高度夸张的对比度、浓烈霓虹感色阶与极硬边缘，通常出现明显色带/过曝焦灼纹理。",
+      "traits": [
+        { "dimension": "色彩与对比", "effect": "极高饱和与强对比，暗部死黑、高光易溢色" },
+        { "dimension": "质感倾向", "effect": "呈现强烈海报/过曝艺术化或过烧锐化纹理" }
+      ]
+    }
+  ],
+  "samplers": [
+    {
+      "name": "euler_ancestral",
+      "label": "Euler a (祖先随机)",
+      "family": "ancestral",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "fast",
+      "summary": "Illustrious 二次元最经典的轻量祖先采样器：每步注入少量随机噪声，线条柔和灵动、色彩通透干净，适合赛璐璐与灵动动漫插画。",
+      "visualEffects": {
+        "linework": "线条流畅柔和，边缘不易僵硬死板",
+        "color": "色彩清亮通透，肤色过渡自然",
+        "detail": "细节偏概括轻盈，不刻意堆砌高频噪点",
+        "reproducibility": "非严格收敛：增减步数会轻微改变姿势、发丝或小配件"
+      },
+      "pairedSchedulers": ["normal", "simple", "beta"]
+    },
+    {
+      "name": "euler",
+      "label": "Euler (经典欧拉)",
+      "family": "ode",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "最简洁的确定性 ODE 采样器：画面干净平整、色块概括度高、不额外注入步间随机噪声，速度极快且步数收敛稳定。",
+      "visualEffects": {
+        "linework": "线稿简洁规整，边界清晰",
+        "color": "色块干净平和，极少多余颗粒",
+        "detail": "偏向干净平滑的动漫平涂感，微纹理相对克制",
+        "reproducibility": "收敛稳定：固定种子调整步数时主体构图保持一致"
+      },
+      "pairedSchedulers": ["normal", "simple", "sgm_uniform", "beta"]
+    },
+    {
+      "name": "dpmpp_2m",
+      "label": "DPM++ 2M (二阶多步)",
+      "family": "multistep",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "高收敛效率的确定性多步求解器：在中等步数即可输出锐利工整的线条与稳定构图，非常适合锁种对比调词与精准复现。",
+      "visualEffects": {
+        "linework": "线稿锐利工整，几何与轮廓精度高",
+        "color": "明暗反差干脆，色彩还原准确",
+        "detail": "细节工整清晰，干净少杂讯",
+        "reproducibility": "极高收敛性：固定种子下最适合 A/B 对比提示词改动"
+      },
+      "pairedSchedulers": ["karras", "sgm_uniform", "normal"]
+    },
+    {
+      "name": "dpmpp_2m_sde",
+      "label": "DPM++ 2M SDE (随机微纹理)",
+      "family": "sde",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "medium",
+      "summary": "融合多步效率与随机微分方程噪声演化：在保持整体构图稳健的同时，显著增强布料、发丝、皮肤光影与厚涂材质质感。",
+      "visualEffects": {
+        "linework": "轮廓立体有厚度，弱化机械描边感",
+        "color": "光影层次与环境反射丰富，立体感突出",
+        "detail": "高频材质与微观肌理丰富，适合厚涂与精细插画",
+        "reproducibility": "具随机演化特性，不同步数间纹理与微小结构会有所变化"
+      },
+      "pairedSchedulers": ["karras", "exponential", "beta"]
+    },
+    {
+      "name": "dpmpp_sde",
+      "label": "DPM++ SDE (二阶随机)",
+      "family": "sde",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "每步进行两次函数评估的高质感随机采样器：光影柔和丰满、表面材质极具空气感与绘画笔触感，单步计算量约为普通采样器的 2 倍。",
+      "visualEffects": {
+        "linework": "线条自然融入体块光影，绘画感强",
+        "color": "色调温润醇厚，高光溢散与阴影层次细腻",
+        "detail": "细节饱满富有机理感，常用于精绘与高质感人像",
+        "reproducibility": "随机演化明显，步数改变会带来可见的局部重构"
+      },
+      "pairedSchedulers": ["karras", "exponential"]
+    },
+    {
+      "name": "dpmpp_3m_sde",
+      "label": "DPM++ 3M SDE (三阶随机)",
+      "family": "sde",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "medium",
+      "summary": "高阶多步随机采样器：擅长刻画复杂场景、华丽服饰与高密度细节，在较充分步数下呈现极具层次感的立体插画质感。",
+      "visualEffects": {
+        "linework": "细节轮廓精致锐利，复杂度承载能力强",
+        "color": "光影反差细腻且富有深度，色彩过渡丰富",
+        "detail": "微观细节与背景装饰丰富度极高",
+        "reproducibility": "低步数下波动较大，中高步数趋于稳定但仍具随机微变"
+      },
+      "pairedSchedulers": ["karras", "exponential", "beta"]
+    },
+    {
+      "name": "dpmpp_2s_ancestral",
+      "label": "DPM++ 2S a (二阶祖先)",
+      "family": "ancestral",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "兼具 Euler a 的柔美动漫韵味与 DPM++ 的细节刻画能力，画面柔和细腻且五官表现灵动，计算速度略慢。",
+      "visualEffects": {
+        "linework": "线条柔韧顺滑，二次元表现力强",
+        "color": "明亮柔和，光晕过渡舒适",
+        "detail": "比 Euler a 略多一分细腻纹理，同时保留清爽感",
+        "reproducibility": "祖先随机特性，步数变化会轻微改变构图细节"
+      },
+      "pairedSchedulers": ["karras", "normal"]
+    },
+    {
+      "name": "uni_pc",
+      "label": "UniPC (统一预测校正)",
+      "family": "multistep",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "专为低至中等步数快速收敛设计的预测-校正求解器：在 15–22 步即可迅速成型清晰主体，适合高效构图探索与批量出图。",
+      "visualEffects": {
+        "linework": "低步数下轮廓即可清晰闭合，干净利落",
+        "color": "色彩与明暗成型迅速，整体偏向清脆明亮",
+        "detail": "细节生成效率高，极低步数下略偏硬朗",
+        "reproducibility": "确定性收敛，便于快速批量对比"
+      },
+      "pairedSchedulers": ["simple", "normal", "karras"]
+    },
+    {
+      "name": "ddim",
+      "label": "DDIM (去噪隐式模型)",
+      "family": "ode",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "经典确定性隐式采样路径：画面风格偏向克制、复古且平滑，色块过渡平稳，较少出现突兀的高频锐化。",
+      "visualEffects": {
+        "linework": "线条平顺稳重，略带柔和胶片感",
+        "color": "色调沉稳克制，反差温和",
+        "detail": "细节均匀平滑，质感偏复古温和",
+        "reproducibility": "完全确定性路径，构图一致性强"
+      },
+      "pairedSchedulers": ["ddim_uniform", "normal"]
+    },
+    {
+      "name": "heun",
+      "label": "Heun (二阶改进欧拉)",
+      "family": "ode",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "slow",
+      "summary": "二阶确定性 ODE 求解器：每步执行预测与校正两次计算，相比基础 Euler 拥有更精准的明暗曲线与更干净的精细边缘。",
+      "visualEffects": {
+        "linework": "轮廓非常精准细腻，无随机噪点干扰",
+        "color": "色彩层次顺滑且保真度高",
+        "detail": "干净通透，兼顾平滑表面与清晰微结构",
+        "reproducibility": "高度稳定收敛，计算耗时约为 Euler 的 2 倍"
+      },
+      "pairedSchedulers": ["normal", "karras", "sgm_uniform"]
+    }
+  ],
+  "schedulers": [
+    {
+      "name": "normal",
+      "label": "Normal (标准均匀分布)",
+      "noiseCurve": "按模型原生线性/时间步均匀切分 Sigma",
+      "summary": "最贴近底模训练时序的标准调度，前期构图与后期细化分配均衡，与 Euler / Euler a 搭配呈现自然清透的二次元默认质感。",
+      "visualEffects": {
+        "contrast": "对比度自然适中，色彩贴近底模原味",
+        "detail": "中后期细节稳定展开，无刻意拉高锐度",
+        "highlightShadow": "高光与暗部过渡均衡温和",
+        "stability": "通用性与稳定性极高"
+      }
+    },
+    {
+      "name": "karras",
+      "label": "Karras (后期加密步长)",
+      "noiseCurve": "高噪声阶段跨度大、低噪声末段步长显著加密",
+      "summary": "将更多迭代预算集中在后期去噪精修阶段，使最终成图的线条锐度、反差层次与微观材质纹理更加清晰突出。",
+      "visualEffects": {
+        "contrast": "明暗反差与立体感相对增强",
+        "detail": "末段精修充分，发丝、金属反光与纹理清晰锐利",
+        "highlightShadow": "高光点更脆，暗部收束更紧凑",
+        "stability": "搭配 DPM++ 系列表现尤为均衡"
+      }
+    },
+    {
+      "name": "sgm_uniform",
+      "label": "SGM Uniform (标准步距均衡)",
+      "noiseCurve": "按 SGM 均匀间隔采样，避开末步极小冗余步长",
+      "summary": "步距分配干脆利落，在较紧凑步数下即可获得扎实的结构与干净的色彩，是许多 SDXL / Illustrious 锁种对比工作流的常用调度。",
+      "visualEffects": {
+        "contrast": "色阶明快扎实，较少出现发灰泛白",
+        "detail": "轮廓与大结构成型扎实，边缘利落",
+        "highlightShadow": "光影分配干净直接",
+        "stability": "低至中步数结构稳定度表现优秀"
+      }
+    },
+    {
+      "name": "simple",
+      "label": "Simple (简洁等距切分)",
+      "noiseCurve": "直接按模型 Sigma 索引等间隔抽取节点",
+      "summary": "计算直观、节奏明快，前期构图确立迅速，画面观感通常干净清爽、线条干练，常用于快速测试与低步数采样器。",
+      "visualEffects": {
+        "contrast": "色调清爽明亮，对比度适中偏轻快",
+        "detail": "细节表达直接干净，较少过度雕琢",
+        "highlightShadow": "亮部保持通透，阴影区域整洁",
+        "stability": "响应直观，适合 UniPC / Euler 快速出图"
+      }
+    },
+    {
+      "name": "beta",
+      "label": "Beta (Beta 分布调度)",
+      "noiseCurve": "基于 Beta 分布平滑调整起止两端采样密度",
+      "summary": "兼顾前期大构图分配与后期微细节打磨，能在提升质感的同时保持柔和通透的色彩氛围，不易产生生硬锐化或暗部发闷。",
+      "visualEffects": {
+        "contrast": "对比度温和立体，画面氛围柔和富有空气感",
+        "detail": "细部材质细腻丰富且不显杂乱",
+        "highlightShadow": "柔光过渡与中间调表现尤为顺滑",
+        "stability": "在多种采样器下均表现均衡柔和"
+      }
+    },
+    {
+      "name": "exponential",
+      "label": "Exponential (指数衰减)",
+      "noiseCurve": "Sigma 随步数呈指数曲线快速下降",
+      "summary": "中期向低噪声过渡平滑且末段持续微调，画面往往呈现出柔和饱满的胶片或厚涂光影渐变，细节偏细腻温润。",
+      "visualEffects": {
+        "contrast": "对比度略偏温润柔和，不易出现过硬边缘",
+        "detail": "纹理过渡细腻连贯，适合厚涂与复杂材质",
+        "highlightShadow": "渐变柔顺，强光区域过渡自然",
+        "stability": "搭配 SDE 采样器可得到平滑的微颗粒层次"
+      }
+    },
+    {
+      "name": "ddim_uniform",
+      "label": "DDIM Uniform (隐式均匀)",
+      "noiseCurve": "遵循经典 DDIM 等步幅时间步序列",
+      "summary": "提供稳定、平顺的经典去噪节奏，画面整体收敛平滑，适合搭配 DDIM 或偏好复古柔和色阶的工作流。",
+      "visualEffects": {
+        "contrast": "对比度平和克制",
+        "detail": "表面干净平滑，高频锐化较少",
+        "highlightShadow": "明暗过渡平稳均匀",
+        "stability": "与 DDIM 采样器原生对齐"
+      }
+    }
+  ],
+  "denoiseRanges": [
+    {
+      "id": "denoise_polish",
+      "min": 0.0,
+      "max": 0.25,
+      "label": "微调润色档 (0.00–0.25)",
+      "summary": "高度保留输入潜空间/原图的结构、轮廓与色彩关系，仅对边缘锯齿、轻微瑕疵与局部光晕进行轻微润色。",
+      "traits": [
+        { "dimension": "结构保留", "effect": "几乎 100% 保持原图构图、姿势与五官位置" },
+        { "dimension": "细节变化", "effect": "仅补充极轻微的锐度与表面平滑度" }
+      ]
+    },
+    {
+      "id": "denoise_hires",
+      "min": 0.251,
+      "max": 0.48,
+      "label": "二阶段高清精修档 (0.26–0.48)",
+      "summary": "Hires.fix 与局部重绘最常用的去噪区间：稳固锁定原图主体与脸型，同时在高分辨率下重绘清晰发丝、眼眸高光与布料纹理。",
+      "traits": [
+        { "dimension": "结构保留", "effect": "构图与人物神态稳定保持，不易走样" },
+        { "dimension": "细节质感", "effect": "线稿锐度与高频材质清晰度明显跃升" }
+      ]
+    },
+    {
+      "id": "denoise_restyle",
+      "min": 0.481,
+      "max": 0.68,
+      "label": "中度重绘 / 风格迁移档 (0.49–0.68)",
+      "summary": "保留大构图剪影与主色块布局，同时允许模型大幅重塑画风、光影氛围、材质表现以及部分表情和服饰细节。",
+      "traits": [
+        { "dimension": "结构保留", "effect": "大构图与空间关系延续，局部细节开始自由重演" },
+        { "dimension": "风格变化", "effect": "可显著切换上色技法、光照方向与背景质感" }
+      ]
+    },
+    {
+      "id": "denoise_heavy",
+      "min": 0.681,
+      "max": 0.89,
+      "label": "深度重构档 (0.69–0.89)",
+      "summary": "仅借用原图极粗略的色彩分布与大块构图引导，人物姿态、五官、服饰与场景元素均会被大幅重新生成。",
+      "traits": [
+        { "dimension": "结构保留", "effect": "仅保留大致色调与构图重心" },
+        { "dimension": "自由度", "effect": "创意演化空间很大，贴近重新绘制" }
+      ]
+    },
+    {
+      "id": "denoise_txt2img",
+      "min": 0.891,
+      "max": 1.0,
+      "label": "完整从零生成档 (0.90–1.00)",
+      "summary": "标准文生图（txt2img）工作态：从纯高斯随机潜噪声出发完成全流程去噪，构图、光影与细节完全由提示词、种子与采样参数决定。",
+      "traits": [
+        { "dimension": "工作模式", "effect": "标准文生图从零生成（1.00 为纯 txt2img 基准）" },
+        { "dimension": "创意空间", "effect": "不受底图约束，完整释放底模构图与风格表现" }
+      ]
+    }
+  ],
+  "sNoiseRanges": [
+    {
+      "id": "snoise_ultra_smooth",
+      "min": 0.5,
+      "max": 0.92,
+      "label": "柔滑洁净区间 (s_noise ≤ 0.92)",
+      "summary": "显著降低随机采样步中的注入噪声强度，画面更加平滑洁净、噪点极少，赛璐璐色块显得平整柔滑，同时细微纹理也会同步简化。",
+      "traits": [
+        { "dimension": "表面质感", "effect": "极度平滑干净，几乎无颗粒感" },
+        { "dimension": "细节倾向", "effect": "偏平涂概括，皮肤与背景过渡显得柔滑" }
+      ]
+    },
+    {
+      "id": "snoise_clean",
+      "min": 0.921,
+      "max": 0.99,
+      "label": "轻度柔化区间 (0.93–0.99)",
+      "summary": "略微收敛步间随机噪声，在保留细节完整度的同时减少细碎杂点，常带来更清澈的现代番剧赛璐璐或柔光通透观感。",
+      "traits": [
+        { "dimension": "表面质感", "effect": "画面更干净清澈，减少微小杂讯" },
+        { "dimension": "线条与色彩", "effect": "色块更均匀，柔和光影过渡自然" }
+      ]
+    },
+    {
+      "id": "snoise_neutral",
+      "min": 0.991,
+      "max": 1.01,
+      "label": "标准中性基准 (s_noise ≈ 1.00)",
+      "summary": "ComfyUI KSampler 默认噪声系数，严格遵循采样器原生噪声方差设计，平滑度与细节颗粒感处于默认均衡点。",
+      "traits": [
+        { "dimension": "表面质感", "effect": "默认原生质感，无额外柔化或颗粒偏移" },
+        { "dimension": "适用性", "effect": "对所有采样器（含确定性与随机型）均为标准参考点" }
+      ]
+    },
+    {
+      "id": "snoise_textured",
+      "min": 1.011,
+      "max": 1.08,
+      "label": "微纹理增强区间 (1.02–1.08)",
+      "summary": "在随机型采样器（Ancestral / SDE）中轻微提高噪声注入，可激发更活跃的发丝、织物肌理、笔触颗粒与环境氛围微粒。",
+      "traits": [
+        { "dimension": "细节质感", "effect": "织物纹理、笔触感与微小高光颗粒更活跃" },
+        { "dimension": "画面观感", "effect": "呈现轻度胶片或厚涂肌理感（仅对随机型采样器影响明显）" }
+      ]
+    },
+    {
+      "id": "snoise_grainy",
+      "min": 1.081,
+      "max": 1.5,
+      "label": "强颗粒 / 风格化噪点区间 (1.09+)",
+      "summary": "显著增强随机噪声注入，画面会出现明显颗粒感、粗糙手绘笔触与更高的局部不可预测性，整体锐度边缘趋向松散写意。",
+      "traits": [
+        { "dimension": "表面质感", "effect": "明显胶片颗粒、粗糙画纸或强烈手绘噪点倾向" },
+        { "dimension": "构图稳定性", "effect": "细节随机波动增大，边缘趋于写意松散" }
+      ]
+    }
+  ],
+  "stylePresets": [
+    {
+      "id": "cel_crisp",
+      "name": "清爽赛璐璐 · 现代番剧线稿",
+      "tagline": "清亮通透、线稿利落、轻快高完成度",
+      "category": "txt2img",
+      "tags": ["赛璐璐", "清透色块", "竖幅立绘"],
+      "objectiveProfile": "采用 2:3 标准 ~1MP 桶搭配 Euler a + Normal 与中等 CFG 5.5，整体线稿流畅干净、肤色通透不闷，轻微收低 s_noise (0.98) 让色块边缘更加洁净。",
+      "params": {
+        "width": 832,
+        "height": 1216,
+        "steps": 26,
+        "cfg": 5.5,
+        "sampler": "euler_ancestral",
+        "scheduler": "normal",
+        "denoise": 1.0,
+        "sNoise": 0.98
+      }
+    },
+    {
+      "id": "painterly_impasto",
+      "name": "华丽厚涂 · 电影光影层次",
+      "tagline": "强立体光影、丰富笔触与材质肌理",
+      "category": "txt2img",
+      "tags": ["厚涂质感", "光影层次", "高频细节"],
+      "objectiveProfile": "通过 DPM++ 2M SDE + Karras 在 32 步精修末段纹理，搭配 CFG 6.0 与轻微抬高的 s_noise (1.02)，强化织物、金属反射、发丝与体积光层次感。",
+      "params": {
+        "width": 896,
+        "height": 1152,
+        "steps": 32,
+        "cfg": 6.0,
+        "sampler": "dpmpp_2m_sde",
+        "scheduler": "karras",
+        "denoise": 1.0,
+        "sNoise": 1.02
+      }
+    },
+    {
+      "id": "seed_lock_ab",
+      "name": "锁种严格对比 · 调词基准档",
+      "tagline": "确定性收敛、精准观察增删词差异",
+      "category": "debug",
+      "tags": ["锁种对比", "确定收敛", "调词排错"],
+      "objectiveProfile": "选用完全确定性的 DPM++ 2M + SGM Uniform 组合与标准 s_noise 1.00，固定 Seed 后增减或静音词条时画面骨架保持高度一致，便于客观对比单因素改动效果。",
+      "params": {
+        "width": 832,
+        "height": 1216,
+        "steps": 28,
+        "cfg": 5.5,
+        "sampler": "dpmpp_2m",
+        "scheduler": "sgm_uniform",
+        "denoise": 1.0,
+        "sNoise": 1.0
+      }
+    },
+    {
+      "id": "soft_watercolor",
+      "name": "柔光淡彩 · 通透空气氛围",
+      "tagline": "低反差柔光、细腻中间调与水彩晕染",
+      "category": "txt2img",
+      "tags": ["淡彩柔光", "低饱和", "空气感"],
+      "objectiveProfile": "采用偏温和的 CFG 4.5 配合 Beta 调度与 Euler a，弱化生硬黑边与过饱和色块，突出轻盈空气感、柔和中间调及顺滑光晕过渡。",
+      "params": {
+        "width": 896,
+        "height": 1152,
+        "steps": 28,
+        "cfg": 4.5,
+        "sampler": "euler_ancestral",
+        "scheduler": "beta",
+        "denoise": 1.0,
+        "sNoise": 0.95
+      }
+    },
+    {
+      "id": "fast_draft_explore",
+      "name": "高速构图探索 · 批量试词档",
+      "tagline": "低步数迅速成型、快速筛选构图与色稿",
+      "category": "debug",
+      "tags": ["高速探索", "18步成型", "1:1 方构图"],
+      "objectiveProfile": "采用低步数收敛效率高的 UniPC + Simple 在 18 步快速输出清晰构图与大色彩关系，适合大批量验证角色组合、场景构图与动态抽卡分支。",
+      "params": {
+        "width": 1024,
+        "height": 1024,
+        "steps": 18,
+        "cfg": 5.0,
+        "sampler": "uni_pc",
+        "scheduler": "simple",
+        "denoise": 1.0,
+        "sNoise": 1.0
+      }
+    },
+    {
+      "id": "cinematic_wide",
+      "name": "宽屏叙事场景 · 大场景精绘",
+      "tagline": "16:9 宽银幕视野、复杂背景与精细结构",
+      "category": "txt2img",
+      "tags": ["16:9 宽屏", "大场景", "3M SDE"],
+      "objectiveProfile": "1344×768 标准 1MP 宽屏桶搭配 DPM++ 3M SDE + Karras，增强中远景建筑层次、环境粒子与多元素细节承载力，适合氛围场景插画与桌面壁纸。",
+      "params": {
+        "width": 1344,
+        "height": 768,
+        "steps": 30,
+        "cfg": 6.0,
+        "sampler": "dpmpp_3m_sde",
+        "scheduler": "karras",
+        "denoise": 1.0,
+        "sNoise": 1.03
+      }
+    },
+    {
+      "id": "hires_stage2_ref",
+      "name": "二阶段高清放大 · 细节精修参考",
+      "tagline": "1.5x 放大尺寸 + 中低 Denoise 锁结构提锐度",
+      "category": "hires",
+      "tags": ["Hires.fix", "二阶段精修", "Denoise 0.42"],
+      "objectiveProfile": "面向二阶段潜空间或放大重绘节点：在 1216×1856 高分辨率下使用 16 步、CFG 5.0 与 Denoise 0.42，稳固保留一阶段构图神态，集中增强线稿清晰度与材质肌理。",
+      "params": {
+        "width": 1216,
+        "height": 1856,
+        "steps": 16,
+        "cfg": 5.0,
+        "sampler": "dpmpp_2m_sde",
+        "scheduler": "karras",
+        "denoise": 0.42,
+        "sNoise": 1.0
+      }
+    }
+  ]
+}
