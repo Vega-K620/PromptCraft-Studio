@@ -1,0 +1,5038 @@
+{
+  "version": "1.0.0",
+  "profileId": "illustrious-comfyui",
+  "entries": [
+    {
+      "tag": "1girl",
+      "zh": "1名女孩",
+      "aliases": [
+        "单女",
+        "一女",
+        "少女"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 5400000
+    },
+    {
+      "tag": "solo",
+      "zh": "单人主体",
+      "aliases": [
+        "独人",
+        "单人"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 4900000
+    },
+    {
+      "tag": "long_hair",
+      "zh": "长发",
+      "aliases": [
+        "长头发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 3850000
+    },
+    {
+      "tag": "looking_at_viewer",
+      "zh": "直视镜头",
+      "aliases": [
+        "看镜头",
+        "对视"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 3850000
+    },
+    {
+      "tag": "smile",
+      "zh": "微笑",
+      "aliases": [
+        "笑",
+        "开心"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 3250000
+    },
+    {
+      "tag": "blush",
+      "zh": "脸颊微红",
+      "aliases": [
+        "红晕",
+        "害羞"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 2950000
+    },
+    {
+      "tag": "simple_background",
+      "zh": "简洁背景",
+      "aliases": [
+        "纯色背景",
+        "简单背景"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 2650000
+    },
+    {
+      "tag": "open_mouth",
+      "zh": "张嘴",
+      "aliases": [
+        "微张嘴"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 2450000
+    },
+    {
+      "tag": "highres",
+      "zh": "高分辨率",
+      "aliases": [
+        "高清"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 2400000
+    },
+    {
+      "tag": "upper_body",
+      "zh": "上半身",
+      "aliases": [
+        "半身",
+        "胸像"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 2250000
+    },
+    {
+      "tag": "short_hair",
+      "zh": "短发",
+      "aliases": [
+        "短头发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 2150000
+    },
+    {
+      "tag": "worst_quality",
+      "zh": "最差画质",
+      "aliases": [
+        "低质",
+        "最差"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1950000
+    },
+    {
+      "tag": "1boy",
+      "zh": "1名男孩",
+      "aliases": [
+        "单男",
+        "一男",
+        "少年"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 1920000
+    },
+    {
+      "tag": "white_background",
+      "zh": "纯白背景",
+      "aliases": [
+        "白底"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 1920000
+    },
+    {
+      "tag": "low_quality",
+      "zh": "低画质",
+      "aliases": [
+        "差画质"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1880000
+    },
+    {
+      "tag": "masterpiece",
+      "zh": "杰作",
+      "aliases": [
+        "神作",
+        "大师级",
+        "mp"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 1850000
+    },
+    {
+      "tag": "bad_anatomy",
+      "zh": "人体结构错误",
+      "aliases": [
+        "解剖错误",
+        "崩坏"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1750000
+    },
+    {
+      "tag": "best_quality",
+      "zh": "最佳画质",
+      "aliases": [
+        "最高画质",
+        "bq"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 1720000
+    },
+    {
+      "tag": "full_body",
+      "zh": "全身像",
+      "aliases": [
+        "全身",
+        "立绘"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 1680000
+    },
+    {
+      "tag": "black_hair",
+      "zh": "黑发",
+      "aliases": [
+        "黑长直",
+        "黑色头发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1680000
+    },
+    {
+      "tag": "bad_hands",
+      "zh": "手部崩坏",
+      "aliases": [
+        "坏手",
+        "烂手"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1680000
+    },
+    {
+      "tag": "hair_between_eyes",
+      "zh": "眉心碎发",
+      "aliases": [
+        "眼间刘海"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1680000
+    },
+    {
+      "tag": "watermark",
+      "zh": "水印",
+      "aliases": [
+        "角标水印"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1640000
+    },
+    {
+      "tag": "lowres",
+      "zh": "低分辨率",
+      "aliases": [
+        "糊图",
+        "低清"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1620000
+    },
+    {
+      "tag": "blonde_hair",
+      "zh": "金发",
+      "aliases": [
+        "金毛",
+        "黄发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1580000
+    },
+    {
+      "tag": "blue_eyes",
+      "zh": "蓝瞳",
+      "aliases": [
+        "蓝眼睛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1560000
+    },
+    {
+      "tag": "text",
+      "zh": "文字文本",
+      "aliases": [
+        "字幕",
+        "字符"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1520000
+    },
+    {
+      "tag": "absurdres",
+      "zh": "超高分辨率",
+      "aliases": [
+        "超清",
+        "极清"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 1450000
+    },
+    {
+      "tag": "brown_hair",
+      "zh": "棕发",
+      "aliases": [
+        "茶发",
+        "褐色头发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1450000
+    },
+    {
+      "tag": "closed_mouth",
+      "zh": "闭嘴",
+      "aliases": [
+        "抿嘴"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 1450000
+    },
+    {
+      "tag": "sidelocks",
+      "zh": "鬓角长发",
+      "aliases": [
+        "鬓发",
+        "耳前发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1450000
+    },
+    {
+      "tag": "cowboy_shot",
+      "zh": "七分身（牛仔景）",
+      "aliases": [
+        "七分身",
+        "大腿以上",
+        "中景"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 1420000
+    },
+    {
+      "tag": "extra_digits",
+      "zh": "多余手指",
+      "aliases": [
+        "六指",
+        "多指"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1420000
+    },
+    {
+      "tag": "thighhighs",
+      "zh": "过膝长筒袜",
+      "aliases": [
+        "绝对领域",
+        "过膝袜"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1380000
+    },
+    {
+      "tag": "fewer_digits",
+      "zh": "缺失手指",
+      "aliases": [
+        "少指"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1380000
+    },
+    {
+      "tag": "signature",
+      "zh": "画师签名",
+      "aliases": [
+        "签名",
+        "落款"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1380000
+    },
+    {
+      "tag": "original",
+      "zh": "原创角色",
+      "aliases": [
+        "原创",
+        "OC"
+      ],
+      "category": "general",
+      "zoneHint": "character",
+      "frequency": 1350000
+    },
+    {
+      "tag": "sitting",
+      "zh": "坐姿",
+      "aliases": [
+        "坐着"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 1280000
+    },
+    {
+      "tag": "collared_shirt",
+      "zh": "翻领衬衫",
+      "aliases": [
+        "衬衫"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1280000
+    },
+    {
+      "tag": "high_quality",
+      "zh": "高质量",
+      "aliases": [
+        "高画质",
+        "hq"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 1200000
+    },
+    {
+      "tag": "2girls",
+      "zh": "2名女孩",
+      "aliases": [
+        "双女",
+        "两女"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 1180000
+    },
+    {
+      "tag": "white_shirt",
+      "zh": "白色衬衫",
+      "aliases": [
+        "白衬衣"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1180000
+    },
+    {
+      "tag": "medium_hair",
+      "zh": "中长发",
+      "aliases": [
+        "齐肩发",
+        "中发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1120000
+    },
+    {
+      "tag": "red_eyes",
+      "zh": "红瞳",
+      "aliases": [
+        "赤瞳",
+        "红眼"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1120000
+    },
+    {
+      "tag": "gloves",
+      "zh": "手套",
+      "aliases": [
+        "长手套"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1120000
+    },
+    {
+      "tag": "standing",
+      "zh": "站立",
+      "aliases": [
+        "站姿"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 1120000
+    },
+    {
+      "tag": "outdoors",
+      "zh": "室外场景",
+      "aliases": [
+        "户外",
+        "室外"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 1120000
+    },
+    {
+      "tag": "jpeg_artifacts",
+      "zh": "JPEG 压缩噪点",
+      "aliases": [
+        "压缩伪影",
+        "电子包浆"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1120000
+    },
+    {
+      "tag": "username",
+      "zh": "用户名ID",
+      "aliases": [
+        "账号名",
+        "twitter_username"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 1120000
+    },
+    {
+      "tag": "pleated_skirt",
+      "zh": "百褶裙",
+      "aliases": [
+        "JK裙"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1120000
+    },
+    {
+      "tag": "jewelry",
+      "zh": "华丽珠宝首饰",
+      "aliases": [
+        "首饰"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1120000
+    },
+    {
+      "tag": "very_long_hair",
+      "zh": "极长发（及腰/及膝）",
+      "aliases": [
+        "超长发",
+        "长发及腰"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1080000
+    },
+    {
+      "tag": "jacket",
+      "zh": "夹克外套",
+      "aliases": [
+        "外套"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1080000
+    },
+    {
+      "tag": "white_hair",
+      "zh": "白发",
+      "aliases": [
+        "白毛",
+        "白色头发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 1040000
+    },
+    {
+      "tag": "very_aesthetic",
+      "zh": "极具美感",
+      "aliases": [
+        "高美学",
+        "aesthetic"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 980000
+    },
+    {
+      "tag": "monochrome",
+      "zh": "单色/黑白",
+      "aliases": [
+        "黑白",
+        "漫画黑白"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 980000
+    },
+    {
+      "tag": "blurry",
+      "zh": "画面模糊",
+      "aliases": [
+        "失焦",
+        "糊"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 980000
+    },
+    {
+      "tag": "school_uniform",
+      "zh": "校园制服",
+      "aliases": [
+        "校服",
+        "JK"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 940000
+    },
+    {
+      "tag": "indoors",
+      "zh": "室内场景",
+      "aliases": [
+        "室内"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 940000
+    },
+    {
+      "tag": "day",
+      "zh": "晴朗白天",
+      "aliases": [
+        "白昼",
+        "日间"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 940000
+    },
+    {
+      "tag": "blue_sky",
+      "zh": "澄澈蓝天",
+      "aliases": [
+        "蓝天白云",
+        "晴天"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 940000
+    },
+    {
+      "tag": "missing_fingers",
+      "zh": "缺指",
+      "aliases": [
+        "少手指"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 940000
+    },
+    {
+      "tag": "cropped",
+      "zh": "构图被裁切",
+      "aliases": [
+        "切头",
+        "裁边"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 940000
+    },
+    {
+      "tag": "frills",
+      "zh": "精致荷叶边",
+      "aliases": [
+        "蕾丝花边"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 940000
+    },
+    {
+      "tag": "touhou",
+      "zh": "东方Project",
+      "aliases": [
+        "东方",
+        "车万"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 940000
+    },
+    {
+      "tag": "newest",
+      "zh": "最新年代画风",
+      "aliases": [
+        "现代",
+        "最新",
+        "2024",
+        "2025"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 910000
+    },
+    {
+      "tag": "twintails",
+      "zh": "双马尾",
+      "aliases": [
+        "双马尾"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 890000
+    },
+    {
+      "tag": "brown_eyes",
+      "zh": "棕瞳",
+      "aliases": [
+        "茶瞳"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 890000
+    },
+    {
+      "tag": "boots",
+      "zh": "长靴/短靴",
+      "aliases": [
+        "靴子"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 890000
+    },
+    {
+      "tag": "bikini",
+      "zh": "比基尼泳装",
+      "aliases": [
+        "分体泳衣"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 890000
+    },
+    {
+      "tag": "multiple_girls",
+      "zh": "多名女孩",
+      "aliases": [
+        "多女",
+        "群像"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 880000
+    },
+    {
+      "tag": "censored",
+      "zh": "排除马赛克/圣光",
+      "aliases": [
+        "打码",
+        "圣光"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 880000
+    },
+    {
+      "tag": "aesthetic",
+      "zh": "美学感",
+      "aliases": [
+        "唯美",
+        "审美"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 820000
+    },
+    {
+      "tag": "blue_hair",
+      "zh": "蓝发",
+      "aliases": [
+        "蓝毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 820000
+    },
+    {
+      "tag": "night",
+      "zh": "静谧夜晚",
+      "aliases": [
+        "夜景",
+        "晚上",
+        "夜空"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 820000
+    },
+    {
+      "tag": "extra_limbs",
+      "zh": "多余肢体",
+      "aliases": [
+        "多手多脚"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 820000
+    },
+    {
+      "tag": "clouds",
+      "zh": "层叠云海",
+      "aliases": [
+        "白云",
+        "积雨云"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 820000
+    },
+    {
+      "tag": "necktie",
+      "zh": "领带",
+      "aliases": [
+        "制服领带"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 820000
+    },
+    {
+      "tag": "error",
+      "zh": "绘制错误",
+      "aliases": [
+        "出错"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 820000
+    },
+    {
+      "tag": "green_eyes",
+      "zh": "绿瞳",
+      "aliases": [
+        "翠瞳"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 790000
+    },
+    {
+      "tag": "yellow_eyes",
+      "zh": "金/黄瞳",
+      "aliases": [
+        "金瞳",
+        "琥珀瞳"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 780000
+    },
+    {
+      "tag": "official_art",
+      "zh": "官方立绘质感",
+      "aliases": [
+        "官图",
+        "官方插画"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 740000
+    },
+    {
+      "tag": "pink_hair",
+      "zh": "粉发",
+      "aliases": [
+        "粉毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 740000
+    },
+    {
+      "tag": "ahoge",
+      "zh": "呆毛",
+      "aliases": [
+        "翘毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 740000
+    },
+    {
+      "tag": "closed_eyes",
+      "zh": "闭眼",
+      "aliases": [
+        "合眼",
+        "闭目"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 740000
+    },
+    {
+      "tag": "normal_quality",
+      "zh": "普通画质",
+      "aliases": [
+        "一般画质"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 740000
+    },
+    {
+      "tag": "deformed",
+      "zh": "畸形扭曲",
+      "aliases": [
+        "变形"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 740000
+    },
+    {
+      "tag": "window",
+      "zh": "窗边",
+      "aliases": [
+        "窗户",
+        "落地窗"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 740000
+    },
+    {
+      "tag": "tail",
+      "zh": "尾巴",
+      "aliases": [
+        "兽尾"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 740000
+    },
+    {
+      "tag": "miniskirt",
+      "zh": "超短裙",
+      "aliases": [
+        "短裙"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 740000
+    },
+    {
+      "tag": "artist_name",
+      "zh": "画师署名文字",
+      "aliases": [
+        "署名"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 740000
+    },
+    {
+      "tag": "hair_ribbon",
+      "zh": "发带/蝴蝶结",
+      "aliases": [
+        "发饰",
+        "蝴蝶结"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 720000
+    },
+    {
+      "tag": "water",
+      "zh": "清澈水面",
+      "aliases": [
+        "水花",
+        "倒影"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 690000
+    },
+    {
+      "tag": "genshin_impact",
+      "zh": "原神",
+      "aliases": [
+        "原神",
+        "genshin"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 680000
+    },
+    {
+      "tag": "purple_eyes",
+      "zh": "紫瞳",
+      "aliases": [
+        "紫眼"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 680000
+    },
+    {
+      "tag": "3d",
+      "zh": "排除3D渲染感",
+      "aliases": [
+        "3D",
+        "MMD"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 680000
+    },
+    {
+      "tag": "bowtie",
+      "zh": "领结",
+      "aliases": [
+        "蝴蝶结领结"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 680000
+    },
+    {
+      "tag": "mutated_hands",
+      "zh": "畸变手部",
+      "aliases": [
+        "手部变形"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 680000
+    },
+    {
+      "tag": "bad_proportions",
+      "zh": "人体比例失调",
+      "aliases": [
+        "比例崩坏"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 680000
+    },
+    {
+      "tag": "amazing_quality",
+      "zh": "惊艳画质",
+      "aliases": [
+        "极佳画质",
+        "惊艳"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 640000
+    },
+    {
+      "tag": "blunt_bangs",
+      "zh": "齐刘海",
+      "aliases": [
+        "平刘海"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 640000
+    },
+    {
+      "tag": "lying",
+      "zh": "躺卧",
+      "aliases": [
+        "躺着",
+        "卧姿"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 640000
+    },
+    {
+      "tag": "poorly_drawn_hands",
+      "zh": "劣质手部绘制",
+      "aliases": [
+        "手部绘制差"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 640000
+    },
+    {
+      "tag": "necklace",
+      "zh": "项链吊坠",
+      "aliases": [
+        "项链"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 640000
+    },
+    {
+      "tag": "out_of_frame",
+      "zh": "主体出画",
+      "aliases": [
+        "出框"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 640000
+    },
+    {
+      "tag": "recent",
+      "zh": "近年画风",
+      "aliases": [
+        "近期",
+        "2020s"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 620000
+    },
+    {
+      "tag": "blue_archive",
+      "zh": "蔚蓝档案",
+      "aliases": [
+        "碧蓝档案",
+        "BA"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 620000
+    },
+    {
+      "tag": "ponytail",
+      "zh": "单马尾",
+      "aliases": [
+        "马尾"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 620000
+    },
+    {
+      "tag": "realistic",
+      "zh": "排除写实照片感",
+      "aliases": [
+        "真人",
+        "三次元"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 620000
+    },
+    {
+      "tag": "barefoot",
+      "zh": "赤足/光脚",
+      "aliases": [
+        "光脚"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 620000
+    },
+    {
+      "tag": "fused_fingers",
+      "zh": "手指粘连",
+      "aliases": [
+        "并指"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 620000
+    },
+    {
+      "tag": "vocaloid",
+      "zh": "Vocaloid",
+      "aliases": [
+        "V家",
+        "术力口"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 610000
+    },
+    {
+      "tag": "red_hair",
+      "zh": "红发",
+      "aliases": [
+        "红毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 610000
+    },
+    {
+      "tag": "glasses",
+      "zh": "眼镜",
+      "aliases": [
+        "眼镜娘"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 610000
+    },
+    {
+      "tag": "one_eye_closed",
+      "zh": "眨眼 (Wink)",
+      "aliases": [
+        "眨一只眼",
+        "wink"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 610000
+    },
+    {
+      "tag": "poorly_drawn_face",
+      "zh": "面部崩坏",
+      "aliases": [
+        "崩脸"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 610000
+    },
+    {
+      "tag": "border",
+      "zh": "画框白边",
+      "aliases": [
+        "边框",
+        "白边"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 610000
+    },
+    {
+      "tag": "coat",
+      "zh": "大衣/风衣",
+      "aliases": [
+        "长外套"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 610000
+    },
+    {
+      "tag": "lace",
+      "zh": "蕾丝纹理",
+      "aliases": [
+        "蕾丝"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 610000
+    },
+    {
+      "tag": "fate_(series)",
+      "zh": "Fate 系列",
+      "aliases": [
+        "型月",
+        "fgo",
+        "fate"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 590000
+    },
+    {
+      "tag": "purple_hair",
+      "zh": "紫发",
+      "aliases": [
+        "紫毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 590000
+    },
+    {
+      "tag": "v",
+      "zh": "剪刀手 (V字)",
+      "aliases": [
+        "比耶",
+        "剪刀手",
+        "peace"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 590000
+    },
+    {
+      "tag": "depth_of_field",
+      "zh": "景深虚化",
+      "aliases": [
+        "背景虚化",
+        "dof"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 590000
+    },
+    {
+      "tag": "greyscale",
+      "zh": "排除灰度图",
+      "aliases": [
+        "灰阶"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 580000
+    },
+    {
+      "tag": "horns",
+      "zh": "恶魔/龙角",
+      "aliases": [
+        "头角"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 580000
+    },
+    {
+      "tag": "azur_lane",
+      "zh": "碧蓝航线",
+      "aliases": [
+        "舰B",
+        "碧蓝"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 580000
+    },
+    {
+      "tag": "logo",
+      "zh": "徽标/Logo",
+      "aliases": [
+        "商标"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 580000
+    },
+    {
+      "tag": "hololive",
+      "zh": "Hololive",
+      "aliases": [
+        "杏",
+        "holo"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 540000
+    },
+    {
+      "tag": "choker",
+      "zh": "项圈",
+      "aliases": [
+        "颈饰"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 540000
+    },
+    {
+      "tag": "comic",
+      "zh": "分镜漫画格",
+      "aliases": [
+        "四格",
+        "漫画格"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 540000
+    },
+    {
+      "tag": "ultra_detailed",
+      "zh": "极致细节",
+      "aliases": [
+        "超细节",
+        "精细"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 520000
+    },
+    {
+      "tag": "close-up",
+      "zh": "面部特写",
+      "aliases": [
+        "特写",
+        "近景",
+        "closeup"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 520000
+    },
+    {
+      "tag": "sketch",
+      "zh": "手绘草图",
+      "aliases": [
+        "线稿草图",
+        "速写"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 520000
+    },
+    {
+      "tag": "multicolored_hair",
+      "zh": "挑染/多色发",
+      "aliases": [
+        "渐变发",
+        "双色发",
+        "挑染"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "floating_hair",
+      "zh": "飘逸长发",
+      "aliases": [
+        "发丝飞扬",
+        "风吹头发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "serafuku",
+      "zh": "水手服",
+      "aliases": [
+        "水手制服"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "wings",
+      "zh": "羽翼/翅膀",
+      "aliases": [
+        "翅膀",
+        "天使翼"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "parted_lips",
+      "zh": "双唇微启",
+      "aliases": [
+        "微启唇"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 520000
+    },
+    {
+      "tag": "arms_up",
+      "zh": "举起双臂",
+      "aliases": [
+        "抬手",
+        "伸懒腰"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 520000
+    },
+    {
+      "tag": "sunlight",
+      "zh": "明媚阳光",
+      "aliases": [
+        "日光",
+        "阳光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 520000
+    },
+    {
+      "tag": "speech_bubble",
+      "zh": "漫画对话框",
+      "aliases": [
+        "气泡框"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 520000
+    },
+    {
+      "tag": "detailed_eyes",
+      "zh": "精细眼眸",
+      "aliases": [
+        "精致眼睛",
+        "宝石瞳"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "head_tilt",
+      "zh": "歪头",
+      "aliases": [
+        "俏皮歪头"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 520000
+    },
+    {
+      "tag": "braid",
+      "zh": "单麻花辫",
+      "aliases": [
+        "辫子"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "wavy_hair",
+      "zh": "大波浪卷发",
+      "aliases": [
+        "波浪发",
+        "卷发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "pointy_ears",
+      "zh": "精灵尖耳",
+      "aliases": [
+        "尖耳朵"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "long_skirt",
+      "zh": "优雅长裙",
+      "aliases": [
+        "长裙"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "off_shoulder",
+      "zh": "一字露肩装",
+      "aliases": [
+        "露肩"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "pantyhose",
+      "zh": "连裤丝袜",
+      "aliases": [
+        "黑丝",
+        "丝袜"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "hairpin",
+      "zh": "精致发卡",
+      "aliases": [
+        "发夹"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 520000
+    },
+    {
+      "tag": "disfigured",
+      "zh": "毁容扭曲",
+      "aliases": [
+        "面容畸形"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 520000
+    },
+    {
+      "tag": "white_border",
+      "zh": "白色外边框",
+      "aliases": [
+        "白边"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 520000
+    },
+    {
+      "tag": "detailed_background",
+      "zh": "精细背景",
+      "aliases": [
+        "背景精细",
+        "复杂背景"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 490000
+    },
+    {
+      "tag": "grey_hair",
+      "zh": "灰发",
+      "aliases": [
+        "灰毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 490000
+    },
+    {
+      "tag": "earrings",
+      "zh": "耳环/耳饰",
+      "aliases": [
+        "耳坠"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 490000
+    },
+    {
+      "tag": "expressionless",
+      "zh": "三无/面无表情",
+      "aliases": [
+        "无口",
+        "冷漠",
+        "面瘫"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 490000
+    },
+    {
+      "tag": "looking_at_another",
+      "zh": "注视他人",
+      "aliases": [
+        "互相看"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 490000
+    },
+    {
+      "tag": "parted_bangs",
+      "zh": "分缝刘海/八字刘海",
+      "aliases": [
+        "中分刘海"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 490000
+    },
+    {
+      "tag": "black_thighhighs",
+      "zh": "黑色过膝袜",
+      "aliases": [
+        "黑过膝"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 490000
+    },
+    {
+      "tag": "sweatdrop",
+      "zh": "动漫汗滴",
+      "aliases": [
+        "流汗",
+        "无语"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 490000
+    },
+    {
+      "tag": "duplicate",
+      "zh": "画面重复/克隆人",
+      "aliases": [
+        "多重影分身"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 490000
+    },
+    {
+      "tag": "portrait",
+      "zh": "肖像构图",
+      "aliases": [
+        "头像",
+        "半身像"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 480000
+    },
+    {
+      "tag": "cat_ears",
+      "zh": "猫耳",
+      "aliases": [
+        "猫娘",
+        "兽耳"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 480000
+    },
+    {
+      "tag": "looking_back",
+      "zh": "回眸注视",
+      "aliases": [
+        "回头",
+        "回眸"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 480000
+    },
+    {
+      "tag": "grey_background",
+      "zh": "高级灰背景",
+      "aliases": [
+        "灰底"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 480000
+    },
+    {
+      "tag": "straight_hair",
+      "zh": "顺滑直发",
+      "aliases": [
+        "直发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 480000
+    },
+    {
+      "tag": "cape",
+      "zh": "斗篷/披风",
+      "aliases": [
+        "披风"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 480000
+    },
+    {
+      "tag": "hair_flower",
+      "zh": "发间鲜花",
+      "aliases": [
+        "头花"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 480000
+    },
+    {
+      "tag": "fang",
+      "zh": "小虎牙",
+      "aliases": [
+        "犬齿",
+        "虎牙"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 480000
+    },
+    {
+      "tag": "long_neck",
+      "zh": "脖子过长",
+      "aliases": [
+        "长颈"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 480000
+    },
+    {
+      "tag": "photorealistic",
+      "zh": "写实照片风",
+      "aliases": [
+        "逼真照片"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 480000
+    },
+    {
+      "tag": "chibi",
+      "zh": "Q版二头身",
+      "aliases": [
+        "Q版",
+        "萌系二头身"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 470000
+    },
+    {
+      "tag": "virtual_youtuber",
+      "zh": "虚拟主播",
+      "aliases": [
+        "vtuber",
+        "皮套人"
+      ],
+      "category": "general",
+      "zoneHint": "character",
+      "frequency": 460000
+    },
+    {
+      "tag": "anime_coloring",
+      "zh": "日系动画上色",
+      "aliases": [
+        "动画风",
+        "日系上色"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 450000
+    },
+    {
+      "tag": "sweater",
+      "zh": "针织毛衣",
+      "aliases": [
+        "毛衣"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 450000
+    },
+    {
+      "tag": "grin",
+      "zh": "露齿灿笑",
+      "aliases": [
+        "咧嘴笑",
+        "大笑"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 450000
+    },
+    {
+      "tag": "ugly",
+      "zh": "丑陋瑕疵",
+      "aliases": [
+        "难看"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 450000
+    },
+    {
+      "tag": "profile",
+      "zh": "正侧脸剪影",
+      "aliases": [
+        "侧脸"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 440000
+    },
+    {
+      "tag": "half-closed_eyes",
+      "zh": "半睁慵懒眼",
+      "aliases": [
+        "死鱼眼",
+        "朦胧眼"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 440000
+    },
+    {
+      "tag": "kimono",
+      "zh": "日式和服",
+      "aliases": [
+        "和服",
+        "浴衣"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 430000
+    },
+    {
+      "tag": "green_hair",
+      "zh": "绿发",
+      "aliases": [
+        "绿毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 420000
+    },
+    {
+      "tag": "swimsuit",
+      "zh": "泳装",
+      "aliases": [
+        "泳衣",
+        "海边"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 420000
+    },
+    {
+      "tag": "dynamic_pose",
+      "zh": "动感姿势",
+      "aliases": [
+        "动态动作",
+        "大动作"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 420000
+    },
+    {
+      "tag": "hair_over_one_eye",
+      "zh": "遮单眼刘海",
+      "aliases": [
+        "遮眼发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 420000
+    },
+    {
+      "tag": "intricate_details",
+      "zh": "繁复精致细节",
+      "aliases": [
+        "复杂细节",
+        "精雕细琢"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 410000
+    },
+    {
+      "tag": "official_style",
+      "zh": "官方画风",
+      "aliases": [
+        "官风"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 410000
+    },
+    {
+      "tag": "from_behind",
+      "zh": "背影视角",
+      "aliases": [
+        "背后",
+        "背影"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 410000
+    },
+    {
+      "tag": "hatsune_miku",
+      "zh": "初音未来",
+      "aliases": [
+        "初音",
+        "miku",
+        "公主殿下"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 410000
+    },
+    {
+      "tag": "arknights",
+      "zh": "明日方舟",
+      "aliases": [
+        "方舟",
+        "粥"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 410000
+    },
+    {
+      "tag": "silver_hair",
+      "zh": "银发",
+      "aliases": [
+        "银毛",
+        "银白发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "pink_eyes",
+      "zh": "粉瞳",
+      "aliases": [
+        "桃瞳"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "white_dress",
+      "zh": "白色连衣裙",
+      "aliases": [
+        "白裙",
+        "礼裙"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "armor",
+      "zh": "奇幻盔甲",
+      "aliases": [
+        "战甲",
+        "铠甲"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "light_smile",
+      "zh": "浅笑",
+      "aliases": [
+        "微微一笑",
+        "淡笑"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 410000
+    },
+    {
+      "tag": "tears",
+      "zh": "泪光/落泪",
+      "aliases": [
+        "哭泣",
+        "眼泪"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 410000
+    },
+    {
+      "tag": "hand_on_hip",
+      "zh": "单手叉腰",
+      "aliases": [
+        "叉腰"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 410000
+    },
+    {
+      "tag": "black_background",
+      "zh": "纯黑背景",
+      "aliases": [
+        "黑底"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 410000
+    },
+    {
+      "tag": "cinematic_lighting",
+      "zh": "电影级光影",
+      "aliases": [
+        "大片光",
+        "电影打光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 410000
+    },
+    {
+      "tag": "unfinished",
+      "zh": "未完成草稿",
+      "aliases": [
+        "未完工"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 410000
+    },
+    {
+      "tag": "incredibly_absurdres",
+      "zh": "极超高分辨率",
+      "aliases": [
+        "极清"
+      ],
+      "category": "meta",
+      "zoneHint": "quality",
+      "frequency": 410000
+    },
+    {
+      "tag": "gradient_background",
+      "zh": "渐变背景",
+      "aliases": [
+        "柔色渐变"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 410000
+    },
+    {
+      "tag": "light_brown_hair",
+      "zh": "浅棕发",
+      "aliases": [
+        "亚麻发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "messy_hair",
+      "zh": "蓬松微乱发丝",
+      "aliases": [
+        "凌乱发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "blazer",
+      "zh": "西装校服外套",
+      "aliases": [
+        "西装外套"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "apron",
+      "zh": "围裙",
+      "aliases": [
+        "女仆围裙"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "white_thighhighs",
+      "zh": "白色过膝袜",
+      "aliases": [
+        "白丝"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 410000
+    },
+    {
+      "tag": "tongue_out",
+      "zh": "调皮吐舌",
+      "aliases": [
+        "吐舌头"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 410000
+    },
+    {
+      "tag": "letterboxed",
+      "zh": "上下黑边",
+      "aliases": [
+        "电影黑边"
+      ],
+      "category": "meta",
+      "zoneHint": "negative",
+      "frequency": 410000
+    },
+    {
+      "tag": "from_above",
+      "zh": "俯视镜头",
+      "aliases": [
+        "俯拍",
+        "高角度"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 390000
+    },
+    {
+      "tag": "hoodie",
+      "zh": "连帽卫衣",
+      "aliases": [
+        "卫衣",
+        "休闲"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 390000
+    },
+    {
+      "tag": "backlighting",
+      "zh": "逆光通透",
+      "aliases": [
+        "逆光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 390000
+    },
+    {
+      "tag": "sparkling_eyes",
+      "zh": "闪耀星眸",
+      "aliases": [
+        "星星眼",
+        "眼中有光"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 390000
+    },
+    {
+      "tag": "snow",
+      "zh": "积雪",
+      "aliases": [
+        "雪地",
+        "冬天"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 390000
+    },
+    {
+      "tag": "colorful",
+      "zh": "色彩丰富",
+      "aliases": [
+        "绚丽",
+        "多彩"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 380000
+    },
+    {
+      "tag": "black_dress",
+      "zh": "黑色连衣裙",
+      "aliases": [
+        "黑裙",
+        "晚礼服"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 380000
+    },
+    {
+      "tag": "halo",
+      "zh": "头顶光环",
+      "aliases": [
+        "天使环",
+        "光圈"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 380000
+    },
+    {
+      "tag": "sunset",
+      "zh": "落日余晖",
+      "aliases": [
+        "黄昏",
+        "夕阳",
+        "晚霞"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 380000
+    },
+    {
+      "tag": "moon",
+      "zh": "明月",
+      "aliases": [
+        "月亮"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 380000
+    },
+    {
+      "tag": "orange_hair",
+      "zh": "橘发/橙发",
+      "aliases": [
+        "橘毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 380000
+    },
+    {
+      "tag": "pov",
+      "zh": "第一人称视角",
+      "aliases": [
+        "主视角",
+        "主观镜头"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 370000
+    },
+    {
+      "tag": "dynamic_angle",
+      "zh": "动感视角",
+      "aliases": [
+        "强透视",
+        "张力镜头"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 360000
+    },
+    {
+      "tag": "cardigan",
+      "zh": "针织开衫",
+      "aliases": [
+        "开衫毛衣"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 360000
+    },
+    {
+      "tag": "black_pantyhose",
+      "zh": "黑色连裤丝袜",
+      "aliases": [
+        "黑丝"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 360000
+    },
+    {
+      "tag": "mid",
+      "zh": "中代画风",
+      "aliases": [
+        "2010s",
+        "中期"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 350000
+    },
+    {
+      "tag": "3girls",
+      "zh": "3名女孩",
+      "aliases": [
+        "三女"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 340000
+    },
+    {
+      "tag": "from_below",
+      "zh": "仰视镜头",
+      "aliases": [
+        "仰拍",
+        "低角度"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 340000
+    },
+    {
+      "tag": "maid",
+      "zh": "女仆",
+      "aliases": [
+        "女仆装"
+      ],
+      "category": "general",
+      "zoneHint": "character",
+      "frequency": 340000
+    },
+    {
+      "tag": "honkai:_star_rail",
+      "zh": "崩坏：星穹铁道",
+      "aliases": [
+        "星铁",
+        "崩铁",
+        "hsr"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 340000
+    },
+    {
+      "tag": "scarf",
+      "zh": "围巾",
+      "aliases": [
+        "围脖"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 340000
+    },
+    {
+      "tag": "looking_away",
+      "zh": "视线移开",
+      "aliases": [
+        "不看镜头",
+        "移开目光"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 340000
+    },
+    {
+      "tag": "embarrassed",
+      "zh": "害羞局促",
+      "aliases": [
+        "羞涩",
+        "脸红"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 340000
+    },
+    {
+      "tag": "beach",
+      "zh": "蔚蓝海滩",
+      "aliases": [
+        "海边",
+        "沙滩"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 340000
+    },
+    {
+      "tag": "cherry_blossoms",
+      "zh": "漫天樱花",
+      "aliases": [
+        "樱花",
+        "sakura"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 340000
+    },
+    {
+      "tag": "light_particles",
+      "zh": "漂浮光粒",
+      "aliases": [
+        "光点",
+        "粒子特效"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 340000
+    },
+    {
+      "tag": "beautiful_eyes",
+      "zh": "美丽双眸",
+      "aliases": [
+        "好看眼睛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 340000
+    },
+    {
+      "tag": "soft_lighting",
+      "zh": "柔和漫射光",
+      "aliases": [
+        "柔光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 340000
+    },
+    {
+      "tag": "reflection",
+      "zh": "水面/镜面反射",
+      "aliases": [
+        "倒影"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 340000
+    },
+    {
+      "tag": "long_eyelashes",
+      "zh": "纤长睫毛",
+      "aliases": [
+        "长睫毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 340000
+    },
+    {
+      "tag": "fair_skin",
+      "zh": "白皙肌肤",
+      "aliases": [
+        "冷白皮"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 340000
+    },
+    {
+      "tag": "sneakers",
+      "zh": "运动鞋",
+      "aliases": [
+        "球鞋"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 340000
+    },
+    {
+      "tag": "on_back",
+      "zh": "仰躺",
+      "aliases": [
+        "平躺"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 340000
+    },
+    {
+      "tag": ":3",
+      "zh": "猫嘴微笑 :3",
+      "aliases": [
+        "猫嘴",
+        "颜文字"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 340000
+    },
+    {
+      "tag": "neon_genesis_evangelion",
+      "zh": "新世纪福音战士 (EVA)",
+      "aliases": [
+        "EVA"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 340000
+    },
+    {
+      "tag": "aqua_eyes",
+      "zh": "青蓝/水色瞳",
+      "aliases": [
+        "碧瞳",
+        "青瞳"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 330000
+    },
+    {
+      "tag": "from_side",
+      "zh": "侧面视角",
+      "aliases": [
+        "侧拍",
+        "侧身"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 320000
+    },
+    {
+      "tag": "painterly",
+      "zh": "厚涂笔触感",
+      "aliases": [
+        "厚涂",
+        "绘画感"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 320000
+    },
+    {
+      "tag": "kneeling",
+      "zh": "跪坐/单膝跪",
+      "aliases": [
+        "跪姿"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 320000
+    },
+    {
+      "tag": "holding_sword",
+      "zh": "手持长剑",
+      "aliases": [
+        "拿剑",
+        "剑士"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 320000
+    },
+    {
+      "tag": "starry_sky",
+      "zh": "璀璨星空",
+      "aliases": [
+        "银河",
+        "星夜"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 320000
+    },
+    {
+      "tag": "solo_focus",
+      "zh": "单人聚焦",
+      "aliases": [
+        "焦点单人"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 310000
+    },
+    {
+      "tag": "straight-on",
+      "zh": "平视正面",
+      "aliases": [
+        "正视",
+        "平拍"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 310000
+    },
+    {
+      "tag": "leaning_forward",
+      "zh": "身体前倾",
+      "aliases": [
+        "前倾",
+        "探身"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 310000
+    },
+    {
+      "tag": "arms_behind_back",
+      "zh": "双手背在身后",
+      "aliases": [
+        "背手"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 310000
+    },
+    {
+      "tag": "forest",
+      "zh": "静谧森林",
+      "aliases": [
+        "树林",
+        "密林"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 310000
+    },
+    {
+      "tag": "extremely_detailed",
+      "zh": "极其精细",
+      "aliases": [
+        "细节拉满"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 310000
+    },
+    {
+      "tag": "ocean",
+      "zh": "大海/海面",
+      "aliases": [
+        "海洋",
+        "海景"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 310000
+    },
+    {
+      "tag": "light_blue_hair",
+      "zh": "浅蓝发",
+      "aliases": [
+        "水蓝发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 310000
+    },
+    {
+      "tag": "turtleneck",
+      "zh": "高领毛衣",
+      "aliases": [
+        "高领"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 310000
+    },
+    {
+      "tag": "loafers",
+      "zh": "校园乐福鞋",
+      "aliases": [
+        "小皮鞋"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 310000
+    },
+    {
+      "tag": "warm_lighting",
+      "zh": "暖色调光照",
+      "aliases": [
+        "暖光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 295000
+    },
+    {
+      "tag": "side_ponytail",
+      "zh": "侧马尾",
+      "aliases": [
+        "歪马尾"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 295000
+    },
+    {
+      "tag": "fox_ears",
+      "zh": "狐狸耳",
+      "aliases": [
+        "狐耳",
+        "狐娘"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 295000
+    },
+    {
+      "tag": "laughing",
+      "zh": "开怀大笑",
+      "aliases": [
+        "大笑"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 295000
+    },
+    {
+      "tag": "watercolor_(medium)",
+      "zh": "水彩晕染媒介",
+      "aliases": [
+        "水彩",
+        "淡彩"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 290000
+    },
+    {
+      "tag": "looking_to_the_side",
+      "zh": "侧目凝视",
+      "aliases": [
+        "斜视",
+        "看旁边"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 290000
+    },
+    {
+      "tag": "face_focus",
+      "zh": "面部聚焦",
+      "aliases": [
+        "怼脸"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 290000
+    },
+    {
+      "tag": "cityscape",
+      "zh": "都市天际线",
+      "aliases": [
+        "城市",
+        "高楼"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 285000
+    },
+    {
+      "tag": "side_braid",
+      "zh": "侧编麻花辫",
+      "aliases": [
+        "侧辫"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 285000
+    },
+    {
+      "tag": "rabbit_ears",
+      "zh": "兔耳",
+      "aliases": [
+        "兔娘"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 285000
+    },
+    {
+      "tag": "early",
+      "zh": "早期画风",
+      "aliases": [
+        "2000s",
+        "早期"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 280000
+    },
+    {
+      "tag": "hair_bun",
+      "zh": "丸子头",
+      "aliases": [
+        "盘发",
+        "发髻"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 280000
+    },
+    {
+      "tag": "serious",
+      "zh": "认真严肃",
+      "aliases": [
+        "严肃",
+        "凝重"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 280000
+    },
+    {
+      "tag": "falling_petals",
+      "zh": "飘落花瓣",
+      "aliases": [
+        "花瓣飞舞"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 280000
+    },
+    {
+      "tag": "maid_headdress",
+      "zh": "女仆发箍",
+      "aliases": [
+        "蕾丝发箍"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 280000
+    },
+    {
+      "tag": "seductive_smile",
+      "zh": "魅惑微笑",
+      "aliases": [
+        "魅笑"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 280000
+    },
+    {
+      "tag": "hand_in_hair",
+      "zh": "轻抚发丝",
+      "aliases": [
+        "撩头发"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 280000
+    },
+    {
+      "tag": "holding_gun",
+      "zh": "手持枪械",
+      "aliases": [
+        "拿枪"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 280000
+    },
+    {
+      "tag": "2boys",
+      "zh": "2名男孩",
+      "aliases": [
+        "双男"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 270000
+    },
+    {
+      "tag": "cel_shading",
+      "zh": "赛璐璐平涂",
+      "aliases": [
+        "赛璐璐",
+        "硬边阴影"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 265000
+    },
+    {
+      "tag": "looking_up",
+      "zh": "仰望上方",
+      "aliases": [
+        "抬头看"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 265000
+    },
+    {
+      "tag": "smug",
+      "zh": "得意坏笑",
+      "aliases": [
+        "嚣张",
+        "自信笑"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 265000
+    },
+    {
+      "tag": ":d",
+      "zh": "大笑颜文字 :d",
+      "aliases": [
+        "开心",
+        "颜文字"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 265000
+    },
+    {
+      "tag": "floating",
+      "zh": "悬浮半空",
+      "aliases": [
+        "漂浮",
+        "失重"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 265000
+    },
+    {
+      "tag": "street",
+      "zh": "街景小巷",
+      "aliases": [
+        "街道",
+        "商业街"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 265000
+    },
+    {
+      "tag": "volumetric_lighting",
+      "zh": "体积光/丁达尔光",
+      "aliases": [
+        "耶稣光",
+        "光柱"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 265000
+    },
+    {
+      "tag": "bokeh",
+      "zh": "光斑散景",
+      "aliases": [
+        "散景",
+        "光晕"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 265000
+    },
+    {
+      "tag": "vibrant_colors",
+      "zh": "明艳鲜活色彩",
+      "aliases": [
+        "高饱和"
+      ],
+      "category": "general",
+      "zoneHint": "quality",
+      "frequency": 265000
+    },
+    {
+      "tag": "chromatic_aberration",
+      "zh": "色散/色差效果",
+      "aliases": [
+        "色差",
+        "故障边缘"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 265000
+    },
+    {
+      "tag": "two-tone_hair",
+      "zh": "双色发/挂耳染",
+      "aliases": [
+        "阴阳发",
+        "双色"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 265000
+    },
+    {
+      "tag": "low_twintails",
+      "zh": "低双马尾",
+      "aliases": [
+        "低马尾"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 265000
+    },
+    {
+      "tag": "mole_under_eye",
+      "zh": "眼角泪痣",
+      "aliases": [
+        "泪痣"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 265000
+    },
+    {
+      "tag": "umbrella",
+      "zh": "雨伞/油纸伞",
+      "aliases": [
+        "打伞"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 265000
+    },
+    {
+      "tag": "fantasy",
+      "zh": "西幻魔法风格",
+      "aliases": [
+        "奇幻"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 265000
+    },
+    {
+      "tag": "on_stomach",
+      "zh": "俯卧趴姿",
+      "aliases": [
+        "趴着"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 265000
+    },
+    {
+      "tag": "dutch_angle",
+      "zh": "倾斜构图",
+      "aliases": [
+        "斜角",
+        "荷兰角"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 260000
+    },
+    {
+      "tag": "sad",
+      "zh": "忧郁悲伤",
+      "aliases": [
+        "难过",
+        "伤心"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 260000
+    },
+    {
+      "tag": "wide_shot",
+      "zh": "广角远景",
+      "aliases": [
+        "远景",
+        "大场景"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 245000
+    },
+    {
+      "tag": "high_ponytail",
+      "zh": "高马尾",
+      "aliases": [
+        "高束马尾"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 245000
+    },
+    {
+      "tag": "china_dress",
+      "zh": "旗袍",
+      "aliases": [
+        "中华娘",
+        "旗袍"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 245000
+    },
+    {
+      "tag": "beret",
+      "zh": "贝雷帽",
+      "aliases": [
+        "画家帽"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 245000
+    },
+    {
+      "tag": "looking_down",
+      "zh": "低垂视线",
+      "aliases": [
+        "低头看"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 245000
+    },
+    {
+      "tag": "surprised",
+      "zh": "惊讶",
+      "aliases": [
+        "吃惊"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 245000
+    },
+    {
+      "tag": "bedroom",
+      "zh": "温馨卧室",
+      "aliases": [
+        "房间",
+        "卧室"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 245000
+    },
+    {
+      "tag": "rain",
+      "zh": "雨景雨丝",
+      "aliases": [
+        "下雨",
+        "雨天"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 245000
+    },
+    {
+      "tag": "high_contrast",
+      "zh": "高对比度",
+      "aliases": [
+        "强明暗"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 245000
+    },
+    {
+      "tag": "full_moon",
+      "zh": "满月",
+      "aliases": [
+        "圆月"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 245000
+    },
+    {
+      "tag": "lantern",
+      "zh": "灯笼/提灯",
+      "aliases": [
+        "花灯"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 245000
+    },
+    {
+      "tag": "gradient_hair",
+      "zh": "渐变发色",
+      "aliases": [
+        "渐变头发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 245000
+    },
+    {
+      "tag": "double_bun",
+      "zh": "双丸子头/包子头",
+      "aliases": [
+        "哪吒头",
+        "中华团子"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 245000
+    },
+    {
+      "tag": "crying",
+      "zh": "哭泣",
+      "aliases": [
+        "流泪"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 245000
+    },
+    {
+      "tag": "crossed_arms",
+      "zh": "双臂抱胸",
+      "aliases": [
+        "抱臂"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 245000
+    },
+    {
+      "tag": "crouching",
+      "zh": "蹲姿",
+      "aliases": [
+        "蹲下"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 245000
+    },
+    {
+      "tag": "holding_phone",
+      "zh": "手持手机",
+      "aliases": [
+        "看手机",
+        "玩手机"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 245000
+    },
+    {
+      "tag": "re:zero_kara_hajimeru_isekai_seikatsu",
+      "zh": "Re:从零开始的异世界生活",
+      "aliases": [
+        "re0",
+        "从零开始"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 245000
+    },
+    {
+      "tag": "multiple_boys",
+      "zh": "多名男孩",
+      "aliases": [
+        "多男"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 240000
+    },
+    {
+      "tag": "flat_color",
+      "zh": "扁平色块平涂",
+      "aliases": [
+        "平涂",
+        "极简上色"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 240000
+    },
+    {
+      "tag": "lens_flare",
+      "zh": "镜头光晕",
+      "aliases": [
+        "眩光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 240000
+    },
+    {
+      "tag": "foreshortening",
+      "zh": "近大远小透视",
+      "aliases": [
+        "透视压缩"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 240000
+    },
+    {
+      "tag": "twin_braids",
+      "zh": "双麻花辫",
+      "aliases": [
+        "双辫"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 230000
+    },
+    {
+      "tag": "god_rays",
+      "zh": "圣光光束",
+      "aliases": [
+        "丁达尔",
+        "光束"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 230000
+    },
+    {
+      "tag": "walking",
+      "zh": "漫步行走",
+      "aliases": [
+        "走路"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 225000
+    },
+    {
+      "tag": "holding_cup",
+      "zh": "手持茶杯/咖啡",
+      "aliases": [
+        "端杯",
+        "喝茶"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 225000
+    },
+    {
+      "tag": "snowing",
+      "zh": "飘雪冬景",
+      "aliases": [
+        "下雪",
+        "雪花"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 225000
+    },
+    {
+      "tag": "witch_hat",
+      "zh": "尖顶巫师帽",
+      "aliases": [
+        "魔女帽"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 225000
+    },
+    {
+      "tag": "gentle_smile",
+      "zh": "温柔浅笑",
+      "aliases": [
+        "温柔笑"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 225000
+    },
+    {
+      "tag": "holding_umbrella",
+      "zh": "撑伞",
+      "aliases": [
+        "打伞"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 225000
+    },
+    {
+      "tag": "waving",
+      "zh": "挥手打招呼",
+      "aliases": [
+        "招手"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 225000
+    },
+    {
+      "tag": "angry",
+      "zh": "生气愤怒",
+      "aliases": [
+        "恼怒"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 220000
+    },
+    {
+      "tag": "very_short_hair",
+      "zh": "超短发",
+      "aliases": [
+        "寸短发",
+        "极短发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 215000
+    },
+    {
+      "tag": "holding_flower",
+      "zh": "手持鲜花",
+      "aliases": [
+        "拿花"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 215000
+    },
+    {
+      "tag": "classroom",
+      "zh": "日式教室",
+      "aliases": [
+        "教室",
+        "学校"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 215000
+    },
+    {
+      "tag": "rim_lighting",
+      "zh": "轮廓边缘光",
+      "aliases": [
+        "轮廓光",
+        "描边光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 215000
+    },
+    {
+      "tag": "pastel_colors",
+      "zh": "马卡龙粉彩色调",
+      "aliases": [
+        "淡雅色彩",
+        "粉彩"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 215000
+    },
+    {
+      "tag": "motion_blur",
+      "zh": "动态模糊",
+      "aliases": [
+        "速度感"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 215000
+    },
+    {
+      "tag": "streaked_hair",
+      "zh": "挑染发丝",
+      "aliases": [
+        "挑染"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 215000
+    },
+    {
+      "tag": "curly_hair",
+      "zh": "自然小卷发",
+      "aliases": [
+        "卷毛"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 215000
+    },
+    {
+      "tag": "angel_wings",
+      "zh": "圣洁天使羽翼",
+      "aliases": [
+        "白翅膀"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 215000
+    },
+    {
+      "tag": "tanned",
+      "zh": "健康小麦色肌肤",
+      "aliases": [
+        "黑皮",
+        "晒痕"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 215000
+    },
+    {
+      "tag": "yukata",
+      "zh": "夏日祭浴衣",
+      "aliases": [
+        "浴衣"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 215000
+    },
+    {
+      "tag": "wide-eyed",
+      "zh": "瞪大双眼",
+      "aliases": [
+        "睁大眼"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 215000
+    },
+    {
+      "tag": "jumping",
+      "zh": "凌空跃起",
+      "aliases": [
+        "跳跃"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 215000
+    },
+    {
+      "tag": "holding_staff",
+      "zh": "手持法杖",
+      "aliases": [
+        "魔杖",
+        "法杖"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 215000
+    },
+    {
+      "tag": "oldest",
+      "zh": "古早年代画风",
+      "aliases": [
+        "90年代",
+        "老番",
+        "怀旧"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 210000
+    },
+    {
+      "tag": "clean_lineart",
+      "zh": "精致干净线稿",
+      "aliases": [
+        "干净线条",
+        "清线"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 210000
+    },
+    {
+      "tag": "^_^",
+      "zh": "眯眼开心 ^_^",
+      "aliases": [
+        "笑眼",
+        "颜文字"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 210000
+    },
+    {
+      "tag": "shy",
+      "zh": "娇羞",
+      "aliases": [
+        "羞怯"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 210000
+    },
+    {
+      "tag": "retro_artstyle",
+      "zh": "复古赛璐璐画风",
+      "aliases": [
+        "复古",
+        "80s",
+        "90s"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 195000
+    },
+    {
+      "tag": "headphones",
+      "zh": "头戴式耳机",
+      "aliases": [
+        "耳机"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 195000
+    },
+    {
+      "tag": "reaching_towards_viewer",
+      "zh": "向镜头伸手",
+      "aliases": [
+        "伸手",
+        "牵手"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 195000
+    },
+    {
+      "tag": "moonlight",
+      "zh": "清冷月光",
+      "aliases": [
+        "月色"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 195000
+    },
+    {
+      "tag": "symmetrical",
+      "zh": "对称构图",
+      "aliases": [
+        "居中对称"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 195000
+    },
+    {
+      "tag": "cool_lighting",
+      "zh": "冷色调光照",
+      "aliases": [
+        "冷光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 195000
+    },
+    {
+      "tag": "dramatic_shadows",
+      "zh": "戏剧性明暗阴影",
+      "aliases": [
+        "强阴影"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 195000
+    },
+    {
+      "tag": "fireworks",
+      "zh": "夏日花火/烟花",
+      "aliases": [
+        "烟火大会"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 195000
+    },
+    {
+      "tag": "straw_hat",
+      "zh": "夏日草帽",
+      "aliases": [
+        "草帽"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 195000
+    },
+    {
+      "tag": "sunglasses",
+      "zh": "墨镜",
+      "aliases": [
+        "太阳镜"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 195000
+    },
+    {
+      "tag": "hand_to_own_chin",
+      "zh": "托腮思考",
+      "aliases": [
+        "托腮"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 195000
+    },
+    {
+      "tag": "zenless_zone_zero",
+      "zh": "绝区零",
+      "aliases": [
+        "ZZZ",
+        "绝区零"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 195000
+    },
+    {
+      "tag": "couple",
+      "zh": "双人情侣",
+      "aliases": [
+        "情侣",
+        "CP"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 190000
+    },
+    {
+      "tag": "bob_cut",
+      "zh": "波波头",
+      "aliases": [
+        "妹妹头",
+        "bob头"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 190000
+    },
+    {
+      "tag": "key_visual",
+      "zh": "主视觉海报感",
+      "aliases": [
+        "主视觉",
+        "宣传图",
+        "kv"
+      ],
+      "category": "quality",
+      "zoneHint": "quality",
+      "frequency": 185000
+    },
+    {
+      "tag": "no_lineart",
+      "zh": "无线绘",
+      "aliases": [
+        "无线稿",
+        "无描边"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 185000
+    },
+    {
+      "tag": "miko",
+      "zh": "神社巫女",
+      "aliases": [
+        "巫女"
+      ],
+      "category": "general",
+      "zoneHint": "character",
+      "frequency": 185000
+    },
+    {
+      "tag": "heterochromia",
+      "zh": "异色瞳",
+      "aliases": [
+        "鸳鸯眼",
+        "双色瞳"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 185000
+    },
+    {
+      "tag": "business_suit",
+      "zh": "西装正装",
+      "aliases": [
+        "OL",
+        "职业装",
+        "西服"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 185000
+    },
+    {
+      "tag": "holding_book",
+      "zh": "手捧书本",
+      "aliases": [
+        "看书",
+        "拿书"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 185000
+    },
+    {
+      "tag": "flower_field",
+      "zh": "漫山花海",
+      "aliases": [
+        "花田",
+        "花海"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 185000
+    },
+    {
+      "tag": "bloom",
+      "zh": "柔光泛光 (Bloom)",
+      "aliases": [
+        "辉光",
+        "高光溢出"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 185000
+    },
+    {
+      "tag": "fog",
+      "zh": "朦胧雾气",
+      "aliases": [
+        "薄雾",
+        "迷雾"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 185000
+    },
+    {
+      "tag": "demon_wings",
+      "zh": "恶魔蝙蝠翼",
+      "aliases": [
+        "黑翅膀"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 185000
+    },
+    {
+      "tag": "cyberpunk",
+      "zh": "赛博朋克美学",
+      "aliases": [
+        "赛博"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 185000
+    },
+    {
+      "tag": "evil_smile",
+      "zh": "反派邪笑",
+      "aliases": [
+        "邪魅一笑"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 185000
+    },
+    {
+      "tag": "absurdly_long_hair",
+      "zh": "拖地极长发",
+      "aliases": [
+        "落地长发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 180000
+    },
+    {
+      "tag": "neon_lights",
+      "zh": "霓虹赛博灯光",
+      "aliases": [
+        "霓虹灯",
+        "赛博光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 180000
+    },
+    {
+      "tag": "soft_shading",
+      "zh": "柔和渐变阴影",
+      "aliases": [
+        "柔光阴影",
+        "软阴影"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 175000
+    },
+    {
+      "tag": "sundress",
+      "zh": "夏日吊带裙",
+      "aliases": [
+        "夏裙",
+        "碎花裙"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 175000
+    },
+    {
+      "tag": "autumn_leaves",
+      "zh": "红叶秋景",
+      "aliases": [
+        "枫叶",
+        "秋天"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 175000
+    },
+    {
+      "tag": "semi-realistic",
+      "zh": "半写实二次元",
+      "aliases": [
+        "半厚涂",
+        "半写实"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 165000
+    },
+    {
+      "tag": "elf",
+      "zh": "精灵族",
+      "aliases": [
+        "尖耳",
+        "精灵"
+      ],
+      "category": "general",
+      "zoneHint": "character",
+      "frequency": 165000
+    },
+    {
+      "tag": "ruins",
+      "zh": "宏伟遗迹",
+      "aliases": [
+        "废墟",
+        "古遗迹"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 165000
+    },
+    {
+      "tag": "twilight",
+      "zh": "蓝调暮色",
+      "aliases": [
+        "逢魔时刻",
+        "薄暮"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 165000
+    },
+    {
+      "tag": "stained_glass",
+      "zh": "教堂彩绘玻璃",
+      "aliases": [
+        "花窗"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 165000
+    },
+    {
+      "tag": "half_updo",
+      "zh": "公主头半扎发",
+      "aliases": [
+        "半扎发"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 165000
+    },
+    {
+      "tag": "wolf_ears",
+      "zh": "狼耳",
+      "aliases": [
+        "狼娘"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 165000
+    },
+    {
+      "tag": "stretching",
+      "zh": "伸懒腰",
+      "aliases": [
+        "舒展身体"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 165000
+    },
+    {
+      "tag": "asuka_langley_soryu",
+      "zh": "明日香 (EVA)",
+      "aliases": [
+        "明日香",
+        "二号机"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 165000
+    },
+    {
+      "tag": "wuthering_waves",
+      "zh": "鸣潮",
+      "aliases": [
+        "鸣潮",
+        "wuwa"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 165000
+    },
+    {
+      "tag": "raiden_shogun",
+      "zh": "雷电将军 (原神)",
+      "aliases": [
+        "雷神",
+        "巴尔泽布"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 164000
+    },
+    {
+      "tag": "artoria_pendragon_(fate)",
+      "zh": "阿尔托莉雅 (Fate)",
+      "aliases": [
+        "saber",
+        "呆毛王",
+        "吾王"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 158000
+    },
+    {
+      "tag": "pixel_art",
+      "zh": "像素艺术",
+      "aliases": [
+        "像素风",
+        "点阵图"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 155000
+    },
+    {
+      "tag": "running",
+      "zh": "奔跑动态",
+      "aliases": [
+        "跑步"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 155000
+    },
+    {
+      "tag": "mist",
+      "zh": "水汽薄雾",
+      "aliases": [
+        "仙气",
+        "雾"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 155000
+    },
+    {
+      "tag": "sousou_no_frieren",
+      "zh": "葬送的芙莉莲",
+      "aliases": [
+        "芙莉莲"
+      ],
+      "category": "copyright",
+      "zoneHint": "character",
+      "frequency": 152000
+    },
+    {
+      "tag": "witch",
+      "zh": "魔女/女巫",
+      "aliases": [
+        "法师",
+        "女巫"
+      ],
+      "category": "general",
+      "zoneHint": "character",
+      "frequency": 150000
+    },
+    {
+      "tag": "impasto",
+      "zh": "浓重厚涂肌理",
+      "aliases": [
+        "油画厚涂",
+        "肌理"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 145000
+    },
+    {
+      "tag": "magical_girl",
+      "zh": "魔法少女",
+      "aliases": [
+        "魔圆",
+        "变身少女"
+      ],
+      "category": "general",
+      "zoneHint": "character",
+      "frequency": 145000
+    },
+    {
+      "tag": "rem_(re:zero)",
+      "zh": "雷姆 (Re:Zero)",
+      "aliases": [
+        "雷姆",
+        "rem",
+        "从零开始"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 145000
+    },
+    {
+      "tag": "hime_cut",
+      "zh": "公主切",
+      "aliases": [
+        "姬发式"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 145000
+    },
+    {
+      "tag": "gothic_lolita",
+      "zh": "哥特洛丽塔",
+      "aliases": [
+        "哥特裙",
+        "lo裙"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 145000
+    },
+    {
+      "tag": "pout",
+      "zh": "鼓嘴撒娇",
+      "aliases": [
+        "嘟嘴",
+        "气鼓鼓"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 145000
+    },
+    {
+      "tag": ">_<",
+      "zh": "紧闭双眼 >_<",
+      "aliases": [
+        "颜文字",
+        "痛苦面具"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 145000
+    },
+    {
+      "tag": "rooftop",
+      "zh": "学校天台",
+      "aliases": [
+        "楼顶",
+        "天台"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 145000
+    },
+    {
+      "tag": "morning",
+      "zh": "清晨微光",
+      "aliases": [
+        "早上",
+        "晨光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 145000
+    },
+    {
+      "tag": "dappled_sunlight",
+      "zh": "树影斑驳光",
+      "aliases": [
+        "林间光斑",
+        "斑驳光影"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 145000
+    },
+    {
+      "tag": "film_grain",
+      "zh": "胶片颗粒感",
+      "aliases": [
+        "胶片感",
+        "噪点质感"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 145000
+    },
+    {
+      "tag": "crescent_moon",
+      "zh": "新月/弯月",
+      "aliases": [
+        "弦月"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 145000
+    },
+    {
+      "tag": "balcony",
+      "zh": "阳台露台",
+      "aliases": [
+        "栏杆"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 145000
+    },
+    {
+      "tag": "cyberpunk_city",
+      "zh": "赛博朋克都市",
+      "aliases": [
+        "科幻夜城"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 145000
+    },
+    {
+      "tag": "freckles",
+      "zh": "俏皮雀斑",
+      "aliases": [
+        "雀斑"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 145000
+    },
+    {
+      "tag": "trench_coat",
+      "zh": "长款风衣",
+      "aliases": [
+        "风衣"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 145000
+    },
+    {
+      "tag": "sun_hat",
+      "zh": "宽檐遮阳帽",
+      "aliases": [
+        "遮阳帽"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 145000
+    },
+    {
+      "tag": "parasol",
+      "zh": "蕾丝遮阳伞",
+      "aliases": [
+        "阳伞"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 145000
+    },
+    {
+      "tag": "nervous_smile",
+      "zh": "尴尬苦笑",
+      "aliases": [
+        "干笑"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 145000
+    },
+    {
+      "tag": "heart_hands",
+      "zh": "双手比心",
+      "aliases": [
+        "爱心手势"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 145000
+    },
+    {
+      "tag": ";)",
+      "zh": "眨眼微笑 ;)",
+      "aliases": [
+        "颜文字",
+        "wink"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 145000
+    },
+    {
+      "tag": "hu_tao_(genshin_impact)",
+      "zh": "胡桃 (原神)",
+      "aliases": [
+        "往生堂",
+        "胡桃"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 145000
+    },
+    {
+      "tag": "ayanami_rei",
+      "zh": "绫波丽 (EVA)",
+      "aliases": [
+        "绫波丽",
+        "三无始祖"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 145000
+    },
+    {
+      "tag": "gawr_gura",
+      "zh": "噶呜·古拉 (Hololive)",
+      "aliases": [
+        "鲨鱼",
+        "gura"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 145000
+    },
+    {
+      "tag": "shrine",
+      "zh": "日式神社",
+      "aliases": [
+        "鸟居",
+        "神社"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 140000
+    },
+    {
+      "tag": "ganyu_(genshin_impact)",
+      "zh": "甘雨 (原神)",
+      "aliases": [
+        "椰羊",
+        "甘雨"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 138000
+    },
+    {
+      "tag": "cafe",
+      "zh": "咖啡馆",
+      "aliases": [
+        "咖啡店",
+        "甜品店"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 135000
+    },
+    {
+      "tag": "golden_hour",
+      "zh": "黄金时刻",
+      "aliases": [
+        "金光",
+        "傍晚暖光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 135000
+    },
+    {
+      "tag": "ray_tracing",
+      "zh": "光线追踪质感",
+      "aliases": [
+        "光追"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 135000
+    },
+    {
+      "tag": "streetwear",
+      "zh": "街头潮流穿搭",
+      "aliases": [
+        "潮牌",
+        "机能风"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 135000
+    },
+    {
+      "tag": "holding_cat",
+      "zh": "怀抱猫咪",
+      "aliases": [
+        "抱猫"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 135000
+    },
+    {
+      "tag": "yor_briar",
+      "zh": "约尔·福杰 (间谍过家家)",
+      "aliases": [
+        "约尔",
+        "荆棘公主"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 135000
+    },
+    {
+      "tag": "thick_outline",
+      "zh": "粗描边外轮廓",
+      "aliases": [
+        "粗线",
+        "硬轮廓"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 130000
+    },
+    {
+      "tag": "furina_(genshin_impact)",
+      "zh": "芙宁娜 (原神)",
+      "aliases": [
+        "水神",
+        "芙芙",
+        "furina"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 126000
+    },
+    {
+      "tag": "oil_painting_(medium)",
+      "zh": "古典油画媒介",
+      "aliases": [
+        "油画"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 125000
+    },
+    {
+      "tag": "candlelight",
+      "zh": "温暖烛光",
+      "aliases": [
+        "蜡烛光"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 125000
+    },
+    {
+      "tag": "train_station",
+      "zh": "日系电车站",
+      "aliases": [
+        "站台",
+        "铁道"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 125000
+    },
+    {
+      "tag": "french_braid",
+      "zh": "法式编发",
+      "aliases": [
+        "蝎子辫"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 125000
+    },
+    {
+      "tag": "asuna_(blue_archive)",
+      "zh": "一之濑明日奈 (蔚蓝档案)",
+      "aliases": [
+        "明日奈",
+        "兔女郎"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 125000
+    },
+    {
+      "tag": "makima_(chainsaw_man)",
+      "zh": "玛奇玛 (电锯人)",
+      "aliases": [
+        "坏女人",
+        "玛奇玛"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 125000
+    },
+    {
+      "tag": "hoshimachi_suisei",
+      "zh": "星街彗星 (Hololive)",
+      "aliases": [
+        "星姐",
+        "彗星"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 125000
+    },
+    {
+      "tag": "group_shot",
+      "zh": "多人合照",
+      "aliases": [
+        "合照",
+        "群像"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 120000
+    },
+    {
+      "tag": "hanfu",
+      "zh": "中式汉服",
+      "aliases": [
+        "汉服",
+        "古装"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 120000
+    },
+    {
+      "tag": "o_o",
+      "zh": "呆萌颜文字 o_o",
+      "aliases": [
+        "发呆",
+        "颜文字"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 120000
+    },
+    {
+      "tag": "frieren",
+      "zh": "芙莉莲",
+      "aliases": [
+        "葬送的芙莉莲",
+        "老奶奶"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 118000
+    },
+    {
+      "tag": "fireflies",
+      "zh": "萤火虫微光",
+      "aliases": [
+        "萤火"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 118000
+    },
+    {
+      "tag": "cathedral",
+      "zh": "宏伟教堂",
+      "aliases": [
+        "哥特教堂"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 118000
+    },
+    {
+      "tag": "sketchy_lineart",
+      "zh": "随性草稿线条",
+      "aliases": [
+        "草线",
+        "手绘线"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 115000
+    },
+    {
+      "tag": "techwear",
+      "zh": "赛博机能风穿搭",
+      "aliases": [
+        "机能风"
+      ],
+      "category": "general",
+      "zoneHint": "appearance",
+      "frequency": 115000
+    },
+    {
+      "tag": "finger_heart",
+      "zh": "比心手势",
+      "aliases": [
+        "比心"
+      ],
+      "category": "general",
+      "zoneHint": "action_expression",
+      "frequency": 115000
+    },
+    {
+      "tag": "wlop",
+      "zh": "画师 WLOP 风格",
+      "aliases": [
+        "鬼刀",
+        "电影厚涂"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 112000
+    },
+    {
+      "tag": "knight",
+      "zh": "骑士",
+      "aliases": [
+        "女骑士",
+        "盔甲骑士"
+      ],
+      "category": "general",
+      "zoneHint": "character",
+      "frequency": 112000
+    },
+    {
+      "tag": "cumulonimbus",
+      "zh": "夏日积雨云",
+      "aliases": [
+        "入道云",
+        "新海诚云"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 112000
+    },
+    {
+      "tag": "yuuka_(blue_archive)",
+      "zh": "早濑优香 (蔚蓝档案)",
+      "aliases": [
+        "优香",
+        "100kg"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 112000
+    },
+    {
+      "tag": "library",
+      "zh": "古典图书馆",
+      "aliases": [
+        "书房",
+        "图书馆"
+      ],
+      "category": "general",
+      "zoneHint": "scene_lighting",
+      "frequency": 110000
+    },
+    {
+      "tag": "steampunk",
+      "zh": "蒸汽朋克美学",
+      "aliases": [
+        "齿轮机械"
+      ],
+      "category": "general",
+      "zoneHint": "artist_style",
+      "frequency": 110000
+    },
+    {
+      "tag": "kantoku",
+      "zh": "画师 监督 风格",
+      "aliases": [
+        "监督",
+        "格子裙"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 105000
+    },
+    {
+      "tag": "mika_(blue_archive)",
+      "zh": "圣园未花 (蔚蓝档案)",
+      "aliases": [
+        "未花",
+        "大猩猩"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 105000
+    },
+    {
+      "tag": "fisheye",
+      "zh": "鱼眼广角",
+      "aliases": [
+        "鱼眼",
+        "强透视"
+      ],
+      "category": "general",
+      "zoneHint": "subject",
+      "frequency": 98000
+    },
+    {
+      "tag": "ask_(askzy)",
+      "zh": "画师 ASK 风格",
+      "aliases": [
+        "ask",
+        "精致通透"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 98000
+    },
+    {
+      "tag": "yae_miko",
+      "zh": "八重神子 (原神)",
+      "aliases": [
+        "狐狸",
+        "神子"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 98000
+    },
+    {
+      "tag": "anya_(spy_x_family)",
+      "zh": "阿尼亚 (间谍过家家)",
+      "aliases": [
+        "阿尼亚",
+        "瓜神"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 98000
+    },
+    {
+      "tag": "kafka_(honkai:_star_rail)",
+      "zh": "卡芙卡 (星穹铁道)",
+      "aliases": [
+        "卡妈",
+        "卡芙卡"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 96000
+    },
+    {
+      "tag": "shiroko_(blue_archive)",
+      "zh": "砂狼白子 (蔚蓝档案)",
+      "aliases": [
+        "白子",
+        "银行"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 95000
+    },
+    {
+      "tag": "torino_aqua",
+      "zh": "画师 Torino Aqua 风格",
+      "aliases": [
+        "华丽细节",
+        "亮丽光感"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 94000
+    },
+    {
+      "tag": "firefly_(honkai:_star_rail)",
+      "zh": "流萤 (崩坏：星穹铁道)",
+      "aliases": [
+        "流萤",
+        "萨姆"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 92000
+    },
+    {
+      "tag": "nahida_(genshin_impact)",
+      "zh": "纳西妲 (原神)",
+      "aliases": [
+        "草神",
+        "小吉祥草王"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 92000
+    },
+    {
+      "tag": "mika_pikazo",
+      "zh": "画师 Mika Pikazo 风格",
+      "aliases": [
+        "高饱和",
+        "潮流波普"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 89000
+    },
+    {
+      "tag": "hoshino_(blue_archive)",
+      "zh": "小鸟游星野 (蔚蓝档案)",
+      "aliases": [
+        "星野",
+        "大叔",
+        "ba"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 88000
+    },
+    {
+      "tag": "cutesexyrobutts",
+      "zh": "画师 Cutesexyrobutts 风格",
+      "aliases": [
+        "csr",
+        "光影肌理"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 88000
+    },
+    {
+      "tag": "dino_(dinoartforame)",
+      "zh": "画师 Dino 风格",
+      "aliases": [
+        "dino",
+        "柔和赛璐璐"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 82000
+    },
+    {
+      "tag": "silver_wolf_(honkai:_star_rail)",
+      "zh": "银狼 (星穹铁道)",
+      "aliases": [
+        "银狼",
+        "骇客"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 82000
+    },
+    {
+      "tag": "ilya_kuvshinov",
+      "zh": "画师 Ilya Kuvshinov 风格",
+      "aliases": [
+        "ilya",
+        "时尚插画"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 82000
+    },
+    {
+      "tag": "rella",
+      "zh": "画师 Rella 风格",
+      "aliases": [
+        "空气感",
+        "圣洁光影"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 76000
+    },
+    {
+      "tag": "sakimichan",
+      "zh": "画师 Sakimichan 风格",
+      "aliases": [
+        "厚涂光滑"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 76000
+    },
+    {
+      "tag": "fern_(sousou_no_frieren)",
+      "zh": "菲伦 (葬送的芙莉莲)",
+      "aliases": [
+        "菲伦",
+        "肥伦"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 74000
+    },
+    {
+      "tag": "march_7th_(honkai:_star_rail)",
+      "zh": "三月七 (星穹铁道)",
+      "aliases": [
+        "三月七"
+      ],
+      "category": "character",
+      "zoneHint": "character",
+      "frequency": 74000
+    },
+    {
+      "tag": "nixeu",
+      "zh": "画师 NIXEU 风格",
+      "aliases": [
+        "nixeu",
+        "半写实厚涂"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 74000
+    },
+    {
+      "tag": "loundraw",
+      "zh": "画师 loundraw 风格",
+      "aliases": [
+        "青春透明感",
+        "电影感"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 68000
+    },
+    {
+      "tag": "redjuice",
+      "zh": "画师 redjuice 风格",
+      "aliases": [
+        "罪恶王冠",
+        "科幻赛博"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 68000
+    },
+    {
+      "tag": "krenz",
+      "zh": "画师 Krenz 风格",
+      "aliases": [
+        "透视结构"
+      ],
+      "category": "artist",
+      "zoneHint": "artist_style",
+      "frequency": 54000
+    }
+  ]
+}

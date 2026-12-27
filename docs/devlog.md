@@ -131,8 +131,8 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | 需求定稿与工程规划 | ✅ Done | 产出 `README.md`、`docs/devlog.md`、Phase 0 Pushlog、Phase 1 开工提示词。不写业务代码。 |
 | **Phase 1** | 工程初始化与核心引擎层 | ✅ Done | 初始化 Vue 3 + TS + Vite + Tailwind + Pinia + Vitest；配好 `.gitignore`（排除 `dev_tool/`、产物等）；实现 `core/types`、`core/syntax`、`core/conflict`、`core/linter` 及 `illustrious-comfyui` Profile 定义；所有核心模块 Vitest 单测 100% 通过；提供一个最小可运行的工程占位页。**不提前实现 Phase 2 的完整编辑器 UI 与词库 JSON**。 |
-| **Phase 2** | 结构化分区编辑与智能备选词库 | ⏳ Next | 调用 `dev_tool/` 确立视觉设计系统与配色 token；构建高质量 `curated-zones.json`（覆盖 8 大分区、高频细分子组与精准互斥/冲突表）与 `danbooru-index.json`（高频离线中英词典）；实现智能备选词库（按区分组、选一消一、冲突置灰 hover 说明、全局中英模糊补全）、8 大分区已选轨道（拖拽分区/词块、±0.05 权重、单 Tag/整组 Mute、动态 `{a\|b}`/`BREAK`/`<lora>` 胶囊）、右侧实时 ComfyUI 输出区（整体复制 + 单分区复制 + 空格/下划线切换）。 |
-| **Phase 3** | ComfyUI 生图参数视觉向导面板 | ⏳ Planned | 构建 `comfy-params.json` 与 `core/params`；实现生图参数面板（Illustrious 1MP 像素桶/画幅比例计算器 64px 对齐、Steps/CFG/Sampler/Scheduler/Noisy(`denoise` & `s_noise`) 交互控件 + 实时风格影响展示卡 + 画风推荐套餐一键套用 + 参数配置文本一键复制）。严禁加入主观对错说教诊断。 |
+| **Phase 2** | 结构化分区编辑与智能备选词库 | ✅ Done | 调用 `dev_tool/` 确立视觉设计系统与配色 token；构建高质量 `curated-zones.json`（覆盖 8 大分区、高频细分子组与精准互斥/冲突表）与 `danbooru-index.json`（高频离线中英词典）；实现智能备选词库（按区分组、选一消一、冲突置灰 hover 说明、全局中英模糊补全）、8 大分区已选轨道（拖拽分区/词块、±0.05 权重、单 Tag/整组 Mute、动态 `{a\|b}`/`BREAK`/`<lora>` 胶囊）、右侧实时 ComfyUI 输出区（整体复制 + 单分区复制 + 空格/下划线切换）。 |
+| **Phase 3** | ComfyUI 生图参数视觉向导面板 | ⏳ Next | 构建 `comfy-params.json` 与 `core/params`；实现生图参数面板（Illustrious 1MP 像素桶/画幅比例计算器 64px 对齐、Steps/CFG/Sampler/Scheduler/Noisy(`denoise` & `s_noise`) 交互控件 + 实时风格影响展示卡 + 画风推荐套餐一键套用 + 参数配置文本一键复制）。严禁加入主观对错说教诊断。 |
 | **Phase 4** | 调试工具集、预设库与本地持久化 | ⏳ Planned | 接入 Linter 实时提示条（重复词一键去重、正负面冲突定位、CLIP 75-Token 分块可视化条）；实现 IndexedDB 自动持久化与 JSON 全量导入导出；实现预设配方库（提示词片段预设 + 绑定参数的完整方案预设）；实现 `core/diff` 与历史快照管理 / A-B Diff 高亮对比及一键回滚。 |
 | **Phase 5** | ComfyUI PNG 反解析导入与体验打磨 | ⏳ Planned | 实现 `core/png-parser` 与拖拽导入弹窗（解析 ComfyUI PNG 的 `prompt`/`workflow` 元数据、支持多文本节点选择、按词库自动归类至 8 大分区、同步还原采样参数）；支持外部纯文本整段粘贴智能拆块；借助 `dev_tool/` 完成暗/亮主题、键盘可达性与响应式精修；补全端到端回归测试与终版 `README.md`。 |
 
@@ -190,3 +190,32 @@
   - 动手编写任何 Phase 2 前端组件与样式前，**必须先调用 `dev_tool/ui-ux-pro-max-skill-main/`** 生成 PromptCraft Studio 设计系统与 Vue/Tailwind 规范（参考本文档第 2 节 CLI 命令）。
   - Phase 2 直接复用 `src/core/` 全部导出（`src/core/index.ts`），重点建设 `public/data/curated-zones.json`、`public/data/danbooru-index.json`、Pinia 编辑器状态仓（`src/stores/`）以及三栏结构化编辑工作台 UI（左侧智能备选词库 + 中央 8 大分区可拖拽轨道 + 右侧实时 ComfyUI 输出区）。
   - 注：`npm install` 时 npm 11 提示 `lucide-vue-next@0.487.0` 已标记 deprecated 并建议 `@lucide/vue`，当前运行与打包完全正常，后续如需升级图标包可在合适阶段平滑替换。
+
+### [Phase 2] 2026-12-28 — 结构化分区编辑与智能备选词库落地
+
+- **前端设计系统基准（源自 `dev_tool/ui-ux-pro-max-skill-main/`）**：
+  - **模式与风格**：App Shell 高密度暗色工作台（Dark Mode OLED），面向键盘操作、快速扫读与低视觉疲劳优化。
+  - **色彩 Token**：主画布 `#0F172A`、卡片层 `#1B2336`、控件底色 `#1E293B`、静音/弱强调 `#272F42`、边框 `#475569`、主前景色 `#F8FAFC`、次要文本 `#94A3B8`、动作强调绿（Run Green）`#22C55E`（前景色 `#0F172A`）、警示/负面红 `#EF4444`。
+  - **字体与无障碍规范**：UI 正文采用 `IBM Plex Sans` + 中文无衬线回退，Tag/权重/ComfyUI 输出采用 `JetBrains Mono` 等宽字体；按钮全部使用 `lucide-vue-next` SVG 图标（零 Emoji）；标签集合采用 `flex-wrap gap-1.5` 与 `min-w-0 whitespace-nowrap truncate` + `shrink-0` 控件布局；保留可见 `:focus-visible` 轮廓与 `prefers-reduced-motion` 适配。
+- **完成内容**：
+  1. **静态词库数据集（`public/data/`）**：
+     - **`public/data/curated-zones.json`**：严格遵循 `CuratedTagEntry` 契约，内置 **274 条** `illustrious-comfyui` 精选词条，完整覆盖 8 大标准分区与高频同类型细分子组（`subGroupId` / `subGroupLabel`），配置精准的 `mutexGroup`（如 `era_tag`、`girl_count`、`shot_framing`、`camera_angle`、`coloring_style`、`hair_length`、`hair_color`、`eye_color`、`outfit_main`、`gaze_direction`、`expression_mood`、`body_pose`、`scene_setting`、`location`、`time_of_day`）与跨组双向 `conflicts` 规则，并包含括号转义用例（`rem_(re:zero)`、`ask_(askzy)`、`furina_(genshin_impact)`）与颜文字白名单用例（`>_<`、`^_^`、`:d`）。
+     - **`public/data/danbooru-index.json`**：内置 **475 条**高频离线 Danbooru 中英词典索引（含英文 tag、中文释义、中文俗称/缩写别名、分类、目标分区提示 `zoneHint` 与词频热度），支撑毫秒级离线中英文模糊检索补全。
+  2. **领域类型补充、检索工具与 Pinia 状态层**：
+     - 扩展 `src/core/types/models.ts`，补充 `DanbooruTagCategory` 与 `DanbooruIndexEntry` 契约。
+     - 新增 `src/utils/catalogSearch.ts`（纯 TS 离线中英模糊评分检索 + `selected_hidden` 与 `conflicted_disabled` 冲突状态继承）、`src/utils/clipboard.ts`（剪贴板写入与非 HTTPS 回退）与 `src/utils/zoneTheme.ts`（8 大分区色标映射与词频热度格式化）。
+     - 新增 `src/stores/catalog.ts`（词库异步并行加载、测试直注与中英映射查询）与 `src/stores/editor.ts`（管理 `PromptDocument`、分区排序重排、单条/整组 Mute、±0.05 权重步进与边界钳制、动态 `{a|b|c}` 分支增删改与单分支静音、`BREAK` / `<lora:name:weight>` 扩展语法、同极性区内/跨正面分区拖拽移动、`SyntaxOptions` 实时切换及一键起手模板）。
+  3. **三栏结构化工作台 UI（`src/components/` & `src/App.vue`）**：
+     - **`src/components/WorkbenchHeader.vue`**：顶部高密度工具栏，含 `illustrious-comfyui` 标识、Phase 2 激活与 Phase 3/4 预留导航标签位、实时词库/激活/静音统计、起手模板、一键全折叠/恢复默认语序/二次确认清空。
+     - **`src/components/CatalogPanel.vue`**：左侧智能备选词库，支持 8 大分区切换、子组聚类展示、「选一消一（`selected_hidden`）」与「冲突禁选（`conflicted_disabled`）及悬停冲突来源提示」、全局中英模糊检索补全（同样遵循已选隐藏与冲突置灰）以及一键添加自定义 Tag 到指定分区。
+     - **`src/components/ZoneBoard.vue`、`ZoneTrackCard.vue`、`TokenChip.vue`、`DynamicTokenEditor.vue`**：中央 8 大标准分区已选轨道，支持正面分区拖拽/上下按钮调整最终输出语序、区内与跨正面分区词块拖拽排序（负面极性严格隔离）、`±0.05` 按钮/滚轮/内联输入权重微调、双击编辑原词、单 Tag Mute 与整组 Mute（实时释放左侧冲突锁）、可视化 `{a|b|c}` 动态抽卡分支编辑器及 `BREAK` / `<lora:...>` 快捷插入。
+     - **`src/components/OutputPanel.vue`**：右侧实时 ComfyUI 输出区，支持空格/下划线一键切换、括号转义/`BREAK`/`LoRA`/单分支简写开关、完整 Positive/Negative 一键复制，以及适配多 `CLIP Text Encode` 工作流的「单分区独立预览与逐区复制」视图。
+     - **`src/App.vue`、`src/style.css`、`index.html`**：落地完整三栏响应式工作台骨架（桌面三栏并行 + 中小屏三标签切换）。
+  4. **单元测试与构建验证**：
+     - 新增 `tests/catalog-data.test.ts`（校验双 JSON 文件合法性、去重、8 分区覆盖与真实词库冲突规则）与 `tests/editor-store.test.ts`（覆盖选一消一、冲突禁用、单条/整组 Mute 解锁、±0.05 权重、语法切换、动态抽卡分支编辑、分区与词块拖拽及中英模糊搜索冲突继承）。
+     - `npm run test`：**6/6 测试文件、37/37 用例全部通过**。
+     - `npm run build`（`vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && vite build`）：**严格类型检查与生产构建全部通过**，`src/` 零 `dev_tool/` 引入。
+- **下一阶段（Phase 3）交接要点**：
+  - Phase 3 聚焦 **ComfyUI 生图参数视觉向导面板**：需先复用 `dev_tool/ui-ux-pro-max-skill-main/` 暗色 OLED 设计 Token（`src/style.css` 中 `--pc-*` 变量体系），将 `WorkbenchHeader.vue` 中的「生图参数 (P3)」导航标签激活为真实切换视图（或与提示词编排无损切换）。
+  - 构建 `public/data/comfy-params.json` 与纯 TS 领域模块 `src/core/params/`（Illustrious `~1MP` 像素桶计算器 64px 对齐、Steps / CFG / Sampler / Scheduler / Noisy(`denoise` & `s_noise`) 风格影响映射、画风推荐套餐与配置文本输出），并补充对应 Pinia Store、参数面板 UI 与 Vitest 单测。
+  - **严格牢记反向约束**：只客观呈现各项参数对画面线条/色彩/构图/细节的影响与推荐套餐，**严禁对参数 × 提示词搭配进行主观对错说教或诊断**。

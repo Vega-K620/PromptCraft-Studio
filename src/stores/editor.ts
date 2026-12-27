@@ -1,0 +1,663 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import {
+  DEFAULT_ILLUSTRIOUS_SYNTAX_OPTIONS,
+  ILLUSTRIOUS_COMFYUI_PROFILE,
+  createEmptyPromptDocument,
+  evaluateCatalogConflicts,
+  getZonePolarity,
+  normalizeTagKey,
+  serializeDocument,
+  unescapeParentheses,
+  type BreakTokenItem,
+  type CatalogConflictResult,
+  type CatalogTagState,
+  type CuratedTagEntry,
+  type DynamicTokenItem,
+  type LoraTokenItem,
+  type PromptDocument,
+  type PromptProfile,
+  type SerializedPromptOutput,
+  type SyntaxOptions,
+  type TagTokenItem,
+  type ZoneDefinition,
+  type ZoneId,
+} from '@/core'
+import { createId } from '@/utils/id'
+import { searchDanbooruCatalog, type CatalogSearchResponse } from '@/utils/catalogSearch'
+import { useCatalogStore } from './catalog'
+
+export interface CuratedSubGroupView {
+  subGroupId: string
+  subGroupLabel: string
+  visibleItems: CatalogTagState<ZoneId>[]
+  hiddenCount: number
+  conflictedCount: number
+  totalCount: number
+}
+
+function clampWeight(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return 1.0
+  const clamped = Math.min(max, Math.max(min, value))
+  return Math.round(clamped * 100) / 100
+}
+
+export const useEditorStore = defineStore('editor', () => {
+  const catalogStore = useCatalogStore()
+
+  const profile: PromptProfile<ZoneId> = ILLUSTRIOUS_COMFYUI_PROFILE
+  const doc = ref<PromptDocument<ZoneId>>(createEmptyPromptDocument(profile))
+  const syntaxOptions = ref<SyntaxOptions>({
+    ...DEFAULT_ILLUSTRIOUS_SYNTAX_OPTIONS,
+  })
+
+  const activeCatalogZoneId = ref<ZoneId>('quality')
+  const searchQuery = ref('')
+
+  // ---------------------------------------------------------------------------
+  // Derived views
+  // ---------------------------------------------------------------------------
+  const zoneDefMap = computed<Map<ZoneId, ZoneDefinition<ZoneId>>>(() => {
+    const map = new Map<ZoneId, ZoneDefinition<ZoneId>>()
+    for (const z of profile.zones) {
+      map.set(z.id, z)
+    }
+    return map
+  })
+
+  const orderedZoneDefs = computed<ZoneDefinition<ZoneId>[]>(() => {
+    const result: ZoneDefinition<ZoneId>[] = []
+    for (const zoneId of doc.value.zoneOrder) {
+      const def = zoneDefMap.value.get(zoneId)
+      if (def) result.push(def)
+    }
+    return result
+  })
+
+  const positiveZoneDefs = computed(() =>
+    orderedZoneDefs.value.filter((z) => z.polarity === 'positive'),
+  )
+
+  const negativeZoneDefs = computed(() =>
+    orderedZoneDefs.value.filter((z) => z.polarity === 'negative'),
+  )
+
+  const catalogConflictResult = computed<CatalogConflictResult<ZoneId>>(() =>
+    evaluateCatalogConflicts(catalogStore.curatedEntries, doc.value, profile, {
+      preserveUnderscoreWhitelist: syntaxOptions.value.preserveUnderscoreWhitelist,
+    }),
+  )
+
+  const serializedOutput = computed<SerializedPromptOutput<ZoneId>>(() =>
+    serializeDocument(doc.value, profile, syntaxOptions.value),
+  )
+
+  const activeZoneSubGroups = computed<CuratedSubGroupView[]>(() => {
+    const targetZone = activeCatalogZoneId.value
+    const groupOrder: string[] = []
+    const groupMap = new Map<string, CuratedSubGroupView>()
+
+    for (const state of catalogConflictResult.value.states) {
+      if (state.entry.zoneId !== targetZone) continue
+      const { subGroupId, subGroupLabel } = state.entry
+      let group = groupMap.get(subGroupId)
+      if (!group) {
+        group = {
+          subGroupId,
+          subGroupLabel,
+          visibleItems: [],
+          hiddenCount: 0,
+          conflictedCount: 0,
+          totalCount: 0,
+        }
+        groupMap.set(subGroupId, group)
+        groupOrder.push(subGroupId)
+      }
+
+      group.totalCount += 1
+      if (state.state === 'selected_hidden') {
+        group.hiddenCount += 1
+      } else {
+        if (state.state === 'conflicted_disabled') {
+          group.conflictedCount += 1
+        }
+        group.visibleItems.push(state)
+      }
+    }
+
+    return groupOrder.map((id) => groupMap.get(id)!)
+  })
+
+  const activeZoneCatalogSummary = computed(() => {
+    let available = 0
+    let hidden = 0
+    let conflicted = 0
+    for (const g of activeZoneSubGroups.value) {
+      hidden += g.hiddenCount
+      conflicted += g.conflictedCount
+      available += g.visibleItems.length - g.conflictedCount
+    }
+    return { available, hidden, conflicted }
+  })
+
+  const searchResults = computed<CatalogSearchResponse<ZoneId>>(() =>
+    searchDanbooruCatalog(
+      catalogStore.danbooruIndex,
+      searchQuery.value,
+      doc.value,
+      profile,
+      catalogConflictResult.value,
+      {
+        limit: 28,
+        preserveUnderscoreWhitelist: syntaxOptions.value.preserveUnderscoreWhitelist,
+      },
+    ),
+  )
+
+  const documentStats = computed(() => {
+    let totalTokens = 0
+    let activeTokens = 0
+    let mutedTokens = 0
+    let positiveTokens = 0
+    let negativeTokens = 0
+
+    for (const zone of profile.zones) {
+      const track = doc.value.tracks[zone.id]
+      if (!track) continue
+      for (const item of track.items) {
+        totalTokens += 1
+        const isMuted = track.muted || item.muted
+        if (isMuted) {
+          mutedTokens += 1
+        } else {
+          activeTokens += 1
+        }
+        if (zone.polarity === 'negative') {
+          negativeTokens += 1
+        } else {
+          positiveTokens += 1
+        }
+      }
+    }
+
+    return {
+      totalTokens,
+      activeTokens,
+      mutedTokens,
+      positiveTokens,
+      negativeTokens,
+    }
+  })
+
+  // ---------------------------------------------------------------------------
+  // Token actions
+  // ---------------------------------------------------------------------------
+  function addTagToken(
+    zoneId: ZoneId,
+    payload: {
+      raw: string
+      zh?: string
+      weight?: number
+      catalogId?: string
+    },
+  ): TagTokenItem | null {
+    const cleanedRaw = unescapeParentheses(payload.raw).trim().replace(/\s+/g, ' ')
+    if (!cleanedRaw) return null
+
+    const track = doc.value.tracks[zoneId]
+    if (!track) return null
+
+    const normalizedKey = normalizeTagKey(
+      cleanedRaw,
+      syntaxOptions.value.preserveUnderscoreWhitelist,
+    )
+    // Avoid adding exact duplicate into the same zone
+    const duplicateInZone = track.items.some(
+      (item) =>
+        item.kind === 'tag' &&
+        normalizeTagKey(item.raw, syntaxOptions.value.preserveUnderscoreWhitelist) ===
+          normalizedKey,
+    )
+    if (duplicateInZone) return null
+
+    const token: TagTokenItem = {
+      id: createId('tag'),
+      kind: 'tag',
+      raw: cleanedRaw,
+      zh: payload.zh ?? catalogStore.lookupZh(cleanedRaw),
+      weight: clampWeight(
+        payload.weight ?? 1.0,
+        profile.paramSpec.minWeight,
+        profile.paramSpec.maxWeight,
+      ),
+      muted: false,
+      catalogId: payload.catalogId,
+    }
+
+    track.items.push(token)
+    if (track.collapsed) {
+      track.collapsed = false
+    }
+    return token
+  }
+
+  function addCuratedEntry(entry: CuratedTagEntry<ZoneId>): TagTokenItem | null {
+    const state = catalogConflictResult.value.byId.get(entry.id)
+    if (state && state.state !== 'available') {
+      return null
+    }
+    return addTagToken(entry.zoneId, {
+      raw: entry.tag,
+      zh: entry.zh,
+      catalogId: entry.id,
+    })
+  }
+
+  function addDynamicToken(
+    zoneId: ZoneId,
+    initialOptions?: Array<{ raw: string; zh?: string }>,
+  ): DynamicTokenItem | null {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return null
+
+    const seed =
+      initialOptions && initialOptions.length > 0
+        ? initialOptions
+        : [
+            { raw: 'option_a', zh: '分支 A' },
+            { raw: 'option_b', zh: '分支 B' },
+          ]
+
+    const token: DynamicTokenItem = {
+      id: createId('dyn'),
+      kind: 'dynamic',
+      options: seed.map((opt) => ({
+        id: createId('opt'),
+        raw: opt.raw,
+        zh: opt.zh ?? catalogStore.lookupZh(opt.raw),
+        muted: false,
+      })),
+      weight: 1.0,
+      muted: false,
+    }
+
+    track.items.push(token)
+    track.collapsed = false
+    return token
+  }
+
+  function addBreakToken(zoneId: ZoneId): BreakTokenItem | null {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return null
+    const token: BreakTokenItem = {
+      id: createId('brk'),
+      kind: 'break',
+      muted: false,
+    }
+    track.items.push(token)
+    track.collapsed = false
+    return token
+  }
+
+  function addLoraToken(
+    zoneId: ZoneId,
+    payload?: { name?: string; weight?: number },
+  ): LoraTokenItem | null {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return null
+    const token: LoraTokenItem = {
+      id: createId('lora'),
+      kind: 'lora',
+      name: payload?.name?.trim() || 'my_lora_v1',
+      weight: clampWeight(payload?.weight ?? 0.8, -2.0, 2.0),
+      muted: false,
+    }
+    track.items.push(token)
+    track.collapsed = false
+    return token
+  }
+
+  function removeToken(zoneId: ZoneId, tokenId: string): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const idx = track.items.findIndex((t) => t.id === tokenId)
+    if (idx === -1) return false
+    track.items.splice(idx, 1)
+    return true
+  }
+
+  function toggleTokenMute(zoneId: ZoneId, tokenId: string): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token) return false
+    token.muted = !token.muted
+    return true
+  }
+
+  function updateTagRaw(zoneId: ZoneId, tokenId: string, newRaw: string): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token || token.kind !== 'tag') return false
+    const cleaned = unescapeParentheses(newRaw).trim().replace(/\s+/g, ' ')
+    if (!cleaned) return false
+    token.raw = cleaned
+    token.zh = catalogStore.lookupZh(cleaned) ?? token.zh
+    return true
+  }
+
+  function stepTokenWeight(zoneId: ZoneId, tokenId: string, deltaSteps: number): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token || token.kind === 'break') return false
+
+    const step = profile.paramSpec.weightStep
+    const min = token.kind === 'lora' ? -2.0 : profile.paramSpec.minWeight
+    const max = token.kind === 'lora' ? 2.0 : profile.paramSpec.maxWeight
+    token.weight = clampWeight(token.weight + deltaSteps * step, min, max)
+    return true
+  }
+
+  function setTokenWeight(zoneId: ZoneId, tokenId: string, weight: number): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token || token.kind === 'break') return false
+
+    const min = token.kind === 'lora' ? -2.0 : profile.paramSpec.minWeight
+    const max = token.kind === 'lora' ? 2.0 : profile.paramSpec.maxWeight
+    token.weight = clampWeight(weight, min, max)
+    return true
+  }
+
+  function updateLoraToken(
+    zoneId: ZoneId,
+    tokenId: string,
+    patch: { name?: string; weight?: number },
+  ): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token || token.kind !== 'lora') return false
+    if (patch.name !== undefined) {
+      token.name = patch.name.trim()
+    }
+    if (patch.weight !== undefined) {
+      token.weight = clampWeight(patch.weight, -2.0, 2.0)
+    }
+    return true
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic `{a|b|c}` option actions
+  // ---------------------------------------------------------------------------
+  function addDynamicOption(
+    zoneId: ZoneId,
+    tokenId: string,
+    raw: string,
+    zh?: string,
+  ): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token || token.kind !== 'dynamic') return false
+    const cleaned = unescapeParentheses(raw).trim().replace(/\s+/g, ' ')
+    if (!cleaned) return false
+    token.options.push({
+      id: createId('opt'),
+      raw: cleaned,
+      zh: zh ?? catalogStore.lookupZh(cleaned),
+      muted: false,
+    })
+    return true
+  }
+
+  function updateDynamicOption(
+    zoneId: ZoneId,
+    tokenId: string,
+    optionId: string,
+    raw: string,
+  ): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token || token.kind !== 'dynamic') return false
+    const opt = token.options.find((o) => o.id === optionId)
+    if (!opt) return false
+    const cleaned = unescapeParentheses(raw).trim().replace(/\s+/g, ' ')
+    if (!cleaned) return false
+    opt.raw = cleaned
+    opt.zh = catalogStore.lookupZh(cleaned)
+    return true
+  }
+
+  function toggleDynamicOptionMute(
+    zoneId: ZoneId,
+    tokenId: string,
+    optionId: string,
+  ): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token || token.kind !== 'dynamic') return false
+    const opt = token.options.find((o) => o.id === optionId)
+    if (!opt) return false
+    opt.muted = !opt.muted
+    return true
+  }
+
+  function removeDynamicOption(
+    zoneId: ZoneId,
+    tokenId: string,
+    optionId: string,
+  ): boolean {
+    const track = doc.value.tracks[zoneId]
+    if (!track) return false
+    const token = track.items.find((t) => t.id === tokenId)
+    if (!token || token.kind !== 'dynamic') return false
+    const idx = token.options.findIndex((o) => o.id === optionId)
+    if (idx === -1) return false
+    token.options.splice(idx, 1)
+    return true
+  }
+
+  // ---------------------------------------------------------------------------
+  // Zone ordering, muting & token drag-drop
+  // ---------------------------------------------------------------------------
+  function moveToken(
+    fromZoneId: ZoneId,
+    tokenId: string,
+    toZoneId: ZoneId,
+    toIndex?: number,
+  ): boolean {
+    const sourceTrack = doc.value.tracks[fromZoneId]
+    const targetTrack = doc.value.tracks[toZoneId]
+    if (!sourceTrack || !targetTrack) return false
+
+    // Cross-zone dragging is allowed among positive zones; negative stays isolated
+    const fromPolarity = getZonePolarity(profile, fromZoneId)
+    const toPolarity = getZonePolarity(profile, toZoneId)
+    if (fromPolarity !== toPolarity) return false
+
+    const sourceIndex = sourceTrack.items.findIndex((t) => t.id === tokenId)
+    if (sourceIndex === -1) return false
+
+    const [moved] = sourceTrack.items.splice(sourceIndex, 1)
+    if (!moved) return false
+
+    const insertIndex =
+      toIndex === undefined
+        ? targetTrack.items.length
+        : Math.min(Math.max(0, toIndex), targetTrack.items.length)
+    targetTrack.items.splice(insertIndex, 0, moved)
+    if (targetTrack.collapsed) {
+      targetTrack.collapsed = false
+    }
+    return true
+  }
+
+  function reorderZones(fromZoneId: ZoneId, toZoneId: ZoneId): boolean {
+    if (fromZoneId === toZoneId) return false
+    const order = [...doc.value.zoneOrder]
+    const fromIdx = order.indexOf(fromZoneId)
+    const toIdx = order.indexOf(toZoneId)
+    if (fromIdx === -1 || toIdx === -1) return false
+
+    // Prevent mixing negative zone into positive order if desired? Actually allow reordering
+    // within same polarity so negative stays clearly separated at the bottom.
+    if (getZonePolarity(profile, fromZoneId) !== getZonePolarity(profile, toZoneId)) {
+      return false
+    }
+
+    const [moved] = order.splice(fromIdx, 1)
+    if (!moved) return false
+    order.splice(toIdx, 0, moved)
+    doc.value.zoneOrder = order
+    return true
+  }
+
+  function moveZoneByDelta(zoneId: ZoneId, delta: -1 | 1): boolean {
+    const polarity = getZonePolarity(profile, zoneId)
+    if (!polarity) return false
+    const samePolarityOrder = doc.value.zoneOrder.filter(
+      (id) => getZonePolarity(profile, id) === polarity,
+    )
+    const pos = samePolarityOrder.indexOf(zoneId)
+    const targetPos = pos + delta
+    if (pos === -1 || targetPos < 0 || targetPos >= samePolarityOrder.length) {
+      return false
+    }
+    const targetZoneId = samePolarityOrder[targetPos]!
+    return reorderZones(zoneId, targetZoneId)
+  }
+
+  function toggleZoneMute(zoneId: ZoneId): void {
+    const track = doc.value.tracks[zoneId]
+    if (track) track.muted = !track.muted
+  }
+
+  function toggleZoneCollapse(zoneId: ZoneId): void {
+    const track = doc.value.tracks[zoneId]
+    if (track) track.collapsed = !track.collapsed
+  }
+
+  function setAllZonesCollapsed(collapsed: boolean): void {
+    for (const zone of profile.zones) {
+      const track = doc.value.tracks[zone.id]
+      if (track) track.collapsed = collapsed
+    }
+  }
+
+  function clearZone(zoneId: ZoneId): void {
+    const track = doc.value.tracks[zoneId]
+    if (track) track.items = []
+  }
+
+  function clearDocument(): void {
+    doc.value = createEmptyPromptDocument(profile)
+  }
+
+  function resetZoneOrder(): void {
+    doc.value.zoneOrder = [...profile.defaultZoneOrder]
+  }
+
+  // ---------------------------------------------------------------------------
+  // Syntax options
+  // ---------------------------------------------------------------------------
+  function toggleFormatMode(): void {
+    syntaxOptions.value.formatMode =
+      syntaxOptions.value.formatMode === 'space' ? 'underscore' : 'space'
+  }
+
+  function setSyntaxOption<K extends keyof SyntaxOptions>(
+    key: K,
+    value: SyntaxOptions[K],
+  ): void {
+    syntaxOptions.value[key] = value
+  }
+
+  // ---------------------------------------------------------------------------
+  // Quick starter preset for immediate hands-on workflow
+  // ---------------------------------------------------------------------------
+  function loadStarterTemplate(): void {
+    doc.value = createEmptyPromptDocument(profile)
+    const starter: Array<{ zoneId: ZoneId; raw: string; weight?: number }> = [
+      { zoneId: 'quality', raw: 'masterpiece' },
+      { zoneId: 'quality', raw: 'best_quality' },
+      { zoneId: 'quality', raw: 'very_aesthetic' },
+      { zoneId: 'quality', raw: 'newest' },
+      { zoneId: 'subject', raw: '1girl' },
+      { zoneId: 'subject', raw: 'solo' },
+      { zoneId: 'subject', raw: 'upper_body' },
+      { zoneId: 'artist_style', raw: 'anime_coloring' },
+      { zoneId: 'character', raw: 'original' },
+      { zoneId: 'appearance', raw: 'long_hair' },
+      { zoneId: 'appearance', raw: 'silver_hair' },
+      { zoneId: 'appearance', raw: 'blue_eyes' },
+      { zoneId: 'appearance', raw: 'white_dress' },
+      { zoneId: 'action_expression', raw: 'looking_at_viewer' },
+      { zoneId: 'action_expression', raw: 'light_smile' },
+      { zoneId: 'scene_lighting', raw: 'outdoors' },
+      { zoneId: 'scene_lighting', raw: 'golden_hour' },
+      { zoneId: 'scene_lighting', raw: 'cinematic_lighting', weight: 1.15 },
+      { zoneId: 'scene_lighting', raw: 'depth_of_field' },
+      { zoneId: 'negative', raw: 'worst_quality' },
+      { zoneId: 'negative', raw: 'low_quality' },
+      { zoneId: 'negative', raw: 'lowres' },
+      { zoneId: 'negative', raw: 'bad_anatomy' },
+      { zoneId: 'negative', raw: 'bad_hands' },
+      { zoneId: 'negative', raw: 'extra_digits' },
+      { zoneId: 'negative', raw: 'watermark' },
+      { zoneId: 'negative', raw: 'signature' },
+    ]
+    for (const item of starter) {
+      addTagToken(item.zoneId, { raw: item.raw, weight: item.weight })
+    }
+  }
+
+  return {
+    profile,
+    doc,
+    syntaxOptions,
+    activeCatalogZoneId,
+    searchQuery,
+    orderedZoneDefs,
+    positiveZoneDefs,
+    negativeZoneDefs,
+    catalogConflictResult,
+    serializedOutput,
+    activeZoneSubGroups,
+    activeZoneCatalogSummary,
+    searchResults,
+    documentStats,
+    addTagToken,
+    addCuratedEntry,
+    addDynamicToken,
+    addBreakToken,
+    addLoraToken,
+    removeToken,
+    toggleTokenMute,
+    updateTagRaw,
+    stepTokenWeight,
+    setTokenWeight,
+    updateLoraToken,
+    addDynamicOption,
+    updateDynamicOption,
+    toggleDynamicOptionMute,
+    removeDynamicOption,
+    moveToken,
+    reorderZones,
+    moveZoneByDelta,
+    toggleZoneMute,
+    toggleZoneCollapse,
+    setAllZonesCollapsed,
+    clearZone,
+    clearDocument,
+    resetZoneOrder,
+    toggleFormatMode,
+    setSyntaxOption,
+    loadStarterTemplate,
+  }
+})

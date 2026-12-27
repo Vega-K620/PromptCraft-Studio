@@ -1,1 +1,98 @@
 @import "tailwindcss";
+
+:root {
+  /* UI/UX Pro Max Dark Mode (OLED) Design Tokens for PromptCraft Studio */
+  --pc-background: #0F172A;
+  --pc-foreground: #F8FAFC;
+  --pc-card: #1B2336;
+  --pc-card-foreground: #F8FAFC;
+  --pc-primary: #1E293B;
+  --pc-on-primary: #FFFFFF;
+  --pc-secondary: #334155;
+  --pc-on-secondary: #FFFFFF;
+  --pc-muted: #272F42;
+  --pc-muted-foreground: #94A3B8;
+  --pc-border: #475569;
+  --pc-border-subtle: rgba(71, 85, 105, 0.42);
+  --pc-accent: #22C55E;
+  --pc-on-accent: #0F172A;
+  --pc-destructive: #EF4444;
+  --pc-ring: #FFFFFF;
+
+  --pc-font-sans: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --pc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+    background-color: var(--pc-background);
+    color: var(--pc-foreground);
+    font-family: var(--pc-font-sans);
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--pc-font-mono);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(34, 197, 94, 0.85);
+    outline-offset: 1px;
+  }
+}
+
+/* High-density workbench slim scrollbars */
+.pc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(71, 85, 105, 0.65) transparent;
+}
+
+.pc-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.pc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(71, 85, 105, 0.55);
+  border-radius: 9999px;
+}
+
+.pc-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.85);
+}
+
+/* Subtle run-green emphasis glow per design system */
+.pc-accent-glow {
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35), 0 0 12px rgba(34, 197, 94, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -162,6 +162,23 @@ export interface CatalogTagState<TZoneId extends string = ZoneId> {
   conflictReasons: ConflictReason[]
 }
 
+export type DanbooruTagCategory =
+  | 'general'
+  | 'artist'
+  | 'character'
+  | 'copyright'
+  | 'meta'
+  | 'quality'
+
+export interface DanbooruIndexEntry<TZoneId extends string = ZoneId> {
+  tag: string
+  zh: string
+  aliases?: string[]
+  category: DanbooruTagCategory
+  zoneHint: TZoneId
+  frequency: number
+}
+
 export type ComfySamplerName =
   | 'euler'
   | 'euler_ancestral'

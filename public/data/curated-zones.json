@@ -1,0 +1,3872 @@
+{
+  "version": "1.0.0",
+  "profileId": "illustrious-comfyui",
+  "entries": [
+    {
+      "id": "q_masterpiece",
+      "tag": "masterpiece",
+      "zh": "杰作",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "神作",
+        "大师级",
+        "mp"
+      ],
+      "frequency": 1850000,
+      "desc": "Illustrious 常用高画质起手词"
+    },
+    {
+      "id": "q_best_quality",
+      "tag": "best_quality",
+      "zh": "最佳画质",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "最高画质",
+        "bq"
+      ],
+      "frequency": 1720000,
+      "desc": "提升整体完成度与画面精细度"
+    },
+    {
+      "id": "q_high_quality",
+      "tag": "high_quality",
+      "zh": "高质量",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "高画质",
+        "hq"
+      ],
+      "frequency": 1200000
+    },
+    {
+      "id": "q_amazing_quality",
+      "tag": "amazing_quality",
+      "zh": "惊艳画质",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "极佳画质",
+        "惊艳"
+      ],
+      "frequency": 640000
+    },
+    {
+      "id": "q_very_aesthetic",
+      "tag": "very_aesthetic",
+      "zh": "极具美感",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "高美学",
+        "aesthetic"
+      ],
+      "frequency": 980000,
+      "desc": "Illustrious / NoobAI 强效审美修饰词"
+    },
+    {
+      "id": "q_aesthetic",
+      "tag": "aesthetic",
+      "zh": "美学感",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "唯美",
+        "审美"
+      ],
+      "frequency": 820000
+    },
+    {
+      "id": "q_absurdres",
+      "tag": "absurdres",
+      "zh": "超高分辨率",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "超清",
+        "极清"
+      ],
+      "frequency": 1450000
+    },
+    {
+      "id": "q_highres",
+      "tag": "highres",
+      "zh": "高分辨率",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "高清"
+      ],
+      "frequency": 2400000
+    },
+    {
+      "id": "q_ultra_detailed",
+      "tag": "ultra_detailed",
+      "zh": "极致细节",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "超细节",
+        "精细"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "q_intricate_details",
+      "tag": "intricate_details",
+      "zh": "繁复精致细节",
+      "zoneId": "quality",
+      "subGroupId": "quality_tier",
+      "subGroupLabel": "画质基线",
+      "aliases": [
+        "复杂细节",
+        "精雕细琢"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "q_newest",
+      "tag": "newest",
+      "zh": "最新年代画风",
+      "zoneId": "quality",
+      "subGroupId": "era_tag",
+      "subGroupLabel": "年代美学",
+      "mutexGroup": "era_tag",
+      "conflicts": [
+        "retro_artstyle"
+      ],
+      "aliases": [
+        "现代",
+        "最新",
+        "2024",
+        "2025"
+      ],
+      "frequency": 910000,
+      "desc": "贴近近年现代二次元上色与五官审美"
+    },
+    {
+      "id": "q_recent",
+      "tag": "recent",
+      "zh": "近年画风",
+      "zoneId": "quality",
+      "subGroupId": "era_tag",
+      "subGroupLabel": "年代美学",
+      "mutexGroup": "era_tag",
+      "aliases": [
+        "近期",
+        "2020s"
+      ],
+      "frequency": 620000
+    },
+    {
+      "id": "q_mid",
+      "tag": "mid",
+      "zh": "中代画风",
+      "zoneId": "quality",
+      "subGroupId": "era_tag",
+      "subGroupLabel": "年代美学",
+      "mutexGroup": "era_tag",
+      "aliases": [
+        "2010s",
+        "中期"
+      ],
+      "frequency": 350000
+    },
+    {
+      "id": "q_early",
+      "tag": "early",
+      "zh": "早期画风",
+      "zoneId": "quality",
+      "subGroupId": "era_tag",
+      "subGroupLabel": "年代美学",
+      "mutexGroup": "era_tag",
+      "aliases": [
+        "2000s",
+        "早期"
+      ],
+      "frequency": 280000
+    },
+    {
+      "id": "q_oldest",
+      "tag": "oldest",
+      "zh": "古早年代画风",
+      "zoneId": "quality",
+      "subGroupId": "era_tag",
+      "subGroupLabel": "年代美学",
+      "mutexGroup": "era_tag",
+      "aliases": [
+        "90年代",
+        "老番",
+        "怀旧"
+      ],
+      "frequency": 210000
+    },
+    {
+      "id": "q_retro_artstyle",
+      "tag": "retro_artstyle",
+      "zh": "复古赛璐璐画风",
+      "zoneId": "quality",
+      "subGroupId": "era_tag",
+      "subGroupLabel": "年代美学",
+      "conflicts": [
+        "newest"
+      ],
+      "aliases": [
+        "复古",
+        "80s",
+        "90s"
+      ],
+      "frequency": 195000
+    },
+    {
+      "id": "q_official_art",
+      "tag": "official_art",
+      "zh": "官方立绘质感",
+      "zoneId": "quality",
+      "subGroupId": "polish",
+      "subGroupLabel": "完成度修饰",
+      "aliases": [
+        "官图",
+        "官方插画"
+      ],
+      "frequency": 740000
+    },
+    {
+      "id": "q_official_style",
+      "tag": "official_style",
+      "zh": "官方画风",
+      "zoneId": "quality",
+      "subGroupId": "polish",
+      "subGroupLabel": "完成度修饰",
+      "aliases": [
+        "官风"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "q_key_visual",
+      "tag": "key_visual",
+      "zh": "主视觉海报感",
+      "zoneId": "quality",
+      "subGroupId": "polish",
+      "subGroupLabel": "完成度修饰",
+      "aliases": [
+        "主视觉",
+        "宣传图",
+        "kv"
+      ],
+      "frequency": 185000
+    },
+    {
+      "id": "q_detailed_background",
+      "tag": "detailed_background",
+      "zh": "精细背景",
+      "zoneId": "quality",
+      "subGroupId": "polish",
+      "subGroupLabel": "完成度修饰",
+      "conflicts": [
+        "simple_background",
+        "white_background",
+        "black_background"
+      ],
+      "aliases": [
+        "背景精细",
+        "复杂背景"
+      ],
+      "frequency": 490000
+    },
+    {
+      "id": "q_colorful",
+      "tag": "colorful",
+      "zh": "色彩丰富",
+      "zoneId": "quality",
+      "subGroupId": "polish",
+      "subGroupLabel": "完成度修饰",
+      "conflicts": [
+        "monochrome"
+      ],
+      "aliases": [
+        "绚丽",
+        "多彩"
+      ],
+      "frequency": 380000
+    },
+    {
+      "id": "s_1girl",
+      "tag": "1girl",
+      "zh": "1名女孩",
+      "zoneId": "subject",
+      "subGroupId": "girl_count",
+      "subGroupLabel": "女性人数",
+      "mutexGroup": "girl_count",
+      "aliases": [
+        "单女",
+        "一女",
+        "少女"
+      ],
+      "frequency": 5400000
+    },
+    {
+      "id": "s_2girls",
+      "tag": "2girls",
+      "zh": "2名女孩",
+      "zoneId": "subject",
+      "subGroupId": "girl_count",
+      "subGroupLabel": "女性人数",
+      "mutexGroup": "girl_count",
+      "conflicts": [
+        "solo"
+      ],
+      "aliases": [
+        "双女",
+        "两女"
+      ],
+      "frequency": 1180000
+    },
+    {
+      "id": "s_3girls",
+      "tag": "3girls",
+      "zh": "3名女孩",
+      "zoneId": "subject",
+      "subGroupId": "girl_count",
+      "subGroupLabel": "女性人数",
+      "mutexGroup": "girl_count",
+      "conflicts": [
+        "solo"
+      ],
+      "aliases": [
+        "三女"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "s_multiple_girls",
+      "tag": "multiple_girls",
+      "zh": "多名女孩",
+      "zoneId": "subject",
+      "subGroupId": "girl_count",
+      "subGroupLabel": "女性人数",
+      "mutexGroup": "girl_count",
+      "conflicts": [
+        "solo"
+      ],
+      "aliases": [
+        "多女",
+        "群像"
+      ],
+      "frequency": 880000
+    },
+    {
+      "id": "s_1boy",
+      "tag": "1boy",
+      "zh": "1名男孩",
+      "zoneId": "subject",
+      "subGroupId": "boy_count",
+      "subGroupLabel": "男性人数",
+      "mutexGroup": "boy_count",
+      "aliases": [
+        "单男",
+        "一男",
+        "少年"
+      ],
+      "frequency": 1920000
+    },
+    {
+      "id": "s_2boys",
+      "tag": "2boys",
+      "zh": "2名男孩",
+      "zoneId": "subject",
+      "subGroupId": "boy_count",
+      "subGroupLabel": "男性人数",
+      "mutexGroup": "boy_count",
+      "conflicts": [
+        "solo"
+      ],
+      "aliases": [
+        "双男"
+      ],
+      "frequency": 270000
+    },
+    {
+      "id": "s_multiple_boys",
+      "tag": "multiple_boys",
+      "zh": "多名男孩",
+      "zoneId": "subject",
+      "subGroupId": "boy_count",
+      "subGroupLabel": "男性人数",
+      "mutexGroup": "boy_count",
+      "conflicts": [
+        "solo"
+      ],
+      "aliases": [
+        "多男"
+      ],
+      "frequency": 240000
+    },
+    {
+      "id": "s_solo",
+      "tag": "solo",
+      "zh": "单人主体",
+      "zoneId": "subject",
+      "subGroupId": "composition_focus",
+      "subGroupLabel": "主体关系",
+      "mutexGroup": "solo_mode",
+      "conflicts": [
+        "2girls",
+        "3girls",
+        "multiple_girls",
+        "2boys",
+        "multiple_boys"
+      ],
+      "aliases": [
+        "独人",
+        "单人"
+      ],
+      "frequency": 4900000
+    },
+    {
+      "id": "s_solo_focus",
+      "tag": "solo_focus",
+      "zh": "单人聚焦",
+      "zoneId": "subject",
+      "subGroupId": "composition_focus",
+      "subGroupLabel": "主体关系",
+      "mutexGroup": "solo_mode",
+      "aliases": [
+        "焦点单人"
+      ],
+      "frequency": 310000
+    },
+    {
+      "id": "s_couple",
+      "tag": "couple",
+      "zh": "双人情侣",
+      "zoneId": "subject",
+      "subGroupId": "composition_focus",
+      "subGroupLabel": "主体关系",
+      "mutexGroup": "solo_mode",
+      "conflicts": [
+        "solo"
+      ],
+      "aliases": [
+        "情侣",
+        "CP"
+      ],
+      "frequency": 190000
+    },
+    {
+      "id": "s_group_shot",
+      "tag": "group_shot",
+      "zh": "多人合照",
+      "zoneId": "subject",
+      "subGroupId": "composition_focus",
+      "subGroupLabel": "主体关系",
+      "mutexGroup": "solo_mode",
+      "conflicts": [
+        "solo"
+      ],
+      "aliases": [
+        "合照",
+        "群像"
+      ],
+      "frequency": 120000
+    },
+    {
+      "id": "s_close_up",
+      "tag": "close-up",
+      "zh": "面部特写",
+      "zoneId": "subject",
+      "subGroupId": "shot_framing",
+      "subGroupLabel": "景别构图",
+      "mutexGroup": "shot_framing",
+      "aliases": [
+        "特写",
+        "近景",
+        "closeup"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "s_portrait",
+      "tag": "portrait",
+      "zh": "肖像构图",
+      "zoneId": "subject",
+      "subGroupId": "shot_framing",
+      "subGroupLabel": "景别构图",
+      "mutexGroup": "shot_framing",
+      "aliases": [
+        "头像",
+        "半身像"
+      ],
+      "frequency": 480000
+    },
+    {
+      "id": "s_upper_body",
+      "tag": "upper_body",
+      "zh": "上半身",
+      "zoneId": "subject",
+      "subGroupId": "shot_framing",
+      "subGroupLabel": "景别构图",
+      "mutexGroup": "shot_framing",
+      "aliases": [
+        "半身",
+        "胸像"
+      ],
+      "frequency": 2250000
+    },
+    {
+      "id": "s_cowboy_shot",
+      "tag": "cowboy_shot",
+      "zh": "七分身（牛仔景）",
+      "zoneId": "subject",
+      "subGroupId": "shot_framing",
+      "subGroupLabel": "景别构图",
+      "mutexGroup": "shot_framing",
+      "aliases": [
+        "七分身",
+        "大腿以上",
+        "中景"
+      ],
+      "frequency": 1420000
+    },
+    {
+      "id": "s_full_body",
+      "tag": "full_body",
+      "zh": "全身像",
+      "zoneId": "subject",
+      "subGroupId": "shot_framing",
+      "subGroupLabel": "景别构图",
+      "mutexGroup": "shot_framing",
+      "aliases": [
+        "全身",
+        "立绘"
+      ],
+      "frequency": 1680000
+    },
+    {
+      "id": "s_wide_shot",
+      "tag": "wide_shot",
+      "zh": "广角远景",
+      "zoneId": "subject",
+      "subGroupId": "shot_framing",
+      "subGroupLabel": "景别构图",
+      "mutexGroup": "shot_framing",
+      "aliases": [
+        "远景",
+        "大场景"
+      ],
+      "frequency": 245000
+    },
+    {
+      "id": "s_straight_on",
+      "tag": "straight-on",
+      "zh": "平视正面",
+      "zoneId": "subject",
+      "subGroupId": "camera_angle",
+      "subGroupLabel": "镜头视角",
+      "mutexGroup": "camera_angle",
+      "aliases": [
+        "正视",
+        "平拍"
+      ],
+      "frequency": 310000
+    },
+    {
+      "id": "s_from_above",
+      "tag": "from_above",
+      "zh": "俯视镜头",
+      "zoneId": "subject",
+      "subGroupId": "camera_angle",
+      "subGroupLabel": "镜头视角",
+      "mutexGroup": "camera_angle",
+      "aliases": [
+        "俯拍",
+        "高角度"
+      ],
+      "frequency": 390000
+    },
+    {
+      "id": "s_from_below",
+      "tag": "from_below",
+      "zh": "仰视镜头",
+      "zoneId": "subject",
+      "subGroupId": "camera_angle",
+      "subGroupLabel": "镜头视角",
+      "mutexGroup": "camera_angle",
+      "aliases": [
+        "仰拍",
+        "低角度"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "s_from_side",
+      "tag": "from_side",
+      "zh": "侧面视角",
+      "zoneId": "subject",
+      "subGroupId": "camera_angle",
+      "subGroupLabel": "镜头视角",
+      "mutexGroup": "camera_angle",
+      "aliases": [
+        "侧拍",
+        "侧身"
+      ],
+      "frequency": 320000
+    },
+    {
+      "id": "s_from_behind",
+      "tag": "from_behind",
+      "zh": "背影视角",
+      "zoneId": "subject",
+      "subGroupId": "camera_angle",
+      "subGroupLabel": "镜头视角",
+      "mutexGroup": "camera_angle",
+      "aliases": [
+        "背后",
+        "背影"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "s_dutch_angle",
+      "tag": "dutch_angle",
+      "zh": "倾斜构图",
+      "zoneId": "subject",
+      "subGroupId": "camera_angle",
+      "subGroupLabel": "镜头视角",
+      "mutexGroup": "camera_angle",
+      "aliases": [
+        "斜角",
+        "荷兰角"
+      ],
+      "frequency": 260000
+    },
+    {
+      "id": "s_pov",
+      "tag": "pov",
+      "zh": "第一人称视角",
+      "zoneId": "subject",
+      "subGroupId": "camera_angle",
+      "subGroupLabel": "镜头视角",
+      "mutexGroup": "camera_angle",
+      "aliases": [
+        "主视角",
+        "主观镜头"
+      ],
+      "frequency": 370000
+    },
+    {
+      "id": "s_fisheye",
+      "tag": "fisheye",
+      "zh": "鱼眼广角",
+      "zoneId": "subject",
+      "subGroupId": "camera_angle",
+      "subGroupLabel": "镜头视角",
+      "mutexGroup": "camera_angle",
+      "aliases": [
+        "鱼眼",
+        "强透视"
+      ],
+      "frequency": 98000
+    },
+    {
+      "id": "as_anime_coloring",
+      "tag": "anime_coloring",
+      "zh": "日系动画上色",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "aliases": [
+        "动画风",
+        "日系上色"
+      ],
+      "frequency": 450000
+    },
+    {
+      "id": "as_cel_shading",
+      "tag": "cel_shading",
+      "zh": "赛璐璐平涂",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "aliases": [
+        "赛璐璐",
+        "硬边阴影"
+      ],
+      "frequency": 265000
+    },
+    {
+      "id": "as_painterly",
+      "tag": "painterly",
+      "zh": "厚涂笔触感",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "aliases": [
+        "厚涂",
+        "绘画感"
+      ],
+      "frequency": 320000
+    },
+    {
+      "id": "as_impasto",
+      "tag": "impasto",
+      "zh": "浓重厚涂肌理",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "aliases": [
+        "油画厚涂",
+        "肌理"
+      ],
+      "frequency": 145000
+    },
+    {
+      "id": "as_watercolor",
+      "tag": "watercolor_(medium)",
+      "zh": "水彩晕染媒介",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "aliases": [
+        "水彩",
+        "淡彩"
+      ],
+      "frequency": 290000
+    },
+    {
+      "id": "as_flat_color",
+      "tag": "flat_color",
+      "zh": "扁平色块平涂",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "aliases": [
+        "平涂",
+        "极简上色"
+      ],
+      "frequency": 240000
+    },
+    {
+      "id": "as_oil_painting",
+      "tag": "oil_painting_(medium)",
+      "zh": "古典油画媒介",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "aliases": [
+        "油画"
+      ],
+      "frequency": 125000
+    },
+    {
+      "id": "as_sketch",
+      "tag": "sketch",
+      "zh": "手绘草图",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "aliases": [
+        "线稿草图",
+        "速写"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "as_monochrome",
+      "tag": "monochrome",
+      "zh": "单色/黑白",
+      "zoneId": "artist_style",
+      "subGroupId": "coloring_style",
+      "subGroupLabel": "上色与媒介",
+      "mutexGroup": "coloring_style",
+      "conflicts": [
+        "colorful"
+      ],
+      "aliases": [
+        "黑白",
+        "漫画黑白"
+      ],
+      "frequency": 980000
+    },
+    {
+      "id": "as_clean_lineart",
+      "tag": "clean_lineart",
+      "zh": "精致干净线稿",
+      "zoneId": "artist_style",
+      "subGroupId": "line_finish",
+      "subGroupLabel": "线条与质感",
+      "mutexGroup": "line_finish",
+      "aliases": [
+        "干净线条",
+        "清线"
+      ],
+      "frequency": 210000
+    },
+    {
+      "id": "as_sketchy_lineart",
+      "tag": "sketchy_lineart",
+      "zh": "随性草稿线条",
+      "zoneId": "artist_style",
+      "subGroupId": "line_finish",
+      "subGroupLabel": "线条与质感",
+      "mutexGroup": "line_finish",
+      "aliases": [
+        "草线",
+        "手绘线"
+      ],
+      "frequency": 115000
+    },
+    {
+      "id": "as_no_lineart",
+      "tag": "no_lineart",
+      "zh": "无线绘",
+      "zoneId": "artist_style",
+      "subGroupId": "line_finish",
+      "subGroupLabel": "线条与质感",
+      "mutexGroup": "line_finish",
+      "aliases": [
+        "无线稿",
+        "无描边"
+      ],
+      "frequency": 185000
+    },
+    {
+      "id": "as_thick_outline",
+      "tag": "thick_outline",
+      "zh": "粗描边外轮廓",
+      "zoneId": "artist_style",
+      "subGroupId": "line_finish",
+      "subGroupLabel": "线条与质感",
+      "mutexGroup": "line_finish",
+      "aliases": [
+        "粗线",
+        "硬轮廓"
+      ],
+      "frequency": 130000
+    },
+    {
+      "id": "as_soft_shading",
+      "tag": "soft_shading",
+      "zh": "柔和渐变阴影",
+      "zoneId": "artist_style",
+      "subGroupId": "style_traits",
+      "subGroupLabel": "画风特征",
+      "aliases": [
+        "柔光阴影",
+        "软阴影"
+      ],
+      "frequency": 175000
+    },
+    {
+      "id": "as_semi_realistic",
+      "tag": "semi-realistic",
+      "zh": "半写实二次元",
+      "zoneId": "artist_style",
+      "subGroupId": "style_traits",
+      "subGroupLabel": "画风特征",
+      "conflicts": [
+        "chibi",
+        "pixel_art"
+      ],
+      "aliases": [
+        "半厚涂",
+        "半写实"
+      ],
+      "frequency": 165000
+    },
+    {
+      "id": "as_chibi",
+      "tag": "chibi",
+      "zh": "Q版二头身",
+      "zoneId": "artist_style",
+      "subGroupId": "style_traits",
+      "subGroupLabel": "画风特征",
+      "conflicts": [
+        "semi-realistic"
+      ],
+      "aliases": [
+        "Q版",
+        "萌系二头身"
+      ],
+      "frequency": 470000
+    },
+    {
+      "id": "as_pixel_art",
+      "tag": "pixel_art",
+      "zh": "像素艺术",
+      "zoneId": "artist_style",
+      "subGroupId": "style_traits",
+      "subGroupLabel": "画风特征",
+      "conflicts": [
+        "semi-realistic"
+      ],
+      "aliases": [
+        "像素风",
+        "点阵图"
+      ],
+      "frequency": 155000
+    },
+    {
+      "id": "as_ask",
+      "tag": "ask_(askzy)",
+      "zh": "画师 ASK 风格",
+      "zoneId": "artist_style",
+      "subGroupId": "artist_refs",
+      "subGroupLabel": "常见画师参考",
+      "aliases": [
+        "ask",
+        "精致通透"
+      ],
+      "frequency": 98000,
+      "desc": "通透光影与精致发丝表现"
+    },
+    {
+      "id": "as_wlop",
+      "tag": "wlop",
+      "zh": "画师 WLOP 风格",
+      "zoneId": "artist_style",
+      "subGroupId": "artist_refs",
+      "subGroupLabel": "常见画师参考",
+      "aliases": [
+        "鬼刀",
+        "电影厚涂"
+      ],
+      "frequency": 112000,
+      "desc": "戏剧化强光影与奔放厚涂笔触"
+    },
+    {
+      "id": "as_mika_pikazo",
+      "tag": "mika_pikazo",
+      "zh": "画师 Mika Pikazo 风格",
+      "zoneId": "artist_style",
+      "subGroupId": "artist_refs",
+      "subGroupLabel": "常见画师参考",
+      "aliases": [
+        "高饱和",
+        "潮流波普"
+      ],
+      "frequency": 89000,
+      "desc": "高饱和撞色与动感视觉张力"
+    },
+    {
+      "id": "as_rella",
+      "tag": "rella",
+      "zh": "画师 Rella 风格",
+      "zoneId": "artist_style",
+      "subGroupId": "artist_refs",
+      "subGroupLabel": "常见画师参考",
+      "aliases": [
+        "空气感",
+        "圣洁光影"
+      ],
+      "frequency": 76000,
+      "desc": "清冷透明光感与细腻构图"
+    },
+    {
+      "id": "as_loundraw",
+      "tag": "loundraw",
+      "zh": "画师 loundraw 风格",
+      "zoneId": "artist_style",
+      "subGroupId": "artist_refs",
+      "subGroupLabel": "常见画师参考",
+      "aliases": [
+        "青春透明感",
+        "电影感"
+      ],
+      "frequency": 68000
+    },
+    {
+      "id": "as_torino_aqua",
+      "tag": "torino_aqua",
+      "zh": "画师 Torino Aqua 风格",
+      "zoneId": "artist_style",
+      "subGroupId": "artist_refs",
+      "subGroupLabel": "常见画师参考",
+      "aliases": [
+        "华丽细节",
+        "亮丽光感"
+      ],
+      "frequency": 94000
+    },
+    {
+      "id": "as_kantoku",
+      "tag": "kantoku",
+      "zh": "画师 监督 风格",
+      "zoneId": "artist_style",
+      "subGroupId": "artist_refs",
+      "subGroupLabel": "常见画师参考",
+      "aliases": [
+        "监督",
+        "格子裙"
+      ],
+      "frequency": 105000
+    },
+    {
+      "id": "as_dino",
+      "tag": "dino_(dinoartforame)",
+      "zh": "画师 Dino 风格",
+      "zoneId": "artist_style",
+      "subGroupId": "artist_refs",
+      "subGroupLabel": "常见画师参考",
+      "aliases": [
+        "dino",
+        "柔和赛璐璐"
+      ],
+      "frequency": 82000
+    },
+    {
+      "id": "c_original",
+      "tag": "original",
+      "zh": "原创角色",
+      "zoneId": "character",
+      "subGroupId": "archetype",
+      "subGroupLabel": "身份与原型",
+      "aliases": [
+        "原创",
+        "OC"
+      ],
+      "frequency": 1350000
+    },
+    {
+      "id": "c_vtuber",
+      "tag": "virtual_youtuber",
+      "zh": "虚拟主播",
+      "zoneId": "character",
+      "subGroupId": "archetype",
+      "subGroupLabel": "身份与原型",
+      "aliases": [
+        "vtuber",
+        "皮套人"
+      ],
+      "frequency": 460000
+    },
+    {
+      "id": "c_magical_girl",
+      "tag": "magical_girl",
+      "zh": "魔法少女",
+      "zoneId": "character",
+      "subGroupId": "archetype",
+      "subGroupLabel": "身份与原型",
+      "aliases": [
+        "魔圆",
+        "变身少女"
+      ],
+      "frequency": 145000
+    },
+    {
+      "id": "c_maid",
+      "tag": "maid",
+      "zh": "女仆",
+      "zoneId": "character",
+      "subGroupId": "archetype",
+      "subGroupLabel": "身份与原型",
+      "aliases": [
+        "女仆装"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "c_miko",
+      "tag": "miko",
+      "zh": "神社巫女",
+      "zoneId": "character",
+      "subGroupId": "archetype",
+      "subGroupLabel": "身份与原型",
+      "aliases": [
+        "巫女"
+      ],
+      "frequency": 185000
+    },
+    {
+      "id": "c_witch",
+      "tag": "witch",
+      "zh": "魔女/女巫",
+      "zoneId": "character",
+      "subGroupId": "archetype",
+      "subGroupLabel": "身份与原型",
+      "aliases": [
+        "法师",
+        "女巫"
+      ],
+      "frequency": 150000
+    },
+    {
+      "id": "c_elf",
+      "tag": "elf",
+      "zh": "精灵族",
+      "zoneId": "character",
+      "subGroupId": "archetype",
+      "subGroupLabel": "身份与原型",
+      "aliases": [
+        "尖耳",
+        "精灵"
+      ],
+      "frequency": 165000
+    },
+    {
+      "id": "c_knight",
+      "tag": "knight",
+      "zh": "骑士",
+      "zoneId": "character",
+      "subGroupId": "archetype",
+      "subGroupLabel": "身份与原型",
+      "aliases": [
+        "女骑士",
+        "盔甲骑士"
+      ],
+      "frequency": 112000
+    },
+    {
+      "id": "c_miku",
+      "tag": "hatsune_miku",
+      "zh": "初音未来",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "初音",
+        "miku",
+        "公主殿下"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "c_rem",
+      "tag": "rem_(re:zero)",
+      "zh": "雷姆 (Re:Zero)",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "雷姆",
+        "rem",
+        "从零开始"
+      ],
+      "frequency": 145000,
+      "desc": "含括号与冒号，自动应用 ComfyUI 转义"
+    },
+    {
+      "id": "c_frieren",
+      "tag": "frieren",
+      "zh": "芙莉莲",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "葬送的芙莉莲",
+        "老奶奶"
+      ],
+      "frequency": 118000
+    },
+    {
+      "id": "c_fern",
+      "tag": "fern_(sousou_no_frieren)",
+      "zh": "菲伦 (葬送的芙莉莲)",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "菲伦",
+        "肥伦"
+      ],
+      "frequency": 74000
+    },
+    {
+      "id": "c_furina",
+      "tag": "furina_(genshin_impact)",
+      "zh": "芙宁娜 (原神)",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "水神",
+        "芙芙",
+        "furina"
+      ],
+      "frequency": 126000
+    },
+    {
+      "id": "c_raiden",
+      "tag": "raiden_shogun",
+      "zh": "雷电将军 (原神)",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "雷神",
+        "巴尔泽布"
+      ],
+      "frequency": 164000
+    },
+    {
+      "id": "c_firefly",
+      "tag": "firefly_(honkai:_star_rail)",
+      "zh": "流萤 (崩坏：星穹铁道)",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "流萤",
+        "萨姆"
+      ],
+      "frequency": 92000
+    },
+    {
+      "id": "c_hoshino",
+      "tag": "hoshino_(blue_archive)",
+      "zh": "小鸟游星野 (蔚蓝档案)",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "星野",
+        "大叔",
+        "ba"
+      ],
+      "frequency": 88000
+    },
+    {
+      "id": "c_shiroko",
+      "tag": "shiroko_(blue_archive)",
+      "zh": "砂狼白子 (蔚蓝档案)",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "白子",
+        "银行"
+      ],
+      "frequency": 95000
+    },
+    {
+      "id": "c_saber",
+      "tag": "artoria_pendragon_(fate)",
+      "zh": "阿尔托莉雅 (Fate)",
+      "zoneId": "character",
+      "subGroupId": "popular_chars",
+      "subGroupLabel": "热门角色",
+      "aliases": [
+        "saber",
+        "呆毛王",
+        "吾王"
+      ],
+      "frequency": 158000
+    },
+    {
+      "id": "c_genshin",
+      "tag": "genshin_impact",
+      "zh": "原神",
+      "zoneId": "character",
+      "subGroupId": "series",
+      "subGroupLabel": "作品出处",
+      "aliases": [
+        "原神",
+        "genshin"
+      ],
+      "frequency": 680000
+    },
+    {
+      "id": "c_blue_archive",
+      "tag": "blue_archive",
+      "zh": "蔚蓝档案",
+      "zoneId": "character",
+      "subGroupId": "series",
+      "subGroupLabel": "作品出处",
+      "aliases": [
+        "碧蓝档案",
+        "BA"
+      ],
+      "frequency": 620000
+    },
+    {
+      "id": "c_hsr",
+      "tag": "honkai:_star_rail",
+      "zh": "崩坏：星穹铁道",
+      "zoneId": "character",
+      "subGroupId": "series",
+      "subGroupLabel": "作品出处",
+      "aliases": [
+        "星铁",
+        "崩铁",
+        "hsr"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "c_fate",
+      "tag": "fate_(series)",
+      "zh": "Fate 系列",
+      "zoneId": "character",
+      "subGroupId": "series",
+      "subGroupLabel": "作品出处",
+      "aliases": [
+        "型月",
+        "fgo",
+        "fate"
+      ],
+      "frequency": 590000
+    },
+    {
+      "id": "c_frieren_series",
+      "tag": "sousou_no_frieren",
+      "zh": "葬送的芙莉莲",
+      "zoneId": "character",
+      "subGroupId": "series",
+      "subGroupLabel": "作品出处",
+      "aliases": [
+        "芙莉莲"
+      ],
+      "frequency": 152000
+    },
+    {
+      "id": "c_arknights",
+      "tag": "arknights",
+      "zh": "明日方舟",
+      "zoneId": "character",
+      "subGroupId": "series",
+      "subGroupLabel": "作品出处",
+      "aliases": [
+        "方舟",
+        "粥"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "c_hololive",
+      "tag": "hololive",
+      "zh": "Hololive",
+      "zoneId": "character",
+      "subGroupId": "series",
+      "subGroupLabel": "作品出处",
+      "aliases": [
+        "杏",
+        "holo"
+      ],
+      "frequency": 540000
+    },
+    {
+      "id": "c_vocaloid",
+      "tag": "vocaloid",
+      "zh": "Vocaloid",
+      "zoneId": "character",
+      "subGroupId": "series",
+      "subGroupLabel": "作品出处",
+      "aliases": [
+        "V家",
+        "术力口"
+      ],
+      "frequency": 610000
+    },
+    {
+      "id": "ap_very_short_hair",
+      "tag": "very_short_hair",
+      "zh": "超短发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_length",
+      "subGroupLabel": "发长",
+      "mutexGroup": "hair_length",
+      "conflicts": [
+        "twintails",
+        "ponytail",
+        "high_ponytail",
+        "braid",
+        "twin_braids"
+      ],
+      "aliases": [
+        "寸短发",
+        "极短发"
+      ],
+      "frequency": 215000
+    },
+    {
+      "id": "ap_short_hair",
+      "tag": "short_hair",
+      "zh": "短发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_length",
+      "subGroupLabel": "发长",
+      "mutexGroup": "hair_length",
+      "conflicts": [
+        "twintails"
+      ],
+      "aliases": [
+        "短头发"
+      ],
+      "frequency": 2150000
+    },
+    {
+      "id": "ap_medium_hair",
+      "tag": "medium_hair",
+      "zh": "中长发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_length",
+      "subGroupLabel": "发长",
+      "mutexGroup": "hair_length",
+      "aliases": [
+        "齐肩发",
+        "中发"
+      ],
+      "frequency": 1120000
+    },
+    {
+      "id": "ap_long_hair",
+      "tag": "long_hair",
+      "zh": "长发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_length",
+      "subGroupLabel": "发长",
+      "mutexGroup": "hair_length",
+      "conflicts": [
+        "bob_cut"
+      ],
+      "aliases": [
+        "长头发"
+      ],
+      "frequency": 3850000
+    },
+    {
+      "id": "ap_very_long_hair",
+      "tag": "very_long_hair",
+      "zh": "极长发（及腰/及膝）",
+      "zoneId": "appearance",
+      "subGroupId": "hair_length",
+      "subGroupLabel": "发长",
+      "mutexGroup": "hair_length",
+      "conflicts": [
+        "bob_cut"
+      ],
+      "aliases": [
+        "超长发",
+        "长发及腰"
+      ],
+      "frequency": 1080000
+    },
+    {
+      "id": "ap_absurdly_long_hair",
+      "tag": "absurdly_long_hair",
+      "zh": "拖地极长发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_length",
+      "subGroupLabel": "发长",
+      "mutexGroup": "hair_length",
+      "conflicts": [
+        "bob_cut"
+      ],
+      "aliases": [
+        "落地长发"
+      ],
+      "frequency": 180000
+    },
+    {
+      "id": "ap_black_hair",
+      "tag": "black_hair",
+      "zh": "黑发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "黑长直",
+        "黑色头发"
+      ],
+      "frequency": 1680000
+    },
+    {
+      "id": "ap_white_hair",
+      "tag": "white_hair",
+      "zh": "白发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "白毛",
+        "白色头发"
+      ],
+      "frequency": 1040000
+    },
+    {
+      "id": "ap_silver_hair",
+      "tag": "silver_hair",
+      "zh": "银发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "银毛",
+        "银白发"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "ap_blonde_hair",
+      "tag": "blonde_hair",
+      "zh": "金发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "金毛",
+        "黄发"
+      ],
+      "frequency": 1580000
+    },
+    {
+      "id": "ap_brown_hair",
+      "tag": "brown_hair",
+      "zh": "棕发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "茶发",
+        "褐色头发"
+      ],
+      "frequency": 1450000
+    },
+    {
+      "id": "ap_pink_hair",
+      "tag": "pink_hair",
+      "zh": "粉发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "粉毛"
+      ],
+      "frequency": 740000
+    },
+    {
+      "id": "ap_blue_hair",
+      "tag": "blue_hair",
+      "zh": "蓝发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "蓝毛"
+      ],
+      "frequency": 820000
+    },
+    {
+      "id": "ap_red_hair",
+      "tag": "red_hair",
+      "zh": "红发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "红毛"
+      ],
+      "frequency": 610000
+    },
+    {
+      "id": "ap_purple_hair",
+      "tag": "purple_hair",
+      "zh": "紫发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "紫毛"
+      ],
+      "frequency": 590000
+    },
+    {
+      "id": "ap_green_hair",
+      "tag": "green_hair",
+      "zh": "绿发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "绿毛"
+      ],
+      "frequency": 420000
+    },
+    {
+      "id": "ap_grey_hair",
+      "tag": "grey_hair",
+      "zh": "灰发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "灰毛"
+      ],
+      "frequency": 490000
+    },
+    {
+      "id": "ap_multicolored_hair",
+      "tag": "multicolored_hair",
+      "zh": "挑染/多色发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_color",
+      "subGroupLabel": "发色",
+      "mutexGroup": "hair_color",
+      "aliases": [
+        "渐变发",
+        "双色发",
+        "挑染"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "ap_twintails",
+      "tag": "twintails",
+      "zh": "双马尾",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "mutexGroup": "hair_binding",
+      "conflicts": [
+        "short_hair",
+        "very_short_hair",
+        "bob_cut"
+      ],
+      "aliases": [
+        "双马尾"
+      ],
+      "frequency": 890000
+    },
+    {
+      "id": "ap_ponytail",
+      "tag": "ponytail",
+      "zh": "单马尾",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "mutexGroup": "hair_binding",
+      "conflicts": [
+        "very_short_hair",
+        "bob_cut"
+      ],
+      "aliases": [
+        "马尾"
+      ],
+      "frequency": 620000
+    },
+    {
+      "id": "ap_high_ponytail",
+      "tag": "high_ponytail",
+      "zh": "高马尾",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "mutexGroup": "hair_binding",
+      "conflicts": [
+        "very_short_hair",
+        "bob_cut"
+      ],
+      "aliases": [
+        "高束马尾"
+      ],
+      "frequency": 245000
+    },
+    {
+      "id": "ap_bob_cut",
+      "tag": "bob_cut",
+      "zh": "波波头",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "mutexGroup": "hair_binding",
+      "conflicts": [
+        "long_hair",
+        "very_long_hair",
+        "absurdly_long_hair"
+      ],
+      "aliases": [
+        "妹妹头",
+        "bob头"
+      ],
+      "frequency": 190000
+    },
+    {
+      "id": "ap_twin_braids",
+      "tag": "twin_braids",
+      "zh": "双麻花辫",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "mutexGroup": "hair_binding",
+      "conflicts": [
+        "very_short_hair"
+      ],
+      "aliases": [
+        "双辫"
+      ],
+      "frequency": 230000
+    },
+    {
+      "id": "ap_hair_bun",
+      "tag": "hair_bun",
+      "zh": "丸子头",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "mutexGroup": "hair_binding",
+      "aliases": [
+        "盘发",
+        "发髻"
+      ],
+      "frequency": 280000
+    },
+    {
+      "id": "ap_ahoge",
+      "tag": "ahoge",
+      "zh": "呆毛",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "aliases": [
+        "翘毛"
+      ],
+      "frequency": 740000
+    },
+    {
+      "id": "ap_blunt_bangs",
+      "tag": "blunt_bangs",
+      "zh": "齐刘海",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "aliases": [
+        "平刘海"
+      ],
+      "frequency": 640000
+    },
+    {
+      "id": "ap_hime_cut",
+      "tag": "hime_cut",
+      "zh": "公主切",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "aliases": [
+        "姬发式"
+      ],
+      "frequency": 145000
+    },
+    {
+      "id": "ap_floating_hair",
+      "tag": "floating_hair",
+      "zh": "飘逸长发",
+      "zoneId": "appearance",
+      "subGroupId": "hair_style",
+      "subGroupLabel": "发型特征",
+      "aliases": [
+        "发丝飞扬",
+        "风吹头发"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "ap_blue_eyes",
+      "tag": "blue_eyes",
+      "zh": "蓝瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "蓝眼睛"
+      ],
+      "frequency": 1560000
+    },
+    {
+      "id": "ap_red_eyes",
+      "tag": "red_eyes",
+      "zh": "红瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "赤瞳",
+        "红眼"
+      ],
+      "frequency": 1120000
+    },
+    {
+      "id": "ap_green_eyes",
+      "tag": "green_eyes",
+      "zh": "绿瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "翠瞳"
+      ],
+      "frequency": 790000
+    },
+    {
+      "id": "ap_yellow_eyes",
+      "tag": "yellow_eyes",
+      "zh": "金/黄瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "金瞳",
+        "琥珀瞳"
+      ],
+      "frequency": 780000
+    },
+    {
+      "id": "ap_purple_eyes",
+      "tag": "purple_eyes",
+      "zh": "紫瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "紫眼"
+      ],
+      "frequency": 680000
+    },
+    {
+      "id": "ap_pink_eyes",
+      "tag": "pink_eyes",
+      "zh": "粉瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "桃瞳"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "ap_brown_eyes",
+      "tag": "brown_eyes",
+      "zh": "棕瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "茶瞳"
+      ],
+      "frequency": 890000
+    },
+    {
+      "id": "ap_aqua_eyes",
+      "tag": "aqua_eyes",
+      "zh": "青蓝/水色瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "碧瞳",
+        "青瞳"
+      ],
+      "frequency": 330000
+    },
+    {
+      "id": "ap_heterochromia",
+      "tag": "heterochromia",
+      "zh": "异色瞳",
+      "zoneId": "appearance",
+      "subGroupId": "eye_color",
+      "subGroupLabel": "瞳色",
+      "mutexGroup": "eye_color",
+      "aliases": [
+        "鸳鸯眼",
+        "双色瞳"
+      ],
+      "frequency": 185000
+    },
+    {
+      "id": "ap_school_uniform",
+      "tag": "school_uniform",
+      "zh": "校园制服",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "校服",
+        "JK"
+      ],
+      "frequency": 940000
+    },
+    {
+      "id": "ap_serafuku",
+      "tag": "serafuku",
+      "zh": "水手服",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "水手制服"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "ap_white_dress",
+      "tag": "white_dress",
+      "zh": "白色连衣裙",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "白裙",
+        "礼裙"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "ap_black_dress",
+      "tag": "black_dress",
+      "zh": "黑色连衣裙",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "黑裙",
+        "晚礼服"
+      ],
+      "frequency": 380000
+    },
+    {
+      "id": "ap_sundress",
+      "tag": "sundress",
+      "zh": "夏日吊带裙",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "夏裙",
+        "碎花裙"
+      ],
+      "frequency": 175000
+    },
+    {
+      "id": "ap_hoodie",
+      "tag": "hoodie",
+      "zh": "连帽卫衣",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "卫衣",
+        "休闲"
+      ],
+      "frequency": 390000
+    },
+    {
+      "id": "ap_sweater",
+      "tag": "sweater",
+      "zh": "针织毛衣",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "毛衣"
+      ],
+      "frequency": 450000
+    },
+    {
+      "id": "ap_kimono",
+      "tag": "kimono",
+      "zh": "日式和服",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "和服",
+        "浴衣"
+      ],
+      "frequency": 430000
+    },
+    {
+      "id": "ap_hanfu",
+      "tag": "hanfu",
+      "zh": "中式汉服",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "汉服",
+        "古装"
+      ],
+      "frequency": 120000
+    },
+    {
+      "id": "ap_china_dress",
+      "tag": "china_dress",
+      "zh": "旗袍",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "中华娘",
+        "旗袍"
+      ],
+      "frequency": 245000
+    },
+    {
+      "id": "ap_gothic_lolita",
+      "tag": "gothic_lolita",
+      "zh": "哥特洛丽塔",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "哥特裙",
+        "lo裙"
+      ],
+      "frequency": 145000
+    },
+    {
+      "id": "ap_armor",
+      "tag": "armor",
+      "zh": "奇幻盔甲",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "战甲",
+        "铠甲"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "ap_business_suit",
+      "tag": "business_suit",
+      "zh": "西装正装",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "OL",
+        "职业装",
+        "西服"
+      ],
+      "frequency": 185000
+    },
+    {
+      "id": "ap_swimsuit",
+      "tag": "swimsuit",
+      "zh": "泳装",
+      "zoneId": "appearance",
+      "subGroupId": "outfit_main",
+      "subGroupLabel": "主体服饰",
+      "mutexGroup": "outfit_main",
+      "aliases": [
+        "泳衣",
+        "海边"
+      ],
+      "frequency": 420000
+    },
+    {
+      "id": "ap_glasses",
+      "tag": "glasses",
+      "zh": "眼镜",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "眼镜娘"
+      ],
+      "frequency": 610000
+    },
+    {
+      "id": "ap_hair_ribbon",
+      "tag": "hair_ribbon",
+      "zh": "发带/蝴蝶结",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "发饰",
+        "蝴蝶结"
+      ],
+      "frequency": 720000
+    },
+    {
+      "id": "ap_choker",
+      "tag": "choker",
+      "zh": "项圈",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "颈饰"
+      ],
+      "frequency": 540000
+    },
+    {
+      "id": "ap_earrings",
+      "tag": "earrings",
+      "zh": "耳环/耳饰",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "耳坠"
+      ],
+      "frequency": 490000
+    },
+    {
+      "id": "ap_gloves",
+      "tag": "gloves",
+      "zh": "手套",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "长手套"
+      ],
+      "frequency": 1120000
+    },
+    {
+      "id": "ap_thighhighs",
+      "tag": "thighhighs",
+      "zh": "过膝长筒袜",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "绝对领域",
+        "过膝袜"
+      ],
+      "frequency": 1380000
+    },
+    {
+      "id": "ap_beret",
+      "tag": "beret",
+      "zh": "贝雷帽",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "画家帽"
+      ],
+      "frequency": 245000
+    },
+    {
+      "id": "ap_cat_ears",
+      "tag": "cat_ears",
+      "zh": "猫耳",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "猫娘",
+        "兽耳"
+      ],
+      "frequency": 480000
+    },
+    {
+      "id": "ap_halo",
+      "tag": "halo",
+      "zh": "头顶光环",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "天使环",
+        "光圈"
+      ],
+      "frequency": 380000
+    },
+    {
+      "id": "ap_wings",
+      "tag": "wings",
+      "zh": "羽翼/翅膀",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "翅膀",
+        "天使翼"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "ap_headphones",
+      "tag": "headphones",
+      "zh": "头戴式耳机",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "耳机"
+      ],
+      "frequency": 195000
+    },
+    {
+      "id": "ap_scarf",
+      "tag": "scarf",
+      "zh": "围巾",
+      "zoneId": "appearance",
+      "subGroupId": "accessories",
+      "subGroupLabel": "配饰细节",
+      "aliases": [
+        "围脖"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "ae_looking_at_viewer",
+      "tag": "looking_at_viewer",
+      "zh": "直视镜头",
+      "zoneId": "action_expression",
+      "subGroupId": "gaze",
+      "subGroupLabel": "视线方向",
+      "mutexGroup": "gaze_direction",
+      "conflicts": [
+        "closed_eyes"
+      ],
+      "aliases": [
+        "看镜头",
+        "对视"
+      ],
+      "frequency": 3850000
+    },
+    {
+      "id": "ae_looking_away",
+      "tag": "looking_away",
+      "zh": "视线移开",
+      "zoneId": "action_expression",
+      "subGroupId": "gaze",
+      "subGroupLabel": "视线方向",
+      "mutexGroup": "gaze_direction",
+      "conflicts": [
+        "closed_eyes"
+      ],
+      "aliases": [
+        "不看镜头",
+        "移开目光"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "ae_looking_back",
+      "tag": "looking_back",
+      "zh": "回眸注视",
+      "zoneId": "action_expression",
+      "subGroupId": "gaze",
+      "subGroupLabel": "视线方向",
+      "mutexGroup": "gaze_direction",
+      "aliases": [
+        "回头",
+        "回眸"
+      ],
+      "frequency": 480000
+    },
+    {
+      "id": "ae_looking_up",
+      "tag": "looking_up",
+      "zh": "仰望上方",
+      "zoneId": "action_expression",
+      "subGroupId": "gaze",
+      "subGroupLabel": "视线方向",
+      "mutexGroup": "gaze_direction",
+      "conflicts": [
+        "closed_eyes"
+      ],
+      "aliases": [
+        "抬头看"
+      ],
+      "frequency": 265000
+    },
+    {
+      "id": "ae_looking_down",
+      "tag": "looking_down",
+      "zh": "低垂视线",
+      "zoneId": "action_expression",
+      "subGroupId": "gaze",
+      "subGroupLabel": "视线方向",
+      "mutexGroup": "gaze_direction",
+      "conflicts": [
+        "closed_eyes"
+      ],
+      "aliases": [
+        "低头看"
+      ],
+      "frequency": 245000
+    },
+    {
+      "id": "ae_looking_side",
+      "tag": "looking_to_the_side",
+      "zh": "侧目凝视",
+      "zoneId": "action_expression",
+      "subGroupId": "gaze",
+      "subGroupLabel": "视线方向",
+      "mutexGroup": "gaze_direction",
+      "conflicts": [
+        "closed_eyes"
+      ],
+      "aliases": [
+        "斜视",
+        "看旁边"
+      ],
+      "frequency": 290000
+    },
+    {
+      "id": "ae_closed_eyes",
+      "tag": "closed_eyes",
+      "zh": "闭眼",
+      "zoneId": "action_expression",
+      "subGroupId": "gaze",
+      "subGroupLabel": "视线方向",
+      "mutexGroup": "gaze_direction",
+      "conflicts": [
+        "looking_at_viewer",
+        "looking_away",
+        "looking_up",
+        "looking_down",
+        "looking_to_the_side"
+      ],
+      "aliases": [
+        "合眼",
+        "闭目"
+      ],
+      "frequency": 740000
+    },
+    {
+      "id": "ae_smile",
+      "tag": "smile",
+      "zh": "微笑",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "笑",
+        "开心"
+      ],
+      "frequency": 3250000
+    },
+    {
+      "id": "ae_light_smile",
+      "tag": "light_smile",
+      "zh": "浅笑",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "微微一笑",
+        "淡笑"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "ae_grin",
+      "tag": "grin",
+      "zh": "露齿灿笑",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "conflicts": [
+        "closed_mouth"
+      ],
+      "aliases": [
+        "咧嘴笑",
+        "大笑"
+      ],
+      "frequency": 450000
+    },
+    {
+      "id": "ae_expressionless",
+      "tag": "expressionless",
+      "zh": "三无/面无表情",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "无口",
+        "冷漠",
+        "面瘫"
+      ],
+      "frequency": 490000
+    },
+    {
+      "id": "ae_serious",
+      "tag": "serious",
+      "zh": "认真严肃",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "严肃",
+        "凝重"
+      ],
+      "frequency": 280000
+    },
+    {
+      "id": "ae_sad",
+      "tag": "sad",
+      "zh": "忧郁悲伤",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "难过",
+        "伤心"
+      ],
+      "frequency": 260000
+    },
+    {
+      "id": "ae_angry",
+      "tag": "angry",
+      "zh": "生气愤怒",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "恼怒"
+      ],
+      "frequency": 220000
+    },
+    {
+      "id": "ae_surprised",
+      "tag": "surprised",
+      "zh": "惊讶",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "吃惊"
+      ],
+      "frequency": 245000
+    },
+    {
+      "id": "ae_smug",
+      "tag": "smug",
+      "zh": "得意坏笑",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "嚣张",
+        "自信笑"
+      ],
+      "frequency": 265000
+    },
+    {
+      "id": "ae_embarrassed",
+      "tag": "embarrassed",
+      "zh": "害羞局促",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "羞涩",
+        "脸红"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "ae_pout",
+      "tag": "pout",
+      "zh": "鼓嘴撒娇",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_mood",
+      "subGroupLabel": "情绪表情",
+      "mutexGroup": "expression_mood",
+      "aliases": [
+        "嘟嘴",
+        "气鼓鼓"
+      ],
+      "frequency": 145000
+    },
+    {
+      "id": "ae_blush",
+      "tag": "blush",
+      "zh": "脸颊微红",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "aliases": [
+        "红晕",
+        "害羞"
+      ],
+      "frequency": 2950000
+    },
+    {
+      "id": "ae_open_mouth",
+      "tag": "open_mouth",
+      "zh": "张嘴",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "mutexGroup": "mouth_state",
+      "aliases": [
+        "微张嘴"
+      ],
+      "frequency": 2450000
+    },
+    {
+      "id": "ae_closed_mouth",
+      "tag": "closed_mouth",
+      "zh": "闭嘴",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "mutexGroup": "mouth_state",
+      "conflicts": [
+        "grin"
+      ],
+      "aliases": [
+        "抿嘴"
+      ],
+      "frequency": 1450000
+    },
+    {
+      "id": "ae_parted_lips",
+      "tag": "parted_lips",
+      "zh": "双唇微启",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "mutexGroup": "mouth_state",
+      "aliases": [
+        "微启唇"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "ae_wink",
+      "tag": "one_eye_closed",
+      "zh": "眨眼 (Wink)",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "aliases": [
+        "眨一只眼",
+        "wink"
+      ],
+      "frequency": 610000
+    },
+    {
+      "id": "ae_tears",
+      "tag": "tears",
+      "zh": "泪光/落泪",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "aliases": [
+        "哭泣",
+        "眼泪"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "ae_kaomoji_gtlt",
+      "tag": ">_<",
+      "zh": "紧闭双眼 >_<",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "aliases": [
+        "颜文字",
+        "痛苦面具"
+      ],
+      "frequency": 145000,
+      "desc": "下划线受白名单保护，切换空格模式不破坏符号"
+    },
+    {
+      "id": "ae_kaomoji_happy",
+      "tag": "^_^",
+      "zh": "眯眼开心 ^_^",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "aliases": [
+        "笑眼",
+        "颜文字"
+      ],
+      "frequency": 210000,
+      "desc": "下划线受白名单保护"
+    },
+    {
+      "id": "ae_kaomoji_d",
+      "tag": ":d",
+      "zh": "大笑颜文字 :d",
+      "zoneId": "action_expression",
+      "subGroupId": "expression_detail",
+      "subGroupLabel": "神态与颜文字",
+      "aliases": [
+        "开心",
+        "颜文字"
+      ],
+      "frequency": 265000
+    },
+    {
+      "id": "ae_standing",
+      "tag": "standing",
+      "zh": "站立",
+      "zoneId": "action_expression",
+      "subGroupId": "body_pose",
+      "subGroupLabel": "身体姿势",
+      "mutexGroup": "body_pose",
+      "aliases": [
+        "站姿"
+      ],
+      "frequency": 1120000
+    },
+    {
+      "id": "ae_sitting",
+      "tag": "sitting",
+      "zh": "坐姿",
+      "zoneId": "action_expression",
+      "subGroupId": "body_pose",
+      "subGroupLabel": "身体姿势",
+      "mutexGroup": "body_pose",
+      "aliases": [
+        "坐着"
+      ],
+      "frequency": 1280000
+    },
+    {
+      "id": "ae_lying",
+      "tag": "lying",
+      "zh": "躺卧",
+      "zoneId": "action_expression",
+      "subGroupId": "body_pose",
+      "subGroupLabel": "身体姿势",
+      "mutexGroup": "body_pose",
+      "aliases": [
+        "躺着",
+        "卧姿"
+      ],
+      "frequency": 640000
+    },
+    {
+      "id": "ae_kneeling",
+      "tag": "kneeling",
+      "zh": "跪坐/单膝跪",
+      "zoneId": "action_expression",
+      "subGroupId": "body_pose",
+      "subGroupLabel": "身体姿势",
+      "mutexGroup": "body_pose",
+      "aliases": [
+        "跪姿"
+      ],
+      "frequency": 320000
+    },
+    {
+      "id": "ae_walking",
+      "tag": "walking",
+      "zh": "漫步行走",
+      "zoneId": "action_expression",
+      "subGroupId": "body_pose",
+      "subGroupLabel": "身体姿势",
+      "mutexGroup": "body_pose",
+      "aliases": [
+        "走路"
+      ],
+      "frequency": 225000
+    },
+    {
+      "id": "ae_running",
+      "tag": "running",
+      "zh": "奔跑动态",
+      "zoneId": "action_expression",
+      "subGroupId": "body_pose",
+      "subGroupLabel": "身体姿势",
+      "mutexGroup": "body_pose",
+      "aliases": [
+        "跑步"
+      ],
+      "frequency": 155000
+    },
+    {
+      "id": "ae_leaning_forward",
+      "tag": "leaning_forward",
+      "zh": "身体前倾",
+      "zoneId": "action_expression",
+      "subGroupId": "body_pose",
+      "subGroupLabel": "身体姿势",
+      "mutexGroup": "body_pose",
+      "aliases": [
+        "前倾",
+        "探身"
+      ],
+      "frequency": 310000
+    },
+    {
+      "id": "ae_floating",
+      "tag": "floating",
+      "zh": "悬浮半空",
+      "zoneId": "action_expression",
+      "subGroupId": "body_pose",
+      "subGroupLabel": "身体姿势",
+      "mutexGroup": "body_pose",
+      "aliases": [
+        "漂浮",
+        "失重"
+      ],
+      "frequency": 265000
+    },
+    {
+      "id": "ae_peace_sign",
+      "tag": "v",
+      "zh": "剪刀手 (V字)",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "比耶",
+        "剪刀手",
+        "peace"
+      ],
+      "frequency": 590000
+    },
+    {
+      "id": "ae_hand_on_hip",
+      "tag": "hand_on_hip",
+      "zh": "单手叉腰",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "叉腰"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "ae_arms_behind_back",
+      "tag": "arms_behind_back",
+      "zh": "双手背在身后",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "背手"
+      ],
+      "frequency": 310000
+    },
+    {
+      "id": "ae_arms_up",
+      "tag": "arms_up",
+      "zh": "举起双臂",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "抬手",
+        "伸懒腰"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "ae_reaching",
+      "tag": "reaching_towards_viewer",
+      "zh": "向镜头伸手",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "伸手",
+        "牵手"
+      ],
+      "frequency": 195000
+    },
+    {
+      "id": "ae_holding_sword",
+      "tag": "holding_sword",
+      "zh": "手持长剑",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "拿剑",
+        "剑士"
+      ],
+      "frequency": 320000
+    },
+    {
+      "id": "ae_holding_flower",
+      "tag": "holding_flower",
+      "zh": "手持鲜花",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "拿花"
+      ],
+      "frequency": 215000
+    },
+    {
+      "id": "ae_holding_book",
+      "tag": "holding_book",
+      "zh": "手捧书本",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "看书",
+        "拿书"
+      ],
+      "frequency": 185000
+    },
+    {
+      "id": "ae_holding_cup",
+      "tag": "holding_cup",
+      "zh": "手持茶杯/咖啡",
+      "zoneId": "action_expression",
+      "subGroupId": "hand_action",
+      "subGroupLabel": "手部动作",
+      "aliases": [
+        "端杯",
+        "喝茶"
+      ],
+      "frequency": 225000
+    },
+    {
+      "id": "sl_indoors",
+      "tag": "indoors",
+      "zh": "室内场景",
+      "zoneId": "scene_lighting",
+      "subGroupId": "scene_setting",
+      "subGroupLabel": "环境基调",
+      "mutexGroup": "scene_setting",
+      "conflicts": [
+        "blue_sky",
+        "starry_sky"
+      ],
+      "aliases": [
+        "室内"
+      ],
+      "frequency": 940000
+    },
+    {
+      "id": "sl_outdoors",
+      "tag": "outdoors",
+      "zh": "室外场景",
+      "zoneId": "scene_lighting",
+      "subGroupId": "scene_setting",
+      "subGroupLabel": "环境基调",
+      "mutexGroup": "scene_setting",
+      "aliases": [
+        "户外",
+        "室外"
+      ],
+      "frequency": 1120000
+    },
+    {
+      "id": "sl_simple_bg",
+      "tag": "simple_background",
+      "zh": "简洁背景",
+      "zoneId": "scene_lighting",
+      "subGroupId": "scene_setting",
+      "subGroupLabel": "环境基调",
+      "mutexGroup": "scene_setting",
+      "conflicts": [
+        "detailed_background"
+      ],
+      "aliases": [
+        "纯色背景",
+        "简单背景"
+      ],
+      "frequency": 2650000
+    },
+    {
+      "id": "sl_white_bg",
+      "tag": "white_background",
+      "zh": "纯白背景",
+      "zoneId": "scene_lighting",
+      "subGroupId": "scene_setting",
+      "subGroupLabel": "环境基调",
+      "mutexGroup": "scene_setting",
+      "conflicts": [
+        "detailed_background",
+        "night",
+        "starry_sky"
+      ],
+      "aliases": [
+        "白底"
+      ],
+      "frequency": 1920000
+    },
+    {
+      "id": "sl_black_bg",
+      "tag": "black_background",
+      "zh": "纯黑背景",
+      "zoneId": "scene_lighting",
+      "subGroupId": "scene_setting",
+      "subGroupLabel": "环境基调",
+      "mutexGroup": "scene_setting",
+      "conflicts": [
+        "detailed_background",
+        "day",
+        "blue_sky"
+      ],
+      "aliases": [
+        "黑底"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "sl_classroom",
+      "tag": "classroom",
+      "zh": "日式教室",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "outdoors"
+      ],
+      "aliases": [
+        "教室",
+        "学校"
+      ],
+      "frequency": 215000
+    },
+    {
+      "id": "sl_bedroom",
+      "tag": "bedroom",
+      "zh": "温馨卧室",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "outdoors"
+      ],
+      "aliases": [
+        "房间",
+        "卧室"
+      ],
+      "frequency": 245000
+    },
+    {
+      "id": "sl_cafe",
+      "tag": "cafe",
+      "zh": "咖啡馆",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "aliases": [
+        "咖啡店",
+        "甜品店"
+      ],
+      "frequency": 135000
+    },
+    {
+      "id": "sl_library",
+      "tag": "library",
+      "zh": "古典图书馆",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "outdoors"
+      ],
+      "aliases": [
+        "书房",
+        "图书馆"
+      ],
+      "frequency": 110000
+    },
+    {
+      "id": "sl_cityscape",
+      "tag": "cityscape",
+      "zh": "都市天际线",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "indoors"
+      ],
+      "aliases": [
+        "城市",
+        "高楼"
+      ],
+      "frequency": 285000
+    },
+    {
+      "id": "sl_street",
+      "tag": "street",
+      "zh": "街景小巷",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "indoors"
+      ],
+      "aliases": [
+        "街道",
+        "商业街"
+      ],
+      "frequency": 265000
+    },
+    {
+      "id": "sl_rooftop",
+      "tag": "rooftop",
+      "zh": "学校天台",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "indoors"
+      ],
+      "aliases": [
+        "楼顶",
+        "天台"
+      ],
+      "frequency": 145000
+    },
+    {
+      "id": "sl_beach",
+      "tag": "beach",
+      "zh": "蔚蓝海滩",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "indoors"
+      ],
+      "aliases": [
+        "海边",
+        "沙滩"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "sl_forest",
+      "tag": "forest",
+      "zh": "静谧森林",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "indoors"
+      ],
+      "aliases": [
+        "树林",
+        "密林"
+      ],
+      "frequency": 310000
+    },
+    {
+      "id": "sl_flower_field",
+      "tag": "flower_field",
+      "zh": "漫山花海",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "conflicts": [
+        "indoors"
+      ],
+      "aliases": [
+        "花田",
+        "花海"
+      ],
+      "frequency": 185000
+    },
+    {
+      "id": "sl_shrine",
+      "tag": "shrine",
+      "zh": "日式神社",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "aliases": [
+        "鸟居",
+        "神社"
+      ],
+      "frequency": 140000
+    },
+    {
+      "id": "sl_ruins",
+      "tag": "ruins",
+      "zh": "宏伟遗迹",
+      "zoneId": "scene_lighting",
+      "subGroupId": "location",
+      "subGroupLabel": "具体场景",
+      "mutexGroup": "location",
+      "aliases": [
+        "废墟",
+        "古遗迹"
+      ],
+      "frequency": 165000
+    },
+    {
+      "id": "sl_morning",
+      "tag": "morning",
+      "zh": "清晨微光",
+      "zoneId": "scene_lighting",
+      "subGroupId": "time_of_day",
+      "subGroupLabel": "时间段",
+      "mutexGroup": "time_of_day",
+      "conflicts": [
+        "starry_sky",
+        "moonlight"
+      ],
+      "aliases": [
+        "早上",
+        "晨光"
+      ],
+      "frequency": 145000
+    },
+    {
+      "id": "sl_day",
+      "tag": "day",
+      "zh": "晴朗白天",
+      "zoneId": "scene_lighting",
+      "subGroupId": "time_of_day",
+      "subGroupLabel": "时间段",
+      "mutexGroup": "time_of_day",
+      "conflicts": [
+        "starry_sky",
+        "moonlight",
+        "black_background"
+      ],
+      "aliases": [
+        "白昼",
+        "日间"
+      ],
+      "frequency": 940000
+    },
+    {
+      "id": "sl_golden_hour",
+      "tag": "golden_hour",
+      "zh": "黄金时刻",
+      "zoneId": "scene_lighting",
+      "subGroupId": "time_of_day",
+      "subGroupLabel": "时间段",
+      "mutexGroup": "time_of_day",
+      "aliases": [
+        "金光",
+        "傍晚暖光"
+      ],
+      "frequency": 135000
+    },
+    {
+      "id": "sl_sunset",
+      "tag": "sunset",
+      "zh": "落日余晖",
+      "zoneId": "scene_lighting",
+      "subGroupId": "time_of_day",
+      "subGroupLabel": "时间段",
+      "mutexGroup": "time_of_day",
+      "aliases": [
+        "黄昏",
+        "夕阳",
+        "晚霞"
+      ],
+      "frequency": 380000
+    },
+    {
+      "id": "sl_twilight",
+      "tag": "twilight",
+      "zh": "蓝调暮色",
+      "zoneId": "scene_lighting",
+      "subGroupId": "time_of_day",
+      "subGroupLabel": "时间段",
+      "mutexGroup": "time_of_day",
+      "aliases": [
+        "逢魔时刻",
+        "薄暮"
+      ],
+      "frequency": 165000
+    },
+    {
+      "id": "sl_night",
+      "tag": "night",
+      "zh": "静谧夜晚",
+      "zoneId": "scene_lighting",
+      "subGroupId": "time_of_day",
+      "subGroupLabel": "时间段",
+      "mutexGroup": "time_of_day",
+      "conflicts": [
+        "blue_sky",
+        "sunlight",
+        "white_background"
+      ],
+      "aliases": [
+        "夜景",
+        "晚上",
+        "夜空"
+      ],
+      "frequency": 820000
+    },
+    {
+      "id": "sl_blue_sky",
+      "tag": "blue_sky",
+      "zh": "澄澈蓝天",
+      "zoneId": "scene_lighting",
+      "subGroupId": "weather_sky",
+      "subGroupLabel": "天气与元素",
+      "conflicts": [
+        "night",
+        "indoors",
+        "black_background"
+      ],
+      "aliases": [
+        "蓝天白云",
+        "晴天"
+      ],
+      "frequency": 940000
+    },
+    {
+      "id": "sl_starry_sky",
+      "tag": "starry_sky",
+      "zh": "璀璨星空",
+      "zoneId": "scene_lighting",
+      "subGroupId": "weather_sky",
+      "subGroupLabel": "天气与元素",
+      "conflicts": [
+        "day",
+        "morning",
+        "indoors",
+        "white_background"
+      ],
+      "aliases": [
+        "银河",
+        "星夜"
+      ],
+      "frequency": 320000
+    },
+    {
+      "id": "sl_rain",
+      "tag": "rain",
+      "zh": "雨景雨丝",
+      "zoneId": "scene_lighting",
+      "subGroupId": "weather_sky",
+      "subGroupLabel": "天气与元素",
+      "aliases": [
+        "下雨",
+        "雨天"
+      ],
+      "frequency": 245000
+    },
+    {
+      "id": "sl_snowing",
+      "tag": "snowing",
+      "zh": "飘雪冬景",
+      "zoneId": "scene_lighting",
+      "subGroupId": "weather_sky",
+      "subGroupLabel": "天气与元素",
+      "aliases": [
+        "下雪",
+        "雪花"
+      ],
+      "frequency": 225000
+    },
+    {
+      "id": "sl_cherry_blossoms",
+      "tag": "cherry_blossoms",
+      "zh": "漫天樱花",
+      "zoneId": "scene_lighting",
+      "subGroupId": "weather_sky",
+      "subGroupLabel": "天气与元素",
+      "aliases": [
+        "樱花",
+        "sakura"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "sl_falling_petals",
+      "tag": "falling_petals",
+      "zh": "飘落花瓣",
+      "zoneId": "scene_lighting",
+      "subGroupId": "weather_sky",
+      "subGroupLabel": "天气与元素",
+      "aliases": [
+        "花瓣飞舞"
+      ],
+      "frequency": 280000
+    },
+    {
+      "id": "sl_cinematic_lighting",
+      "tag": "cinematic_lighting",
+      "zh": "电影级光影",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "大片光",
+        "电影打光"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "sl_volumetric_lighting",
+      "tag": "volumetric_lighting",
+      "zh": "体积光/丁达尔光",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "耶稣光",
+        "光柱"
+      ],
+      "frequency": 265000
+    },
+    {
+      "id": "sl_rim_lighting",
+      "tag": "rim_lighting",
+      "zh": "轮廓边缘光",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "轮廓光",
+        "描边光"
+      ],
+      "frequency": 215000
+    },
+    {
+      "id": "sl_backlighting",
+      "tag": "backlighting",
+      "zh": "逆光通透",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "逆光"
+      ],
+      "frequency": 390000
+    },
+    {
+      "id": "sl_sunlight",
+      "tag": "sunlight",
+      "zh": "明媚阳光",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "conflicts": [
+        "night",
+        "moonlight"
+      ],
+      "aliases": [
+        "日光",
+        "阳光"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "sl_dappled_sunlight",
+      "tag": "dappled_sunlight",
+      "zh": "树影斑驳光",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "conflicts": [
+        "night"
+      ],
+      "aliases": [
+        "林间光斑",
+        "斑驳光影"
+      ],
+      "frequency": 145000
+    },
+    {
+      "id": "sl_moonlight",
+      "tag": "moonlight",
+      "zh": "清冷月光",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "conflicts": [
+        "day",
+        "morning",
+        "sunlight"
+      ],
+      "aliases": [
+        "月色"
+      ],
+      "frequency": 195000
+    },
+    {
+      "id": "sl_neon_lights",
+      "tag": "neon_lights",
+      "zh": "霓虹赛博灯光",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "霓虹灯",
+        "赛博光"
+      ],
+      "frequency": 180000
+    },
+    {
+      "id": "sl_depth_of_field",
+      "tag": "depth_of_field",
+      "zh": "景深虚化",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "背景虚化",
+        "dof"
+      ],
+      "frequency": 590000
+    },
+    {
+      "id": "sl_bokeh",
+      "tag": "bokeh",
+      "zh": "光斑散景",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "散景",
+        "光晕"
+      ],
+      "frequency": 265000
+    },
+    {
+      "id": "sl_lens_flare",
+      "tag": "lens_flare",
+      "zh": "镜头光晕",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "眩光"
+      ],
+      "frequency": 240000
+    },
+    {
+      "id": "sl_glowing_particles",
+      "tag": "light_particles",
+      "zh": "漂浮光粒",
+      "zoneId": "scene_lighting",
+      "subGroupId": "lighting_fx",
+      "subGroupLabel": "光影与光学",
+      "aliases": [
+        "光点",
+        "粒子特效"
+      ],
+      "frequency": 340000
+    },
+    {
+      "id": "neg_worst_quality",
+      "tag": "worst_quality",
+      "zh": "最差画质",
+      "zoneId": "negative",
+      "subGroupId": "neg_quality",
+      "subGroupLabel": "画质伪影抑制",
+      "aliases": [
+        "低质",
+        "最差"
+      ],
+      "frequency": 1950000
+    },
+    {
+      "id": "neg_low_quality",
+      "tag": "low_quality",
+      "zh": "低画质",
+      "zoneId": "negative",
+      "subGroupId": "neg_quality",
+      "subGroupLabel": "画质伪影抑制",
+      "aliases": [
+        "差画质"
+      ],
+      "frequency": 1880000
+    },
+    {
+      "id": "neg_normal_quality",
+      "tag": "normal_quality",
+      "zh": "普通画质",
+      "zoneId": "negative",
+      "subGroupId": "neg_quality",
+      "subGroupLabel": "画质伪影抑制",
+      "aliases": [
+        "一般画质"
+      ],
+      "frequency": 740000
+    },
+    {
+      "id": "neg_lowres",
+      "tag": "lowres",
+      "zh": "低分辨率",
+      "zoneId": "negative",
+      "subGroupId": "neg_quality",
+      "subGroupLabel": "画质伪影抑制",
+      "aliases": [
+        "糊图",
+        "低清"
+      ],
+      "frequency": 1620000
+    },
+    {
+      "id": "neg_jpeg_artifacts",
+      "tag": "jpeg_artifacts",
+      "zh": "JPEG 压缩噪点",
+      "zoneId": "negative",
+      "subGroupId": "neg_quality",
+      "subGroupLabel": "画质伪影抑制",
+      "aliases": [
+        "压缩伪影",
+        "电子包浆"
+      ],
+      "frequency": 1120000
+    },
+    {
+      "id": "neg_blurry",
+      "tag": "blurry",
+      "zh": "画面模糊",
+      "zoneId": "negative",
+      "subGroupId": "neg_quality",
+      "subGroupLabel": "画质伪影抑制",
+      "aliases": [
+        "失焦",
+        "糊"
+      ],
+      "frequency": 980000
+    },
+    {
+      "id": "neg_unfinished",
+      "tag": "unfinished",
+      "zh": "未完成草稿",
+      "zoneId": "negative",
+      "subGroupId": "neg_quality",
+      "subGroupLabel": "画质伪影抑制",
+      "aliases": [
+        "未完工"
+      ],
+      "frequency": 410000
+    },
+    {
+      "id": "neg_bad_anatomy",
+      "tag": "bad_anatomy",
+      "zh": "人体结构错误",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "解剖错误",
+        "崩坏"
+      ],
+      "frequency": 1750000
+    },
+    {
+      "id": "neg_bad_hands",
+      "tag": "bad_hands",
+      "zh": "手部崩坏",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "坏手",
+        "烂手"
+      ],
+      "frequency": 1680000
+    },
+    {
+      "id": "neg_extra_digits",
+      "tag": "extra_digits",
+      "zh": "多余手指",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "六指",
+        "多指"
+      ],
+      "frequency": 1420000
+    },
+    {
+      "id": "neg_fewer_digits",
+      "tag": "fewer_digits",
+      "zh": "缺失手指",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "少指"
+      ],
+      "frequency": 1380000
+    },
+    {
+      "id": "neg_missing_fingers",
+      "tag": "missing_fingers",
+      "zh": "缺指",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "少手指"
+      ],
+      "frequency": 940000
+    },
+    {
+      "id": "neg_extra_limbs",
+      "tag": "extra_limbs",
+      "zh": "多余肢体",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "多手多脚"
+      ],
+      "frequency": 820000
+    },
+    {
+      "id": "neg_deformed",
+      "tag": "deformed",
+      "zh": "畸形扭曲",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "变形"
+      ],
+      "frequency": 740000
+    },
+    {
+      "id": "neg_poorly_drawn_face",
+      "tag": "poorly_drawn_face",
+      "zh": "面部崩坏",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "崩脸"
+      ],
+      "frequency": 610000
+    },
+    {
+      "id": "neg_poorly_drawn_hands",
+      "tag": "poorly_drawn_hands",
+      "zh": "劣质手部绘制",
+      "zoneId": "negative",
+      "subGroupId": "neg_anatomy",
+      "subGroupLabel": "人体结构修复",
+      "aliases": [
+        "手部绘制差"
+      ],
+      "frequency": 640000
+    },
+    {
+      "id": "neg_text",
+      "tag": "text",
+      "zh": "文字文本",
+      "zoneId": "negative",
+      "subGroupId": "neg_text_meta",
+      "subGroupLabel": "水印与边框",
+      "aliases": [
+        "字幕",
+        "字符"
+      ],
+      "frequency": 1520000
+    },
+    {
+      "id": "neg_watermark",
+      "tag": "watermark",
+      "zh": "水印",
+      "zoneId": "negative",
+      "subGroupId": "neg_text_meta",
+      "subGroupLabel": "水印与边框",
+      "aliases": [
+        "角标水印"
+      ],
+      "frequency": 1640000
+    },
+    {
+      "id": "neg_signature",
+      "tag": "signature",
+      "zh": "画师签名",
+      "zoneId": "negative",
+      "subGroupId": "neg_text_meta",
+      "subGroupLabel": "水印与边框",
+      "aliases": [
+        "签名",
+        "落款"
+      ],
+      "frequency": 1380000
+    },
+    {
+      "id": "neg_username",
+      "tag": "username",
+      "zh": "用户名ID",
+      "zoneId": "negative",
+      "subGroupId": "neg_text_meta",
+      "subGroupLabel": "水印与边框",
+      "aliases": [
+        "账号名",
+        "twitter_username"
+      ],
+      "frequency": 1120000
+    },
+    {
+      "id": "neg_cropped",
+      "tag": "cropped",
+      "zh": "构图被裁切",
+      "zoneId": "negative",
+      "subGroupId": "neg_text_meta",
+      "subGroupLabel": "水印与边框",
+      "aliases": [
+        "切头",
+        "裁边"
+      ],
+      "frequency": 940000
+    },
+    {
+      "id": "neg_border",
+      "tag": "border",
+      "zh": "画框白边",
+      "zoneId": "negative",
+      "subGroupId": "neg_text_meta",
+      "subGroupLabel": "水印与边框",
+      "aliases": [
+        "边框",
+        "白边"
+      ],
+      "frequency": 610000
+    },
+    {
+      "id": "neg_speech_bubble",
+      "tag": "speech_bubble",
+      "zh": "漫画对话框",
+      "zoneId": "negative",
+      "subGroupId": "neg_text_meta",
+      "subGroupLabel": "水印与边框",
+      "aliases": [
+        "气泡框"
+      ],
+      "frequency": 520000
+    },
+    {
+      "id": "neg_3d",
+      "tag": "3d",
+      "zh": "排除3D渲染感",
+      "zoneId": "negative",
+      "subGroupId": "neg_style_guard",
+      "subGroupLabel": "风格排除",
+      "aliases": [
+        "3D",
+        "MMD"
+      ],
+      "frequency": 680000
+    },
+    {
+      "id": "neg_realistic",
+      "tag": "realistic",
+      "zh": "排除写实照片感",
+      "zoneId": "negative",
+      "subGroupId": "neg_style_guard",
+      "subGroupLabel": "风格排除",
+      "aliases": [
+        "真人",
+        "三次元"
+      ],
+      "frequency": 620000
+    },
+    {
+      "id": "neg_monochrome",
+      "tag": "monochrome",
+      "zh": "排除黑白单色",
+      "zoneId": "negative",
+      "subGroupId": "neg_style_guard",
+      "subGroupLabel": "风格排除",
+      "aliases": [
+        "黑白"
+      ],
+      "frequency": 740000
+    },
+    {
+      "id": "neg_greyscale",
+      "tag": "greyscale",
+      "zh": "排除灰度图",
+      "zoneId": "negative",
+      "subGroupId": "neg_style_guard",
+      "subGroupLabel": "风格排除",
+      "aliases": [
+        "灰阶"
+      ],
+      "frequency": 580000
+    },
+    {
+      "id": "neg_sketch",
+      "tag": "sketch",
+      "zh": "排除草图线条",
+      "zoneId": "negative",
+      "subGroupId": "neg_style_guard",
+      "subGroupLabel": "风格排除",
+      "aliases": [
+        "线稿"
+      ],
+      "frequency": 540000
+    },
+    {
+      "id": "neg_censored",
+      "tag": "censored",
+      "zh": "排除马赛克/圣光",
+      "zoneId": "negative",
+      "subGroupId": "neg_style_guard",
+      "subGroupLabel": "风格排除",
+      "aliases": [
+        "打码",
+        "圣光"
+      ],
+      "frequency": 880000
+    }
+  ]
+}
