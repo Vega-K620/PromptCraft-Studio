@@ -196,11 +196,14 @@ function getZoneOutput(zoneId: ZoneId): string {
       </div>
     </div>
 
-    <!-- Tab 1: Combined Positive + Negative Output -->
-    <div
-      v-if="outputTab === 'combined'"
-      class="flex-1 overflow-y-auto pc-scroll p-3 space-y-3"
-    >
+    <!-- Tab 1 / Tab 2 Animated Content Switch -->
+    <Transition name="pc-tab-swap" mode="out-in">
+      <!-- Tab 1: Combined Positive + Negative Output -->
+      <div
+        v-if="outputTab === 'combined'"
+        key="combined"
+        class="flex-1 overflow-y-auto pc-scroll p-3 space-y-3"
+      >
       <!-- Positive Output Card -->
       <section class="rounded-xl border border-emerald-500/30 bg-[#1B2336] overflow-hidden">
         <div
@@ -310,7 +313,7 @@ function getZoneOutput(zoneId: ZoneId): string {
     </div>
 
     <!-- Tab 2: Per-Zone Independent Copy (Multi-CLIP Workflow) -->
-    <div v-else class="flex-1 overflow-y-auto pc-scroll p-3 space-y-2.5">
+    <div v-else key="per_zone" class="flex-1 overflow-y-auto pc-scroll p-3 space-y-2.5">
       <p class="text-[11px] text-slate-400 px-0.5">
         适配 ComfyUI 多 <code class="font-mono text-slate-300">CLIP Text Encode</code> / 区域条件拼接工作流，可按当前排序逐分区独立复制：
       </p>
@@ -367,6 +370,7 @@ function getZoneOutput(zoneId: ZoneId): string {
           </p>
         </div>
       </div>
-    </div>
+      </div>
+    </Transition>
   </aside>
 </template>

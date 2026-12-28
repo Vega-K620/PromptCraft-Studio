@@ -2,7 +2,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import type { ComfyParamsKnowledgeBase } from '@/core'
+import {
+  COMFY_SAMPLER_NAMES,
+  COMFY_SCHEDULER_NAMES,
+  type ComfyParamsKnowledgeBase,
+} from '@/core'
 import { useAppStore } from '@/stores/app'
 import { useEditorStore } from '@/stores/editor'
 import { useParamsStore } from '@/stores/params'
@@ -39,32 +43,33 @@ describe('public/data/comfy-params.json integrity', () => {
     }
   })
 
-  it('validates ComfyUI native samplers, schedulers, numeric ranges, and style presets', () => {
-    const samplerNames = new Set(kb.samplers.map((s) => s.name))
-    for (const requiredSampler of [
-      'euler_ancestral',
-      'euler',
-      'dpmpp_2m',
-      'dpmpp_2m_sde',
-      'dpmpp_sde',
-      'dpmpp_3m_sde',
-      'uni_pc',
-      'ddim',
-    ] as const) {
-      expect(samplerNames.has(requiredSampler)).toBe(true)
+  it('validates all 46 ComfyUI samplers, 9 schedulers, direction guides, and style presets', () => {
+    const samplerNames = kb.samplers.map((s) => s.name)
+    expect(samplerNames).toEqual([...COMFY_SAMPLER_NAMES])
+    expect(new Set(samplerNames).size).toBe(46)
+    for (const s of kb.samplers) {
+      expect(s.label.trim().length).toBeGreaterThan(0)
+      expect(s.summary.trim().length).toBeGreaterThan(0)
     }
 
-    const schedulerNames = new Set(kb.schedulers.map((s) => s.name))
-    for (const requiredScheduler of [
-      'normal',
-      'karras',
-      'sgm_uniform',
-      'simple',
-      'beta',
-      'exponential',
-      'ddim_uniform',
-    ] as const) {
-      expect(schedulerNames.has(requiredScheduler)).toBe(true)
+    const schedulerNames = kb.schedulers.map((s) => s.name)
+    expect(schedulerNames).toEqual([...COMFY_SCHEDULER_NAMES])
+    expect(new Set(schedulerNames).size).toBe(9)
+    for (const sc of kb.schedulers) {
+      expect(sc.label.trim().length).toBeGreaterThan(0)
+      expect(sc.summary.trim().length).toBeGreaterThan(0)
+    }
+
+    const samplerSet = new Set(samplerNames)
+    const schedulerSet = new Set(schedulerNames)
+
+    expect(kb.directionGuides).toBeDefined()
+    for (const key of ['resolution', 'steps', 'cfg', 'denoise', 'sNoise'] as const) {
+      const guide = kb.directionGuides?.[key]
+      expect(guide?.lowLabel.trim().length).toBeGreaterThan(0)
+      expect(guide?.lowStyle.trim().length).toBeGreaterThan(0)
+      expect(guide?.highLabel.trim().length).toBeGreaterThan(0)
+      expect(guide?.highStyle.trim().length).toBeGreaterThan(0)
     }
 
     for (const group of [
@@ -90,8 +95,8 @@ describe('public/data/comfy-params.json integrity', () => {
       presetIds.add(preset.id)
       expect(preset.params.width % 64).toBe(0)
       expect(preset.params.height % 64).toBe(0)
-      expect(samplerNames.has(preset.params.sampler)).toBe(true)
-      expect(schedulerNames.has(preset.params.scheduler)).toBe(true)
+      expect(samplerSet.has(preset.params.sampler)).toBe(true)
+      expect(schedulerSet.has(preset.params.scheduler)).toBe(true)
       expect(preset.objectiveProfile.trim().length).toBeGreaterThan(0)
     }
   })

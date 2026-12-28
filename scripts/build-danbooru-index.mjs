@@ -232,9 +232,10 @@ const SUBJECT_EXACT = new Set([
 
 const SUBJECT_PATTERNS = [
   /^\d+\+?(girl|girls|boy|boys|other|others)$/,
-  /^(close|medium|wide|cowboy)_shot$/,
+  /^(close|medium|wide|cowboy|extreme_close)_shot$/,
   /^from_(above|below|behind|side|outside|inside)$/,
   /_focus$/,
+  /^(hetero|yuri|yaoi|bara|shounen-ai|shoujo-ai|threesome|foursome|group|crowd|everyone|no_humans|multiple_persona|facing_viewer|facing_away|facing_another|looking_down_at_viewer|dutch_angle|cowboy_shot|bust_shot|headshot|tachi-e|full-body_portrait|character_profile)$/,
 ]
 
 const ARTIST_STYLE_PATTERNS = [
@@ -245,23 +246,29 @@ const ARTIST_STYLE_PATTERNS = [
   /_\(style\)$/,
   /_\(medium\)$/,
   /_(artstyle|style|coloring|shading|painting|lineart|medium)$/,
-  /^(watercolor|oil_painting|impasto|cel_shading|flat_color|sketch|lineart|monochrome|greyscale|grayscale|pixel_art|chibi|official_art|game_cg|anime_screenshot|painterly|realistic|photorealistic)$/,
+  /^(watercolor|oil_painting|impasto|cel_shading|flat_color|sketch|lineart|monochrome|greyscale|grayscale|sepia|pixel_art|chibi|chibi_only|official_art|game_cg|anime_screenshot|painterly|realistic|photorealistic|traditional_media|digital_media|retro_artstyle|comic|4koma|manga|web_comic|cover|cover_page|magazine_cover|album_cover|doujin_cover|outside_border|border|white_border|black_border|letterboxed|pillarboxed|widescreen|split_screen|multiple_views|character_sheet|reference_sheet|concept_art|sketchbook)$/,
 ]
 
 const ACTION_EXPRESSION_PATTERNS = [
   /^looking_(at|away|back|down|up|to_the_side|afar)/,
-  /(^|_)(smile|smiling|grin|smirk|blush|blushing|crying|tears|frown|pout|wink|expressionless|serious|angry|surprised|embarrassed|shy|happy|sad|nervous|determined|smug|laughing|scowl|glare|staring|yawning|sleeping)$/,
-  /(^|_)(open_mouth|closed_mouth|closed_eyes|half-closed_eyes|wide-eyed|parted_lips|tongue_out|one_eye_closed|winking)$/,
-  /(^|_)(sitting|standing|lying|kneeling|crouching|squatting|leaning|running|walking|jumping|floating|flying|dancing|reaching|hugging|holding|waving|pointing|praying|saluting|stretching|turning|looking_back|eating|drinking|reading|writing|singing|fighting|casting)$/,
-  /^(holding|carrying|eating|drinking|reading|playing|drawing|riding|wielding|hugging|kissing|grabbing|touching|covering|adjusting|pulling|pushing|lifting)_/,
-  /^(arms|hands|hand|finger|fingers|legs|head|body)_(up|down|behind|crossed|together|on|in|out|tilted|raised|apart|spread)/,
-  /(^|_)(peace_sign|v_sign|heart_hands|crossed_arms|dynamic_pose|fighting_stance|contrapposto|pose|gesture)$/,
+  /(^|_)(smile|smiling|grin|smirk|blush|blushing|crying|tears|tearing_up|frown|pout|wink|expressionless|serious|angry|surprised|embarrassed|shy|happy|sad|nervous|determined|smug|laughing|scowl|glare|staring|yawning|sleeping|sleepy|sweat|sweatdrop|sweating|drooling|saliva|nosebleed|ahegao|torogao|shaded_face|anger_vein|puffed_cheeks|drunk|bored|confused|annoyed|disgusted|fear|scared|panicking|shocked|flustered|nervous_smile|evil_smile|seductive_smile|light_smile|blank_stare|eye_contact|averting_eyes|sideways_glance)$/,
+  /(^|_)(open_mouth|closed_mouth|closed_eyes|half-closed_eyes|wide-eyed|parted_lips|tongue_out|one_eye_closed|winking|wavy_mouth|dot_mouth|triangle_mouth|cat_mouth|chestnut_mouth|upper_teeth_only|clenched_teeth|biting_lip|licking_lips|mouth_hold|in_mouth|v-shaped_eyebrows|furrowed_brow|raised_eyebrow|eyelid_pull)$/,
+  /^[:;=8xX><^][\-^']?[dDpPoO3vV\(\)\[\]\/\\<>|@*]+$/,
+  /(^|_)(sitting|standing|lying|kneeling|crouching|squatting|leaning|running|walking|jumping|floating|flying|dancing|reaching|hugging|holding|waving|pointing|praying|saluting|stretching|turning|looking_back|eating|drinking|reading|writing|singing|fighting|casting|straddling|all_fours|knees_up|seiza|wariza|bent_over|arched_back|on_back|on_stomach|on_side|kiss|kissing|french_kiss|undressing|partially_undressed|clothes_lift|shirt_lift|skirt_lift|dress_lift|panty_pull|clothing_pull|adjusting_clothes|adjusting_eyewear|adjusting_hair|hair_tucking|tucking_hair|covering_mouth|covering_eyes|covering_chest|covering_breasts|covering_crotch|clenched_hand|clenched_hands|open_hand|index_finger_raised|finger_to_mouth|finger_in_mouth|hand_on_hip|hands_on_hips|hands_on_own_cheeks|hand_on_own_chest|hands_together|hands_clasped|own_hands_together|own_hands_clasped|crossed_legs|spread_legs|legs_up|legs_together|leg_lift|leg_up|arm_up|arms_up|arms_behind_back|arms_behind_head|hand_up|hands_up|head_tilt|head_rest|leaning_forward|leaning_back|looking_over_eyewear)$/,
+  /^(holding|carrying|eating|drinking|reading|playing|drawing|riding|wielding|hugging|kissing|grabbing|touching|covering|adjusting|pulling|pushing|lifting|pointing|waving|reaching|resting|leaning|sitting_on|standing_on|lying_on)_/,
+  /^(arms|arm|hands|hand|finger|fingers|legs|leg|knees|knee|head|body|torso|back|feet|foot)_(up|down|behind|crossed|together|on|in|out|tilted|raised|apart|spread|bent|folded|clenched|open|extended|outstretched|lifted)/,
+  /(^|_)(peace_sign|v_sign|double_v|heart_hands|crossed_arms|dynamic_pose|fighting_stance|contrapposto|pose|gesture|salute|thumbs_up|middle_finger|beckoning|inviting|curtsy|bowing|handstand|splits|cartwheel)$/,
 ]
 
 const SCENE_LIGHTING_PATTERNS = [
-  /(^|_)(background|indoors|outdoors|sky|cloud|clouds|sunset|sunrise|twilight|dusk|dawn|night|midnight|moon|moonlight|starry_sky|stars|milky_way|sun|sunlight|day|morning|afternoon|evening|golden_hour|blue_hour|overcast|rain|raining|snow|snowing|fog|mist|wind|windy|storm|lightning|rainbow)$/,
-  /(^|_)(lighting|light|backlight|backlighting|rim_light|rim_lighting|volumetric_lighting|god_rays|sunbeam|tyndall|chiaroscuro|shadow|shadows|lens_flare|bokeh|depth_of_field|blurry_background|chromatic_aberration|bloom|glowing|glow|sparkle|sparkles|particles|floating_particles|light_particles|petals|cherry_blossoms|falling_petals|autumn_leaves|fireflies|bubbles|smoke|steam|fire|flames|magic|aura|vignette|film_grain|motion_blur|reflection|water_drop)$/,
-  /(^|_)(forest|woods|beach|ocean|sea|shore|lake|river|water|waterfall|mountain|hill|field|meadow|flower_field|garden|park|city|cityscape|street|alley|bridge|rooftop|balcony|window|classroom|school|library|bedroom|room|cafe|restaurant|shop|train|station|shrine|temple|church|cathedral|castle|palace|ruins|dungeon|cyberpunk|neon|sci-fi|scenery|landscape|horizon|tree|trees|grass|flower|flowers|building|architecture)$/,
+  /(^|_)(background|indoors|outdoors|sky|cloud|clouds|sunset|sunrise|twilight|dusk|dawn|night|midnight|moon|moonlight|starry_sky|stars|star_\(sky\)|milky_way|constellation|sun|sunlight|day|morning|afternoon|evening|golden_hour|blue_hour|overcast|rain|raining|snow|snowing|fog|mist|wind|windy|storm|lightning|rainbow|aurora|eclipse|winter|summer|autumn|spring)$/,
+  /(^|_)(lighting|light|backlight|backlighting|rim_light|rim_lighting|volumetric_lighting|god_rays|sunbeam|sunbeams|tyndall|chiaroscuro|shadow|shadows|lens_flare|bokeh|depth_of_field|blurry_background|chromatic_aberration|bloom|glowing|glow|sparkle|sparkles|particles|floating_particles|light_particles|petals|cherry_blossoms|falling_petals|autumn_leaves|fireflies|bubbles|smoke|steam|fire|flames|magic|aura|vignette|film_grain|motion_blur|reflection|water_drop|caustics|neon_lights|spotlights|dramatic_shadows|dappled_sunlight|light_rays|crepuscular_rays|sunburst|lens_flare)$/,
+  /(^|_)(forest|woods|beach|ocean|sea|shore|lake|river|water|waterfall|mountain|hill|field|meadow|flower_field|garden|park|city|cityscape|street|alley|bridge|rooftop|balcony|window|curtains|classroom|school|library|bedroom|bathroom|bathtub|kitchen|living_room|office|hotel_room|onsen|hot_spring|sauna|poolside|swimming_pool|room|cafe|restaurant|shop|train_interior|station|shrine|temple|church|cathedral|castle|palace|ruins|dungeon|cyberpunk|neon|sci-fi|scenery|landscape|nature|horizon|tree|trees|grass|building|architecture|underwater|outer_space|space|desert|snowfield|cave|cliff|island|harbor|pier|alleyway|hallway|corridor|stairs|staircase|balcony|porch|veranda|fence|railing|wall|floor|ceiling|wooden_floor|tatami|carpet|tile_floor|brick_wall)$/,
+]
+
+const NEGATIVE_EXTRA_PATTERNS = [
+  /^(bad|worst|low|poorly_drawn|extra|missing|mutated|deformed|malformed)_/,
+  /(^|_)(username|watermark|signature|artist_name|web_address|twitter_username|pixiv_id|patreon_username|instagram_username|weibo_username|dated|copyright_notice|english_text|japanese_text|chinese_text|korean_text|speech_bubble|censor|censoring|censored|jpeg_artifacts|compression_artifacts|lowres|blurry|out_of_frame|cropped)$/,
 ]
 
 const ZH_SCENE_REGEX = /(背景|天空|云|日落|日出|夜景|夜晚|月光|星空|光影|光线|逆光|景深|虚化|雨|雪|雾|森林|海滩|大海|城市|街道|教室|房间|城堡|神社|风景|场景|光斑|樱花|花瓣|火焰|烟雾)/
@@ -275,7 +282,7 @@ function inferZoneHint(tag, category, zh) {
   if (category === 'character' || category === 'copyright') return 'character'
   if (category === 'quality') return 'quality'
 
-  if (NEGATIVE_EXACT.has(key) || /^(bad|worst|low|poorly_drawn|extra|missing|mutated|deformed|malformed)_/.test(key)) {
+  if (NEGATIVE_EXACT.has(key) || NEGATIVE_EXTRA_PATTERNS.some((p) => p.test(key))) {
     return 'negative'
   }
 

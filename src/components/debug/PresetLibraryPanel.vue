@@ -18,6 +18,7 @@ import { useParamsStore } from '@/stores/params'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { downloadJsonFile } from '@/utils/storage'
 import { getZoneAccent } from '@/utils/zoneTheme'
+import CollapseTransition from '@/components/common/CollapseTransition.vue'
 
 const emit = defineEmits<{
   notify: [payload: { tone: 'success' | 'error' | 'info'; message: string }]
@@ -220,7 +221,7 @@ async function handleDelete(preset: PromptPreset<ZoneId>) {
   >
     <!-- Left Sidebar: Save Current Workspace as Preset -->
     <aside
-      class="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-700/60 bg-[#131B2E] min-h-0 overflow-y-auto pc-scroll p-4 space-y-3.5"
+      class="pc-pane-left flex flex-col border-b lg:border-b-0 lg:border-r border-slate-700/60 bg-[#131B2E] min-h-0 overflow-y-auto pc-scroll p-4 space-y-3.5"
       aria-label="新建预设配方表单"
     >
       <div class="flex items-center gap-2">
@@ -270,10 +271,9 @@ async function handleDelete(preset: PromptPreset<ZoneId>) {
       </p>
 
       <!-- Zone Selection for Prompt Fragment -->
-      <div
-        v-if="presetKind === 'prompt_fragment'"
-        class="rounded-xl border border-slate-700/60 bg-[#1B2336] p-3 space-y-2"
-      >
+      <CollapseTransition :enter-duration="215" :leave-duration="175">
+        <div v-if="presetKind === 'prompt_fragment'">
+          <div class="rounded-xl border border-slate-700/60 bg-[#1B2336] p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-medium text-slate-200">
             勾选包含分区 ({{ selectedFragmentZones.length }}/8)
@@ -328,7 +328,9 @@ async function handleDelete(preset: PromptPreset<ZoneId>) {
             </span>
           </button>
         </div>
-      </div>
+          </div>
+        </div>
+      </CollapseTransition>
 
       <!-- Meta Fields -->
       <div class="space-y-2.5">
@@ -385,7 +387,7 @@ async function handleDelete(preset: PromptPreset<ZoneId>) {
 
     <!-- Right Main: Preset Library Browser -->
     <main
-      class="flex flex-1 flex-col min-h-0 bg-[#0F172A] overflow-hidden"
+      class="pc-pane-center flex flex-1 flex-col min-h-0 bg-[#0F172A] overflow-hidden"
       aria-label="预设配方库列表"
     >
       <!-- Search & Filter Bar -->
@@ -451,7 +453,12 @@ async function handleDelete(preset: PromptPreset<ZoneId>) {
           </p>
         </div>
 
-        <div v-else class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+        <TransitionGroup
+          v-else
+          name="pc-card-list"
+          tag="div"
+          class="grid grid-cols-1 xl:grid-cols-2 gap-3"
+        >
           <article
             v-for="preset in filteredPresets"
             :key="preset.id"
@@ -542,23 +549,26 @@ async function handleDelete(preset: PromptPreset<ZoneId>) {
               </div>
 
               <!-- Expandable Token Preview -->
-              <div
-                v-if="expandedPresetId === preset.id"
-                class="rounded-lg border border-slate-700/60 bg-[#0F172A]/80 p-2.5 space-y-1.5 max-h-40 overflow-y-auto pc-scroll"
-              >
-                <div
-                  v-for="zId in getPresetNonEmptyZones(preset)"
-                  :key="zId"
-                  class="text-[11px]"
-                >
-                  <span class="font-medium text-slate-400 mr-1.5">
-                    [{{ getZoneLabel(zId) }}]
-                  </span>
-                  <span class="font-mono text-slate-200 break-words">
-                    {{ formatZoneTokensPreview(preset, zId) }}
-                  </span>
+              <CollapseTransition :enter-duration="200" :leave-duration="165">
+                <div v-if="expandedPresetId === preset.id">
+                  <div
+                    class="rounded-lg border border-slate-700/60 bg-[#0F172A]/80 p-2.5 space-y-1.5 max-h-40 overflow-y-auto pc-scroll"
+                  >
+                    <div
+                      v-for="zId in getPresetNonEmptyZones(preset)"
+                      :key="zId"
+                      class="text-[11px]"
+                    >
+                      <span class="font-medium text-slate-400 mr-1.5">
+                        [{{ getZoneLabel(zId) }}]
+                      </span>
+                      <span class="font-mono text-slate-200 break-words">
+                        {{ formatZoneTokensPreview(preset, zId) }}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </CollapseTransition>
             </div>
 
             <!-- Action Footer -->
@@ -615,7 +625,7 @@ async function handleDelete(preset: PromptPreset<ZoneId>) {
               </div>
             </div>
           </article>
-        </div>
+        </TransitionGroup>
       </div>
     </main>
   </div>

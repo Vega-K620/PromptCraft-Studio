@@ -46,12 +46,34 @@ export interface NumericRangeEffect {
   traits: VisualTraitItem[]
 }
 
+export type NumericParamKey = 'resolution' | 'steps' | 'cfg' | 'denoise' | 'sNoise'
+
+export interface ParamDirectionGuide {
+  /** Compact heading for lowering the parameter (e.g. "拉低 (< 1MP)"). */
+  lowLabel: string
+  /** Objective style tendency when pulling the parameter lower. */
+  lowStyle: string
+  /** Compact heading for raising the parameter (e.g. "拉高 (> 1MP)"). */
+  highLabel: string
+  /** Objective style tendency when pushing the parameter higher. */
+  highStyle: string
+}
+
 export type SamplerFamily = 'ancestral' | 'ode' | 'sde' | 'multistep'
+
+export type SamplerGroup =
+  | 'euler_heun'
+  | 'dpm_dpmpp'
+  | 'cfg_pp'
+  | 'modern'
+  | 'classic'
 
 export interface SamplerOptionInfo {
   name: ComfySamplerName
   label: string
   family: SamplerFamily
+  group?: SamplerGroup
+  popular?: boolean
   stochastic: boolean
   convergence: 'convergent' | 'evolving'
   speedTier: 'fast' | 'medium' | 'slow'
@@ -96,6 +118,7 @@ export interface ComfyParamsKnowledgeBase {
   profileId: string
   pixelBudget: PixelBudgetConfig
   aspectPresets: AspectRatioPreset[]
+  directionGuides?: Record<NumericParamKey, ParamDirectionGuide>
   resolutionBands: NumericRangeEffect[]
   stepsRanges: NumericRangeEffect[]
   cfgRanges: NumericRangeEffect[]
@@ -140,6 +163,8 @@ export interface ParamImpactCard {
   currentValueLabel: string
   bandLabel: string
   summary: string
+  /** Low-vs-High style tendency contrast for numeric parameters. */
+  directionGuide?: ParamDirectionGuide
   traits: VisualTraitItem[]
 }
 

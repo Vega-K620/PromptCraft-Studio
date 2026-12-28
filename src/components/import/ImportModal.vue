@@ -424,11 +424,12 @@ function roleBadgeText(role: ComfyTextNodeCandidate['roleHint']): string {
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="app.importModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 sm:p-5 backdrop-blur-xs"
-      @mousedown.self="app.closeImportModal()"
-    >
+    <Transition name="pc-modal" appear>
+      <div
+        v-if="app.importModalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 sm:p-5 backdrop-blur-xs"
+        @mousedown.self="app.closeImportModal()"
+      >
       <div
         ref="dialogRef"
         role="dialog"
@@ -514,8 +515,9 @@ function roleBadgeText(role: ComfyTextNodeCandidate['roleHint']): string {
 
         <!-- Modal Body -->
         <div class="flex-1 min-h-0 overflow-y-auto pc-scroll p-4 space-y-4">
+          <Transition name="pc-tab-swap" mode="out-in">
           <!-- ==================== TAB 1: PNG IMPORT ==================== -->
-          <div v-if="app.importModalTab === 'png'" class="space-y-4">
+          <div v-if="app.importModalTab === 'png'" key="png" class="space-y-4">
             <input
               ref="fileInputRef"
               type="file"
@@ -908,7 +910,7 @@ function roleBadgeText(role: ComfyTextNodeCandidate['roleHint']): string {
           </div>
 
           <!-- ==================== TAB 2: SMART TEXT SPLIT ==================== -->
-          <div v-else class="space-y-4">
+          <div v-else key="text" class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="text-xs text-slate-300">
                 粘贴任意外部 ComfyUI 提示词，自动解析权重 <code class="font-mono text-emerald-300">(tag:1.15)</code>、转义括号 <code class="font-mono text-emerald-300">\( \)</code>、动态 <code class="font-mono text-emerald-300">{a|b}</code>、<code class="font-mono text-emerald-300">BREAK</code> 与 <code class="font-mono text-emerald-300">&lt;lora:...&gt;</code>，并按词库拆块归类。
@@ -980,6 +982,7 @@ function roleBadgeText(role: ComfyTextNodeCandidate['roleHint']): string {
               />
             </section>
           </div>
+          </Transition>
         </div>
 
         <!-- Modal Footer -->
@@ -1051,6 +1054,7 @@ function roleBadgeText(role: ComfyTextNodeCandidate['roleHint']): string {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </Transition>
   </Teleport>
 </template>

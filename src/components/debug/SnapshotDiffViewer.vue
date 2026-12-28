@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   Filter,
   GitCompareArrows,
@@ -17,6 +16,7 @@ import { formatWeight, type ZoneId } from '@/core'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useEditorStore } from '@/stores/editor'
 import { getZoneAccent } from '@/utils/zoneTheme'
+import CollapseTransition from '@/components/common/CollapseTransition.vue'
 
 const emit = defineEmits<{
   notify: [payload: { tone: 'success' | 'error' | 'info'; message: string }]
@@ -606,42 +606,47 @@ function handleRollback(targetId: string, label: string) {
                 输出文本已变化
               </span>
             </div>
-            <ChevronDown v-if="showCompiledPreview" class="h-4 w-4 text-slate-400" />
-            <ChevronRight v-else class="h-4 w-4 text-slate-400" />
+            <ChevronRight
+              class="h-4 w-4 text-slate-400 transition-transform duration-200 ease-out"
+              :class="{ 'rotate-90': showCompiledPreview }"
+            />
           </button>
 
-          <div
-            v-if="showCompiledPreview"
-            class="grid grid-cols-1 xl:grid-cols-2 gap-3 p-3.5 border-t border-slate-700/50"
-          >
-            <div class="space-y-2 rounded-lg border border-sky-500/30 bg-[#0F172A]/80 p-3">
-              <div class="text-[11px] font-semibold text-sky-300">
-                基准 A：{{ report.snapshotAName }}
+          <CollapseTransition :enter-duration="220" :leave-duration="185">
+            <div v-if="showCompiledPreview">
+              <div
+                class="grid grid-cols-1 xl:grid-cols-2 gap-3 p-3.5 border-t border-slate-700/50"
+              >
+              <div class="space-y-2 rounded-lg border border-sky-500/30 bg-[#0F172A]/80 p-3">
+                <div class="text-[11px] font-semibold text-sky-300">
+                  基准 A：{{ report.snapshotAName }}
+                </div>
+                <div>
+                  <div class="font-mono text-[10px] text-emerald-400 mb-1">Positive</div>
+                  <pre class="whitespace-pre-wrap break-words font-mono text-[11px] text-slate-200 leading-relaxed">{{ report.compiled.positiveA || '// 空' }}</pre>
+                </div>
+                <div class="border-t border-slate-800 pt-2">
+                  <div class="font-mono text-[10px] text-red-400 mb-1">Negative</div>
+                  <pre class="whitespace-pre-wrap break-words font-mono text-[11px] text-slate-300 leading-relaxed">{{ report.compiled.negativeA || '// 空' }}</pre>
+                </div>
               </div>
-              <div>
-                <div class="font-mono text-[10px] text-emerald-400 mb-1">Positive</div>
-                <pre class="whitespace-pre-wrap break-words font-mono text-[11px] text-slate-200 leading-relaxed">{{ report.compiled.positiveA || '// 空' }}</pre>
-              </div>
-              <div class="border-t border-slate-800 pt-2">
-                <div class="font-mono text-[10px] text-red-400 mb-1">Negative</div>
-                <pre class="whitespace-pre-wrap break-words font-mono text-[11px] text-slate-300 leading-relaxed">{{ report.compiled.negativeA || '// 空' }}</pre>
-              </div>
-            </div>
 
-            <div class="space-y-2 rounded-lg border border-emerald-500/30 bg-[#0F172A]/80 p-3">
-              <div class="text-[11px] font-semibold text-emerald-300">
-                对比 B：{{ report.snapshotBName }}
+              <div class="space-y-2 rounded-lg border border-emerald-500/30 bg-[#0F172A]/80 p-3">
+                <div class="text-[11px] font-semibold text-emerald-300">
+                  对比 B：{{ report.snapshotBName }}
+                </div>
+                <div>
+                  <div class="font-mono text-[10px] text-emerald-400 mb-1">Positive</div>
+                  <pre class="whitespace-pre-wrap break-words font-mono text-[11px] text-slate-200 leading-relaxed">{{ report.compiled.positiveB || '// 空' }}</pre>
+                </div>
+                <div class="border-t border-slate-800 pt-2">
+                  <div class="font-mono text-[10px] text-red-400 mb-1">Negative</div>
+                  <pre class="whitespace-pre-wrap break-words font-mono text-[11px] text-slate-300 leading-relaxed">{{ report.compiled.negativeB || '// 空' }}</pre>
+                </div>
               </div>
-              <div>
-                <div class="font-mono text-[10px] text-emerald-400 mb-1">Positive</div>
-                <pre class="whitespace-pre-wrap break-words font-mono text-[11px] text-slate-200 leading-relaxed">{{ report.compiled.positiveB || '// 空' }}</pre>
-              </div>
-              <div class="border-t border-slate-800 pt-2">
-                <div class="font-mono text-[10px] text-red-400 mb-1">Negative</div>
-                <pre class="whitespace-pre-wrap break-words font-mono text-[11px] text-slate-300 leading-relaxed">{{ report.compiled.negativeB || '// 空' }}</pre>
               </div>
             </div>
-          </div>
+          </CollapseTransition>
         </section>
       </template>
     </div>

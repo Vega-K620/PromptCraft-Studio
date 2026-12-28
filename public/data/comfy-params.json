@@ -140,6 +140,38 @@
       "framingNote": "接近 2K 的宽屏高分档位，常用于二阶段场景细节与光影锐化。"
     }
   ],
+  "directionGuides": {
+    "resolution": {
+      "lowLabel": "拉低分辨率 (< 1MP)",
+      "lowStyle": "大色块与剪影更概括、笔触偏草图轻盈，微小五官和复杂装饰自动简化，单图推理速度更快。",
+      "highLabel": "拉高分辨率 (> 1MP / 高分)",
+      "highStyle": "线稿锐度、发丝与服饰微纹理密度提升、视野更开阔；直出超过 1MP 过多易出现构图元素重复，通常用于二阶段放大精修。"
+    },
+    "steps": {
+      "lowLabel": "拉低步数 (如 12–20)",
+      "lowStyle": "笔触概括轻快、色块干净利落，略带平涂或草绘松弛感，细节收敛较少但出图极快。",
+      "highLabel": "拉高步数 (如 32–50+)",
+      "highStyle": "发丝、衣褶、厚涂笔触与光影渐变更紧实细腻；确定性采样器后期趋于定型，随机型（Ancestral / SDE）会持续演化微纹理与细节。"
+    },
+    "cfg": {
+      "lowLabel": "拉低 CFG (如 2.5–4.5)",
+      "lowStyle": "低饱和、低对比、柔光灰调与水彩/电影空气感更强，轮廓柔和自然，模型自由发挥度高、不易出现生硬黑边。",
+      "highLabel": "拉高 CFG (如 7.0–12+)",
+      "highStyle": "高饱和、强明暗反差、赛璐璐硬边与视觉冲击力显著增强，严格紧扣细碎词条；过高易出现溢色、过锐、暗部死黑或海报过曝质感。"
+    },
+    "denoise": {
+      "lowLabel": "拉低 Denoise (如 0.15–0.45)",
+      "lowStyle": "高度保留输入底图构图、姿势、五官与主色调，仅做轻微润色、去锯齿或二阶段高清线稿与材质锐化。",
+      "highLabel": "拉高 Denoise (如 0.65–1.00)",
+      "highStyle": "大幅重塑画风、光影与结构细节；达到 1.00 为纯文生图从零噪声生成，完全按当前提示词重新构图。"
+    },
+    "sNoise": {
+      "lowLabel": "拉低 s_noise (< 1.00)",
+      "lowStyle": "画面表面更平滑洁净、噪点与杂讯减少，色块平顺通透、偏现代清爽平涂感，细微肌理同步收敛。",
+      "highLabel": "拉高 s_noise (> 1.00)",
+      "highStyle": "激发更活跃的发丝、织物肌理、手绘笔触与胶片颗粒感；过高则边缘变松散、出现明显粗糙噪点（主要对随机型采样器生效）。"
+    }
+  },
   "resolutionBands": [
     {
       "id": "res_low",
@@ -319,25 +351,11 @@
   ],
   "samplers": [
     {
-      "name": "euler_ancestral",
-      "label": "Euler a (祖先随机)",
-      "family": "ancestral",
-      "stochastic": true,
-      "convergence": "evolving",
-      "speedTier": "fast",
-      "summary": "Illustrious 二次元最经典的轻量祖先采样器：每步注入少量随机噪声，线条柔和灵动、色彩通透干净，适合赛璐璐与灵动动漫插画。",
-      "visualEffects": {
-        "linework": "线条流畅柔和，边缘不易僵硬死板",
-        "color": "色彩清亮通透，肤色过渡自然",
-        "detail": "细节偏概括轻盈，不刻意堆砌高频噪点",
-        "reproducibility": "非严格收敛：增减步数会轻微改变姿势、发丝或小配件"
-      },
-      "pairedSchedulers": ["normal", "simple", "beta"]
-    },
-    {
       "name": "euler",
       "label": "Euler (经典欧拉)",
       "family": "ode",
+      "group": "euler_heun",
+      "popular": true,
       "stochastic": false,
       "convergence": "convergent",
       "speedTier": "fast",
@@ -351,9 +369,304 @@
       "pairedSchedulers": ["normal", "simple", "sgm_uniform", "beta"]
     },
     {
+      "name": "euler_cfg_pp",
+      "label": "Euler CFG++ (低引导洁净)",
+      "family": "ode",
+      "group": "cfg_pp",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "Euler 的 CFG++ 变体，通过流形引导抑制过饱和与偏色，通常搭配极低 CFG (1.0–2.0) 呈现自然通透的平涂与插画色彩。",
+      "visualEffects": {
+        "linework": "线条干净顺滑，减少高引导导致的生硬黑边",
+        "color": "色调自然柔和，极少出现溢色或暗部死黑",
+        "detail": "表面平整洁净，中间调过渡柔和",
+        "reproducibility": "确定性收敛，低 CFG 区间一致性稳定"
+      },
+      "pairedSchedulers": ["normal", "simple", "sgm_uniform", "beta"]
+    },
+    {
+      "name": "euler_ancestral",
+      "label": "Euler a (祖先随机)",
+      "family": "ancestral",
+      "group": "euler_heun",
+      "popular": true,
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "fast",
+      "summary": "Illustrious 二次元最经典的轻量祖先采样器：每步注入少量随机噪声，线条柔和灵动、色彩通透干净，适合赛璐璐与灵动动漫插画。",
+      "visualEffects": {
+        "linework": "线条流畅柔和，边缘不易僵硬死板",
+        "color": "色彩清亮通透，肤色过渡自然",
+        "detail": "细节偏概括轻盈，不刻意堆砌高频噪点",
+        "reproducibility": "非严格收敛：增减步数会轻微改变姿势、发丝或小配件"
+      },
+      "pairedSchedulers": ["normal", "simple", "beta"]
+    },
+    {
+      "name": "euler_ancestral_cfg_pp",
+      "label": "Euler a CFG++ (柔彩祖先)",
+      "family": "ancestral",
+      "group": "cfg_pp",
+      "popular": true,
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "fast",
+      "summary": "Euler a 的 CFG++ 改进版：在低 CFG (1.0–2.0) 下兼具祖先采样的灵动笔触与更通透柔和的色彩层次，显著缓解过曝与锐化发硬。",
+      "visualEffects": {
+        "linework": "线条轻盈灵动，笔触柔顺自然",
+        "color": "光影温润清澈，避免传统高 CFG 导致的色块炸裂",
+        "detail": "细节轻快干净，空气感表现较好",
+        "reproducibility": "祖先随机特性，步数改变会带来细微演化"
+      },
+      "pairedSchedulers": ["normal", "simple", "beta"]
+    },
+    {
+      "name": "heun",
+      "label": "Heun (二阶改进欧拉)",
+      "family": "ode",
+      "group": "euler_heun",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "slow",
+      "summary": "二阶确定性 ODE 求解器：每步执行预测与校正两次计算，相比基础 Euler 拥有更精准的明暗曲线与更干净的精细边缘。",
+      "visualEffects": {
+        "linework": "轮廓非常精准细腻，无随机噪点干扰",
+        "color": "色彩层次顺滑且保真度高",
+        "detail": "干净通透，兼顾平滑表面与清晰微结构",
+        "reproducibility": "高度稳定收敛，计算耗时约为 Euler 的 2 倍"
+      },
+      "pairedSchedulers": ["normal", "karras", "sgm_uniform"]
+    },
+    {
+      "name": "heunpp2",
+      "label": "Heun++ 2 (改进二阶欧拉)",
+      "family": "ode",
+      "group": "euler_heun",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "slow",
+      "summary": "Heun 的自适应二阶改进变体：优化预测-校正步间权重，进一步减少高曲率区域的轮廓误差与细碎锯齿。",
+      "visualEffects": {
+        "linework": "细线精准平滑，几何与五官边界收束利落",
+        "color": "明暗过渡均匀干净，层次准确",
+        "detail": "微观结构清晰克制，无额外随机颗粒",
+        "reproducibility": "确定性收敛，单步计算量约 2 倍于 Euler"
+      },
+      "pairedSchedulers": ["normal", "karras", "sgm_uniform"]
+    },
+    {
+      "name": "exp_heun_2_x0",
+      "label": "Exp Heun 2 x0 (指数二阶)",
+      "family": "ode",
+      "group": "euler_heun",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "slow",
+      "summary": "基于 x0 预测的指数积分二阶 Heun 求解器：在中等偏低步数下即可保持稳定的结构精度与柔和干净的光影过渡。",
+      "visualEffects": {
+        "linework": "轮廓工整清晰，结构误差较低",
+        "color": "色彩与影调过渡自然连贯",
+        "detail": "细节干净扎实，较少出现多余伪影",
+        "reproducibility": "确定性收敛，每步两次函数评估"
+      },
+      "pairedSchedulers": ["normal", "karras", "beta", "kl_optimal"]
+    },
+    {
+      "name": "exp_heun_2_x0_sde",
+      "label": "Exp Heun 2 x0 SDE (指数随机)",
+      "family": "sde",
+      "group": "euler_heun",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "Exp Heun 2 x0 的 SDE 随机版本：在二阶指数积分的精准骨架上引入随机噪声演化，增强织物、发丝与绘画肌理。",
+      "visualEffects": {
+        "linework": "边缘立体柔和，兼具精准度与手绘呼吸感",
+        "color": "光影细腻富有体积感，氛围温润",
+        "detail": "表面微纹理丰富自然，适合精细厚涂",
+        "reproducibility": "随机演化特性，步数改变会微调局部肌理"
+      },
+      "pairedSchedulers": ["karras", "beta", "exponential"]
+    },
+    {
+      "name": "dpm_2",
+      "label": "DPM 2 (二阶 DPM)",
+      "family": "ode",
+      "group": "dpm_dpmpp",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "slow",
+      "summary": "经典二阶扩散概率模型确定性求解器：每步执行中点预测与校正，细节扎实规整，整体偏经典插画质感。",
+      "visualEffects": {
+        "linework": "线条稳重扎实，边界清晰",
+        "color": "色调沉稳均衡，反差适中",
+        "detail": "中景与表面纹理刻画工整",
+        "reproducibility": "确定性收敛，每步 2 次模型推理"
+      },
+      "pairedSchedulers": ["karras", "normal", "exponential"]
+    },
+    {
+      "name": "dpm_2_ancestral",
+      "label": "DPM 2 a (二阶祖先 DPM)",
+      "family": "ancestral",
+      "group": "dpm_dpmpp",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "DPM 2 的祖先随机变体：在二阶中点求解基础上注入随机噪声，兼顾灵动线条、柔美肤色与更丰富的局部笔触。",
+      "visualEffects": {
+        "linework": "轮廓柔韧灵动，比确定性 DPM2 更具手绘感",
+        "color": "光影层次柔和饱满，色彩温润",
+        "detail": "服饰与发丝微细节较丰富，略带柔焦氛围",
+        "reproducibility": "祖先随机特性，步数变动会演化细节与姿态"
+      },
+      "pairedSchedulers": ["karras", "normal", "beta"]
+    },
+    {
+      "name": "lms",
+      "label": "LMS (线性多步法)",
+      "family": "multistep",
+      "group": "classic",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "经典线性多步确定性求解器：利用前几步梯度插值推进，画面风格偏柔和克制、略带早期扩散模型的复古平滑感。",
+      "visualEffects": {
+        "linework": "线条平顺偏柔，低步数下轮廓略软",
+        "color": "色彩温和沉稳，反差克制",
+        "detail": "细节平滑展开，需稍高步数充分锐化",
+        "reproducibility": "确定性收敛，速度快"
+      },
+      "pairedSchedulers": ["karras", "normal"]
+    },
+    {
+      "name": "ab3",
+      "label": "AB3 (三阶 Adams-Bashforth)",
+      "family": "multistep",
+      "group": "modern",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "三阶 Adams-Bashforth 显式线性多步求解器：综合历史三步斜率进行确定性外推，单步开销低且中步数细节收束紧实。",
+      "visualEffects": {
+        "linework": "线稿紧实利落，几何边界清楚",
+        "color": "色阶明快直接，过渡干净",
+        "detail": "细节成型快，整体偏清晰工整",
+        "reproducibility": "确定性收敛，单步推理速度快"
+      },
+      "pairedSchedulers": ["normal", "karras", "sgm_uniform", "simple"]
+    },
+    {
+      "name": "dpm_fast",
+      "label": "DPM Fast (定步快速)",
+      "family": "ode",
+      "group": "dpm_dpmpp",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "早期定步长快速 DPM 求解器：针对极少步数（10–20 步）快速生成主体设计，画面概括明快，高步数边际提升较小。",
+      "visualEffects": {
+        "linework": "轮廓成型迅速，偏简洁概括",
+        "color": "大色块直接清晰，过渡略简",
+        "detail": "适合快速预览，复杂纹理精雕能力有限",
+        "reproducibility": "确定性路径，推理快捷"
+      },
+      "pairedSchedulers": ["normal", "simple"]
+    },
+    {
+      "name": "dpm_adaptive",
+      "label": "DPM Adaptive (自适应步长)",
+      "family": "ode",
+      "group": "dpm_dpmpp",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "slow",
+      "summary": "基于误差容限自动调节步长的 DPM 求解器：实际迭代次数由误差阈值决定而非严格跟随 steps，精度高但耗时较长且不固定。",
+      "visualEffects": {
+        "linework": "轮廓高精度收束，较少欠收敛瑕疵",
+        "color": "光影与色彩还原准确稳定",
+        "detail": "细节饱满工整，整体一致性高",
+        "reproducibility": "确定性高精度收敛，耗时随画面复杂度浮动"
+      },
+      "pairedSchedulers": ["normal", "karras"]
+    },
+    {
+      "name": "dpmpp_2s_ancestral",
+      "label": "DPM++ 2S a (二阶祖先)",
+      "family": "ancestral",
+      "group": "dpm_dpmpp",
+      "popular": true,
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "兼具 Euler a 的柔美动漫韵味与 DPM++ 的细节刻画能力，画面柔和细腻且五官表现灵动，每步执行两次评估速度略慢。",
+      "visualEffects": {
+        "linework": "线条柔韧顺滑，二次元表现力强",
+        "color": "明亮柔和，光晕过渡舒适",
+        "detail": "比 Euler a 略多一分细腻纹理，同时保留清爽感",
+        "reproducibility": "祖先随机特性，步数变化会轻微改变构图细节"
+      },
+      "pairedSchedulers": ["karras", "normal", "beta"]
+    },
+    {
+      "name": "dpmpp_2s_ancestral_cfg_pp",
+      "label": "DPM++ 2S a CFG++ (柔光二阶)",
+      "family": "ancestral",
+      "group": "cfg_pp",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "DPM++ 2S a 的 CFG++ 变体：配合极低 CFG (1.0–2.0) 呈现温润淡雅的色彩与灵动细腻的二次元笔触，极少出现焦灼过曝。",
+      "visualEffects": {
+        "linework": "轮廓细腻柔滑，减少生硬描边",
+        "color": "低反差通透感与柔光氛围表现突出",
+        "detail": "五官与服饰纹理细腻而不杂乱",
+        "reproducibility": "祖先随机演化，每步 2 次模型评估"
+      },
+      "pairedSchedulers": ["karras", "normal", "beta"]
+    },
+    {
+      "name": "dpmpp_sde",
+      "label": "DPM++ SDE (二阶随机)",
+      "family": "sde",
+      "group": "dpm_dpmpp",
+      "popular": true,
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "每步进行两次函数评估的高质感随机采样器：光影柔和丰满、表面材质极具空气感与绘画笔触感，单步计算量约为普通采样器的 2 倍。",
+      "visualEffects": {
+        "linework": "线条自然融入体块光影，绘画感强",
+        "color": "色调温润醇厚，高光溢散与阴影层次细腻",
+        "detail": "细节饱满富有机理感，常用于精绘与高质感人像",
+        "reproducibility": "随机演化明显，步数改变会带来可见的局部重构"
+      },
+      "pairedSchedulers": ["karras", "exponential", "beta"]
+    },
+    {
+      "name": "dpmpp_sde_gpu",
+      "label": "DPM++ SDE GPU (GPU随机)",
+      "family": "sde",
+      "group": "dpm_dpmpp",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "DPM++ SDE 的 GPU 随机数版本：画面质感与光影风格与 dpmpp_sde 一致，步间噪声直接在 GPU 生成以减少 CPU 同步开销。",
+      "visualEffects": {
+        "linework": "线条自然融入光影，绘画手感饱满",
+        "color": "色调温润立体，空气感与高光层次丰富",
+        "detail": "微观材质与笔触肌理细腻丰满",
+        "reproducibility": "随机演化特性，完全复现依赖相同 GPU 架构"
+      },
+      "pairedSchedulers": ["karras", "exponential", "beta"]
+    },
+    {
       "name": "dpmpp_2m",
       "label": "DPM++ 2M (二阶多步)",
       "family": "multistep",
+      "group": "dpm_dpmpp",
+      "popular": true,
       "stochastic": false,
       "convergence": "convergent",
       "speedTier": "fast",
@@ -367,9 +680,28 @@
       "pairedSchedulers": ["karras", "sgm_uniform", "normal"]
     },
     {
+      "name": "dpmpp_2m_cfg_pp",
+      "label": "DPM++ 2M CFG++ (柔和多步)",
+      "family": "multistep",
+      "group": "cfg_pp",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "DPM++ 2M 的 CFG++ 变体：保持高效确定性收敛与工整构图，同时在低 CFG (1.0–2.0) 下大幅缓和硬边与色彩过饱和。",
+      "visualEffects": {
+        "linework": "线稿整齐清晰，边界比标准 2M 更柔顺",
+        "color": "色彩自然克制，高光与暗部过渡顺滑",
+        "detail": "干净工整，较少出现锐化伪影",
+        "reproducibility": "高收敛一致性，适合低 CFG 精确调词"
+      },
+      "pairedSchedulers": ["karras", "sgm_uniform", "normal", "beta"]
+    },
+    {
       "name": "dpmpp_2m_sde",
       "label": "DPM++ 2M SDE (随机微纹理)",
       "family": "sde",
+      "group": "dpm_dpmpp",
+      "popular": true,
       "stochastic": true,
       "convergence": "evolving",
       "speedTier": "medium",
@@ -383,25 +715,63 @@
       "pairedSchedulers": ["karras", "exponential", "beta"]
     },
     {
-      "name": "dpmpp_sde",
-      "label": "DPM++ SDE (二阶随机)",
+      "name": "dpmpp_2m_sde_gpu",
+      "label": "DPM++ 2M SDE GPU (高效厚涂)",
       "family": "sde",
+      "group": "dpm_dpmpp",
+      "popular": true,
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "medium",
+      "summary": "DPM++ 2M SDE 的 GPU 随机数版本：ComfyUI 中最常用的厚涂与高质感采样器之一，视觉风格与 dpmpp_2m_sde 相同且执行流畅。",
+      "visualEffects": {
+        "linework": "轮廓立体自然，兼容二次元线稿与厚涂体块",
+        "color": "光影对比与环境反射层次丰富",
+        "detail": "发丝、布料与表面肌理表现力强",
+        "reproducibility": "随机演化特性，GPU 侧生成噪声序列"
+      },
+      "pairedSchedulers": ["karras", "exponential", "beta"]
+    },
+    {
+      "name": "dpmpp_2m_sde_heun",
+      "label": "DPM++ 2M SDE Heun (二阶校正)",
+      "family": "sde",
+      "group": "dpm_dpmpp",
       "stochastic": true,
       "convergence": "evolving",
       "speedTier": "slow",
-      "summary": "每步进行两次函数评估的高质感随机采样器：光影柔和丰满、表面材质极具空气感与绘画笔触感，单步计算量约为普通采样器的 2 倍。",
+      "summary": "在 DPM++ 2M SDE 基础上引入 Heun 二阶校正步骤：兼顾厚涂随机微纹理与更高的结构边缘精度，耗时较标准版略增。",
       "visualEffects": {
-        "linework": "线条自然融入体块光影，绘画感强",
-        "color": "色调温润醇厚，高光溢散与阴影层次细腻",
-        "detail": "细节饱满富有机理感，常用于精绘与高质感人像",
-        "reproducibility": "随机演化明显，步数改变会带来可见的局部重构"
+        "linework": "轮廓兼顾立体厚度与高精度收束",
+        "color": "影调过渡更丝滑，层次细腻",
+        "detail": "高密度细节更工整，减少随机噪点毛刺",
+        "reproducibility": "随机演化但骨架更稳，计算量略高"
       },
-      "pairedSchedulers": ["karras", "exponential"]
+      "pairedSchedulers": ["karras", "exponential", "beta"]
+    },
+    {
+      "name": "dpmpp_2m_sde_heun_gpu",
+      "label": "DPM++ 2M SDE Heun GPU",
+      "family": "sde",
+      "group": "dpm_dpmpp",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "DPM++ 2M SDE Heun 的 GPU 随机数版本：保留 Heun 校正的高精轮廓与温润厚涂肌理，噪声采样在 GPU 端完成。",
+      "visualEffects": {
+        "linework": "线条精准且富有厚涂体积感",
+        "color": "色彩与明暗层次细腻顺滑",
+        "detail": "微观纹理紧实精致，毛刺较少",
+        "reproducibility": "随机演化特性，依赖同型号 GPU 复现噪声"
+      },
+      "pairedSchedulers": ["karras", "exponential", "beta"]
     },
     {
       "name": "dpmpp_3m_sde",
       "label": "DPM++ 3M SDE (三阶随机)",
       "family": "sde",
+      "group": "dpm_dpmpp",
+      "popular": true,
       "stochastic": true,
       "convergence": "evolving",
       "speedTier": "medium",
@@ -415,41 +785,317 @@
       "pairedSchedulers": ["karras", "exponential", "beta"]
     },
     {
-      "name": "dpmpp_2s_ancestral",
-      "label": "DPM++ 2S a (二阶祖先)",
-      "family": "ancestral",
+      "name": "dpmpp_3m_sde_gpu",
+      "label": "DPM++ 3M SDE GPU (三阶GPU)",
+      "family": "sde",
+      "group": "dpm_dpmpp",
       "stochastic": true,
       "convergence": "evolving",
-      "speedTier": "slow",
-      "summary": "兼具 Euler a 的柔美动漫韵味与 DPM++ 的细节刻画能力，画面柔和细腻且五官表现灵动，计算速度略慢。",
+      "speedTier": "medium",
+      "summary": "DPM++ 3M SDE 的 GPU 随机数版本：在华丽大场景与繁复材质刻画上表现一致，噪声生成由 GPU 侧执行。",
       "visualEffects": {
-        "linework": "线条柔韧顺滑，二次元表现力强",
-        "color": "明亮柔和，光晕过渡舒适",
-        "detail": "比 Euler a 略多一分细腻纹理，同时保留清爽感",
-        "reproducibility": "祖先随机特性，步数变化会轻微改变构图细节"
+        "linework": "复杂结构与细部线条锐利精致",
+        "color": "光影纵深与色彩层次丰富饱满",
+        "detail": "背景建筑、粒子与服饰纹理承载度极高",
+        "reproducibility": "随机演化特性，建议中高步数充分展开"
       },
-      "pairedSchedulers": ["karras", "normal"]
+      "pairedSchedulers": ["karras", "exponential", "beta"]
     },
     {
-      "name": "uni_pc",
-      "label": "UniPC (统一预测校正)",
+      "name": "ddpm",
+      "label": "DDPM (原始扩散随机)",
+      "family": "ancestral",
+      "group": "classic",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "fast",
+      "summary": "最经典的扩散概率模型随机逆向采样器：每步遵循标准方差注入高斯噪声，画面柔和略带胶片粒子感，通常需较高步数充分收敛。",
+      "visualEffects": {
+        "linework": "轮廓柔和自然，较少机械锐化感",
+        "color": "色调温和复古，反差相对克制",
+        "detail": "中低步数偏松散柔和，高步数逐步细腻",
+        "reproducibility": "强随机演化特性，步数变动会改变细节形态"
+      },
+      "pairedSchedulers": ["normal", "simple", "ddim_uniform"]
+    },
+    {
+      "name": "lcm",
+      "label": "LCM (潜空间一致性极速)",
+      "family": "ancestral",
+      "group": "classic",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "fast",
+      "summary": "专为 LCM 蒸馏模型或 LCM LoRA 设计的极速采样器，可在 4–8 步极速出图；用于常规非蒸馏底模时容易画面偏柔或细节不足。",
+      "visualEffects": {
+        "linework": "搭配 LCM 模型极速成型，常规底模下轮廓偏软",
+        "color": "低 CFG 下色块简洁明快",
+        "detail": "针对极低步数优化，细节偏概括轻快",
+        "reproducibility": "每步带重加噪机制，步数变化影响显著"
+      },
+      "pairedSchedulers": ["sgm_uniform", "simple", "normal"]
+    },
+    {
+      "name": "ipndm",
+      "label": "iPNDM (改进伪数值多步)",
       "family": "multistep",
+      "group": "modern",
       "stochastic": false,
       "convergence": "convergent",
       "speedTier": "fast",
-      "summary": "专为低至中等步数快速收敛设计的预测-校正求解器：在 15–22 步即可迅速成型清晰主体，适合高效构图探索与批量出图。",
+      "summary": "改进型四阶伪数值扩散多步求解器：利用历史多步梯度高效逼近 ODE 轨迹，单步开销小、结构成型干脆利落。",
       "visualEffects": {
-        "linework": "低步数下轮廓即可清晰闭合，干净利落",
-        "color": "色彩与明暗成型迅速，整体偏向清脆明亮",
-        "detail": "细节生成效率高，极低步数下略偏硬朗",
-        "reproducibility": "确定性收敛，便于快速批量对比"
+        "linework": "线条锐利干练，轮廓收束快",
+        "color": "对比清晰直接，色块干净",
+        "detail": "中低步数下即可展开扎实结构细节",
+        "reproducibility": "确定性快速收敛"
       },
-      "pairedSchedulers": ["simple", "normal", "karras"]
+      "pairedSchedulers": ["normal", "karras", "simple", "sgm_uniform"]
+    },
+    {
+      "name": "ipndm_v",
+      "label": "iPNDM-v (变步长多步)",
+      "family": "multistep",
+      "group": "modern",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "变步长版 iPNDM 求解器：针对非等距 Sigma 调度（如 Karras / Beta）自动调整多步插值系数，减少渐变色阶的阶梯感。",
+      "visualEffects": {
+        "linework": "轮廓清晰顺滑，较基础 iPNDM 更稳健",
+        "color": "非线性调度下色彩过渡更均匀平滑",
+        "detail": "细节扎实干净，兼顾效率与稳定度",
+        "reproducibility": "确定性收敛，适配非线性调度表现佳"
+      },
+      "pairedSchedulers": ["karras", "beta", "exponential", "kl_optimal"]
+    },
+    {
+      "name": "deis",
+      "label": "DEIS (扩散指数积分)",
+      "family": "multistep",
+      "group": "modern",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "扩散指数积分多步采样器：通过解析计算线性衰减部分降低离散化误差，在 15–25 步即能呈现均衡自然的线条与明暗。",
+      "visualEffects": {
+        "linework": "线条干净顺滑，低步数不易崩坏",
+        "color": "色彩与明暗分布自然均衡",
+        "detail": "细节展开效率高，画面整洁不杂乱",
+        "reproducibility": "确定性高效收敛"
+      },
+      "pairedSchedulers": ["normal", "karras", "sgm_uniform", "simple"]
+    },
+    {
+      "name": "cfgpp_ud10_ab",
+      "label": "CFG++ UD10 AB (低引导多步)",
+      "family": "multistep",
+      "group": "cfg_pp",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "结合 CFG++ 流形引导与 Adams-Bashforth 多步指数积分的求解器：专为低 CFG 区间设计，画面色彩顺滑克制且轮廓紧凑清晰。",
+      "visualEffects": {
+        "linework": "边缘简洁紧凑，减少过锐锯齿",
+        "color": "低 CFG 下色调通透柔和、层次自然",
+        "detail": "中低步数收敛利落，表面干净",
+        "reproducibility": "确定性多步收敛"
+      },
+      "pairedSchedulers": ["normal", "beta", "sgm_uniform", "kl_optimal"]
+    },
+    {
+      "name": "res_multistep",
+      "label": "RES Multistep (精修指数多步)",
+      "family": "multistep",
+      "group": "modern",
+      "popular": true,
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "Refined Exponential Solver 多步确定性求解器：近年来口碑极佳的新一代高精采样器，中低步数下即可兼具锐利线稿、干净光影与丰富细节。",
+      "visualEffects": {
+        "linework": "线稿极其精致清晰，细部收束工整",
+        "color": "光影层次通透立体，色彩还原饱满不发闷",
+        "detail": "细节密度高且表面干净少杂讯",
+        "reproducibility": "确定性高收敛，单步计算效率优秀"
+      },
+      "pairedSchedulers": ["simple", "beta", "normal", "karras", "kl_optimal"]
+    },
+    {
+      "name": "res_multistep_cfg_pp",
+      "label": "RES Multistep CFG++ (柔彩精修)",
+      "family": "multistep",
+      "group": "cfg_pp",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "RES Multistep 的 CFG++ 变体：融合精修指数多步的高结构精度与低 CFG (1.0–2.0) 的通透柔光色彩，适合淡彩与细腻动漫插画。",
+      "visualEffects": {
+        "linework": "线稿精细平滑，无过硬描边",
+        "color": "色调柔润通透，高光阴影过渡极顺滑",
+        "detail": "细节工整细腻，画面洁净度高",
+        "reproducibility": "确定性高收敛"
+      },
+      "pairedSchedulers": ["simple", "beta", "normal", "kl_optimal"]
+    },
+    {
+      "name": "res_multistep_ancestral",
+      "label": "RES Multistep a (灵动精修)",
+      "family": "ancestral",
+      "group": "modern",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "fast",
+      "summary": "RES Multistep 的祖先随机变体：在 RES 精准结构与干净画质的基础上加入轻度随机演化，赋予线条与发丝更生动的绘画灵动感。",
+      "visualEffects": {
+        "linework": "兼具 RES 的精致收束与祖先采样的流畅柔美",
+        "color": "色彩明快柔和，光影富有呼吸感",
+        "detail": "细腻丰富且不僵硬，适合角色插画精绘",
+        "reproducibility": "祖先随机演化，步数变动会微调局部细节"
+      },
+      "pairedSchedulers": ["beta", "normal", "simple", "karras"]
+    },
+    {
+      "name": "res_multistep_ancestral_cfg_pp",
+      "label": "RES Multistep a CFG++",
+      "family": "ancestral",
+      "group": "cfg_pp",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "fast",
+      "summary": "RES Multistep Ancestral 的 CFG++ 版本：低 CFG 区间下同时具备灵动祖先笔触、精准结构和柔和空气感色彩。",
+      "visualEffects": {
+        "linework": "线条灵动轻柔，细节收束自然",
+        "color": "柔和淡雅、通透不炸色",
+        "detail": "细节轻盈细腻，过渡柔滑",
+        "reproducibility": "祖先随机演化特性"
+      },
+      "pairedSchedulers": ["beta", "normal", "simple"]
+    },
+    {
+      "name": "gradient_estimation",
+      "label": "Gradient Estimation (梯度估计)",
+      "family": "ode",
+      "group": "modern",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "基于步间梯度外推的一阶加速 ODE 求解器：保持与 Euler 同等的极速单步开销，同时提升细节收束效率与轮廓清晰度。",
+      "visualEffects": {
+        "linework": "线稿比基础 Euler 更紧实清晰",
+        "color": "色彩清亮直接，色阶过渡平滑",
+        "detail": "中低步数细节呈现干净利落",
+        "reproducibility": "确定性快速收敛"
+      },
+      "pairedSchedulers": ["normal", "simple", "beta", "karras"]
+    },
+    {
+      "name": "gradient_estimation_cfg_pp",
+      "label": "Gradient Estimation CFG++",
+      "family": "ode",
+      "group": "cfg_pp",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "Gradient Estimation 的 CFG++ 变体：保持高效单步推理并在低 CFG 下输出更温和柔顺的色彩与干净边缘。",
+      "visualEffects": {
+        "linework": "轮廓清晰柔和，减少生硬边界",
+        "color": "色调温和通透，暗部不发死",
+        "detail": "表面干净整洁，细节收敛迅速",
+        "reproducibility": "确定性快速收敛"
+      },
+      "pairedSchedulers": ["normal", "simple", "beta"]
+    },
+    {
+      "name": "er_sde",
+      "label": "ER-SDE (扩展逆向随机)",
+      "family": "sde",
+      "group": "modern",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "medium",
+      "summary": "扩展逆向随机微分方程求解器：在保持单步高效的同时提供稳健的随机演化轨迹，画面兼具丰富材质肌理与清晰结构。",
+      "visualEffects": {
+        "linework": "轮廓自然立体，高频细节不发糊",
+        "color": "光影温润饱满，氛围层次突出",
+        "detail": "织物、发丝与环境肌理刻画细腻",
+        "reproducibility": "随机演化特性，骨架稳定度优于传统 SDE"
+      },
+      "pairedSchedulers": ["karras", "beta", "exponential", "normal"]
+    },
+    {
+      "name": "seeds_2",
+      "label": "SEEDS 2 (二阶指数随机)",
+      "family": "sde",
+      "group": "modern",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "二阶指数随机微分求解器：每步执行两次评估并融合解析指数积分与随机项，呈现出极为细腻柔和的厚涂与人像光影质感。",
+      "visualEffects": {
+        "linework": "线条自然融入体块光影，柔和有深度",
+        "color": "影调过渡温润绵密，高光细腻",
+        "detail": "微纹理与绘画笔触表现非常丰富",
+        "reproducibility": "随机演化特性，单步计算约 2 倍于一阶求解器"
+      },
+      "pairedSchedulers": ["karras", "exponential", "beta"]
+    },
+    {
+      "name": "seeds_3",
+      "label": "SEEDS 3 (三阶指数随机)",
+      "family": "sde",
+      "group": "modern",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "三阶指数随机微分求解器：每步执行三次模型评估，在较高计算成本下提供极细致的色彩过渡、复杂材质与柔和空气感。",
+      "visualEffects": {
+        "linework": "细部轮廓与柔和边缘兼得，精度极高",
+        "color": "色彩层次与微弱反光极其丰富顺滑",
+        "detail": "超高密度微纹理刻画能力，适合精细慢工渲染",
+        "reproducibility": "随机演化特性，每步 3 次评估耗时较长"
+      },
+      "pairedSchedulers": ["karras", "exponential", "beta"]
+    },
+    {
+      "name": "sa_solver",
+      "label": "SA-Solver (随机 Adams 求解)",
+      "family": "sde",
+      "group": "modern",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "fast",
+      "summary": "随机 Adams 预测-校正求解器：将多步高效收敛与可控随机性结合，在中等步数下兼具构图清晰度与生动材质纹理。",
+      "visualEffects": {
+        "linework": "结构线条清晰灵动，较少低步数糊边",
+        "color": "色调明快自然，光影层次生动",
+        "detail": "在较快速度下仍能输出较丰富的微纹理",
+        "reproducibility": "轻度随机演化，结构保持度较好"
+      },
+      "pairedSchedulers": ["karras", "beta", "normal", "kl_optimal"]
+    },
+    {
+      "name": "sa_solver_pece",
+      "label": "SA-Solver PECE (双评估精修)",
+      "family": "sde",
+      "group": "modern",
+      "stochastic": true,
+      "convergence": "evolving",
+      "speedTier": "slow",
+      "summary": "采用 PECE（预测-评估-校正-再评估）双评估策略的 SA-Solver：每步进行二次校正，边缘精度与复杂纹理稳定性进一步提升。",
+      "visualEffects": {
+        "linework": "轮廓更精准紧实，细碎饰品不易变形",
+        "color": "色彩与明暗层次细腻均匀",
+        "detail": "细节饱满扎实且兼顾随机微肌理",
+        "reproducibility": "随机演化但骨架稳健，耗时约 2 倍于标准版"
+      },
+      "pairedSchedulers": ["karras", "beta", "normal", "kl_optimal"]
     },
     {
       "name": "ddim",
       "label": "DDIM (去噪隐式模型)",
       "family": "ode",
+      "group": "classic",
       "stochastic": false,
       "convergence": "convergent",
       "speedTier": "fast",
@@ -463,45 +1109,52 @@
       "pairedSchedulers": ["ddim_uniform", "normal"]
     },
     {
-      "name": "heun",
-      "label": "Heun (二阶改进欧拉)",
-      "family": "ode",
+      "name": "uni_pc",
+      "label": "UniPC (统一预测校正)",
+      "family": "multistep",
+      "group": "classic",
+      "popular": true,
       "stochastic": false,
       "convergence": "convergent",
-      "speedTier": "slow",
-      "summary": "二阶确定性 ODE 求解器：每步执行预测与校正两次计算，相比基础 Euler 拥有更精准的明暗曲线与更干净的精细边缘。",
+      "speedTier": "fast",
+      "summary": "专为低至中等步数快速收敛设计的预测-校正求解器：在 15–22 步即可迅速成型清晰主体，适合高效构图探索与批量出图。",
       "visualEffects": {
-        "linework": "轮廓非常精准细腻，无随机噪点干扰",
-        "color": "色彩层次顺滑且保真度高",
-        "detail": "干净通透，兼顾平滑表面与清晰微结构",
-        "reproducibility": "高度稳定收敛，计算耗时约为 Euler 的 2 倍"
+        "linework": "低步数下轮廓即可清晰闭合，干净利落",
+        "color": "色彩与明暗成型迅速，整体偏向清脆明亮",
+        "detail": "细节生成效率高，极低步数下略偏硬朗",
+        "reproducibility": "确定性收敛，便于快速批量对比"
       },
-      "pairedSchedulers": ["normal", "karras", "sgm_uniform"]
+      "pairedSchedulers": ["simple", "normal", "karras"]
+    },
+    {
+      "name": "uni_pc_bh2",
+      "label": "UniPC BH2 (平滑预测校正)",
+      "family": "multistep",
+      "group": "classic",
+      "stochastic": false,
+      "convergence": "convergent",
+      "speedTier": "fast",
+      "summary": "UniPC 的 BH2 系数变体：保留低步数极速收敛优势的同时，略微柔化边缘锐度并改善色块平滑度，减少极低步数下的生硬感。",
+      "visualEffects": {
+        "linework": "轮廓清晰且比标准 UniPC 略柔和",
+        "color": "明暗与色阶过渡相对更平顺",
+        "detail": "快速成型且表面较洁净",
+        "reproducibility": "确定性快速收敛"
+      },
+      "pairedSchedulers": ["simple", "normal", "karras"]
     }
   ],
   "schedulers": [
     {
-      "name": "normal",
-      "label": "Normal (标准均匀分布)",
-      "noiseCurve": "按模型原生线性/时间步均匀切分 Sigma",
-      "summary": "最贴近底模训练时序的标准调度，前期构图与后期细化分配均衡，与 Euler / Euler a 搭配呈现自然清透的二次元默认质感。",
+      "name": "simple",
+      "label": "Simple (简洁等距切分)",
+      "noiseCurve": "直接按模型 Sigma 索引等间隔抽取节点",
+      "summary": "计算直观、节奏明快，前期构图确立迅速，画面观感通常干净清爽、线条干练，常用于快速测试与低步数采样器。",
       "visualEffects": {
-        "contrast": "对比度自然适中，色彩贴近底模原味",
-        "detail": "中后期细节稳定展开，无刻意拉高锐度",
-        "highlightShadow": "高光与暗部过渡均衡温和",
-        "stability": "通用性与稳定性极高"
-      }
-    },
-    {
-      "name": "karras",
-      "label": "Karras (后期加密步长)",
-      "noiseCurve": "高噪声阶段跨度大、低噪声末段步长显著加密",
-      "summary": "将更多迭代预算集中在后期去噪精修阶段，使最终成图的线条锐度、反差层次与微观材质纹理更加清晰突出。",
-      "visualEffects": {
-        "contrast": "明暗反差与立体感相对增强",
-        "detail": "末段精修充分，发丝、金属反光与纹理清晰锐利",
-        "highlightShadow": "高光点更脆，暗部收束更紧凑",
-        "stability": "搭配 DPM++ 系列表现尤为均衡"
+        "contrast": "色调清爽明亮，对比度适中偏轻快",
+        "detail": "细节表达直接干净，较少过度雕琢",
+        "highlightShadow": "亮部保持通透，阴影区域整洁",
+        "stability": "响应直观，适合 UniPC / Euler / RES 快速出图"
       }
     },
     {
@@ -517,27 +1170,15 @@
       }
     },
     {
-      "name": "simple",
-      "label": "Simple (简洁等距切分)",
-      "noiseCurve": "直接按模型 Sigma 索引等间隔抽取节点",
-      "summary": "计算直观、节奏明快，前期构图确立迅速，画面观感通常干净清爽、线条干练，常用于快速测试与低步数采样器。",
+      "name": "karras",
+      "label": "Karras (后期加密步长)",
+      "noiseCurve": "高噪声阶段跨度大、低噪声末段步长显著加密",
+      "summary": "将更多迭代预算集中在后期去噪精修阶段，使最终成图的线条锐度、反差层次与微观材质纹理更加清晰突出。",
       "visualEffects": {
-        "contrast": "色调清爽明亮，对比度适中偏轻快",
-        "detail": "细节表达直接干净，较少过度雕琢",
-        "highlightShadow": "亮部保持通透，阴影区域整洁",
-        "stability": "响应直观，适合 UniPC / Euler 快速出图"
-      }
-    },
-    {
-      "name": "beta",
-      "label": "Beta (Beta 分布调度)",
-      "noiseCurve": "基于 Beta 分布平滑调整起止两端采样密度",
-      "summary": "兼顾前期大构图分配与后期微细节打磨，能在提升质感的同时保持柔和通透的色彩氛围，不易产生生硬锐化或暗部发闷。",
-      "visualEffects": {
-        "contrast": "对比度温和立体，画面氛围柔和富有空气感",
-        "detail": "细部材质细腻丰富且不显杂乱",
-        "highlightShadow": "柔光过渡与中间调表现尤为顺滑",
-        "stability": "在多种采样器下均表现均衡柔和"
+        "contrast": "明暗反差与立体感相对增强",
+        "detail": "末段精修充分，发丝、金属反光与纹理清晰锐利",
+        "highlightShadow": "高光点更脆，暗部收束更紧凑",
+        "stability": "搭配 DPM++ 系列表现尤为均衡"
       }
     },
     {
@@ -562,6 +1203,54 @@
         "detail": "表面干净平滑，高频锐化较少",
         "highlightShadow": "明暗过渡平稳均匀",
         "stability": "与 DDIM 采样器原生对齐"
+      }
+    },
+    {
+      "name": "beta",
+      "label": "Beta (Beta 分布调度)",
+      "noiseCurve": "基于 Beta 分布平滑调整起止两端采样密度",
+      "summary": "兼顾前期大构图分配与后期微细节打磨，能在提升质感的同时保持柔和通透的色彩氛围，不易产生生硬锐化或暗部发闷。",
+      "visualEffects": {
+        "contrast": "对比度温和立体，画面氛围柔和富有空气感",
+        "detail": "细部材质细腻丰富且不显杂乱",
+        "highlightShadow": "柔光过渡与中间调表现尤为顺滑",
+        "stability": "在多种采样器下均表现均衡柔和"
+      }
+    },
+    {
+      "name": "normal",
+      "label": "Normal (标准均匀分布)",
+      "noiseCurve": "按模型原生线性/时间步均匀切分 Sigma",
+      "summary": "最贴近底模训练时序的标准调度，前期构图与后期细化分配均衡，与 Euler / Euler a 搭配呈现自然清透的二次元默认质感。",
+      "visualEffects": {
+        "contrast": "对比度自然适中，色彩贴近底模原味",
+        "detail": "中后期细节稳定展开，无刻意拉高锐度",
+        "highlightShadow": "高光与暗部过渡均衡温和",
+        "stability": "通用性与稳定性极高"
+      }
+    },
+    {
+      "name": "linear_quadratic",
+      "label": "Linear Quadratic (线性-二次分段)",
+      "noiseCurve": "前期按线性步长推进确立构图，后半程转二次曲线加密精修",
+      "summary": "将前半段预算用于稳定大结构与空间关系，后半段平滑加密低噪声步长以增强清晰度，兼顾构图稳健与末段锐利细节。",
+      "visualEffects": {
+        "contrast": "明暗层次干脆立体，中景过渡自然",
+        "detail": "后期细部收束清晰，锐度与质感平衡良好",
+        "highlightShadow": "高光收束利落，暗部细节保留较完整",
+        "stability": "在中低步数与现代多步求解器上表现稳健"
+      }
+    },
+    {
+      "name": "kl_optimal",
+      "label": "KL Optimal (KL 散度最优)",
+      "noiseCurve": "基于 KL 散度信息增益最优化切分每步噪声跨度",
+      "summary": "按每步去噪的信息量理论最优分配 Sigma 节点，减少无效步长浪费，在中等偏低步数下也能呈现均衡细腻的色彩与结构。",
+      "visualEffects": {
+        "contrast": "色彩反差自然均衡，较少出现突兀偏色或发灰",
+        "detail": "细节分配均匀连贯，中低步数完成度高",
+        "highlightShadow": "中间调与高光阴影衔接自然平滑",
+        "stability": "对多种 ODE / 多步 / SDE 采样器均有良好适配度"
       }
     }
   ],

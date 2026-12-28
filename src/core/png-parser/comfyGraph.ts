@@ -1,7 +1,9 @@
-import type {
-  ComfyGenParams,
-  ComfySamplerName,
-  ComfySchedulerName,
+import {
+  COMFY_SAMPLER_NAMES,
+  COMFY_SCHEDULER_NAMES,
+  type ComfyGenParams,
+  type ComfySamplerName,
+  type ComfySchedulerName,
 } from '../types'
 import { readPngTextChunks } from './pngChunks'
 import type {
@@ -35,39 +37,9 @@ interface WorkflowUiGraph {
   links?: unknown[][]
 }
 
-const VALID_SAMPLERS: ReadonlySet<ComfySamplerName> = new Set([
-  'euler',
-  'euler_ancestral',
-  'heun',
-  'dpm_2',
-  'dpm_2_ancestral',
-  'lms',
-  'dpm_fast',
-  'dpm_adaptive',
-  'dpmpp_2s_ancestral',
-  'dpmpp_sde',
-  'dpmpp_sde_gpu',
-  'dpmpp_2m',
-  'dpmpp_2m_sde',
-  'dpmpp_2m_sde_gpu',
-  'dpmpp_3m_sde',
-  'dpmpp_3m_sde_gpu',
-  'ddpm',
-  'lcm',
-  'ddim',
-  'uni_pc',
-  'uni_pc_bh2',
-])
+const VALID_SAMPLERS: ReadonlySet<ComfySamplerName> = new Set(COMFY_SAMPLER_NAMES)
 
-const VALID_SCHEDULERS: ReadonlySet<ComfySchedulerName> = new Set([
-  'normal',
-  'karras',
-  'exponential',
-  'sgm_uniform',
-  'simple',
-  'ddim_uniform',
-  'beta',
-])
+const VALID_SCHEDULERS: ReadonlySet<ComfySchedulerName> = new Set(COMFY_SCHEDULER_NAMES)
 
 const SAMPLER_CLASS_PATTERNS = [
   'ksampler',

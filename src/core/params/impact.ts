@@ -4,11 +4,55 @@ import { ILLUSTRIOUS_COMFYUI_PROFILE } from '../types/profiles'
 import { analyzeResolution } from './resolution'
 import type {
   ComfyParamsKnowledgeBase,
+  NumericParamKey,
   NumericRangeEffect,
+  ParamDirectionGuide,
   ParamImpactCard,
   ParamImpactReport,
   StyleParamPreset,
 } from './types'
+
+export const DEFAULT_DIRECTION_GUIDES: Readonly<Record<NumericParamKey, ParamDirectionGuide>> =
+  Object.freeze({
+    resolution: {
+      lowLabel: '拉低分辨率 (< 1MP)',
+      lowStyle: '大色块与剪影更概括、笔触偏草图轻盈，微小五官和复杂装饰自动简化，推理速度更快。',
+      highLabel: '拉高分辨率 (> 1MP / 高分)',
+      highStyle:
+        '线稿锐度、发丝与服饰微纹理密度提升、视野更开阔；直出超过 1MP 过多易出现构图元素重复，通常用于二阶段放大精修。',
+    },
+    steps: {
+      lowLabel: '拉低步数 (如 12–20)',
+      lowStyle: '笔触概括轻快、色块干净利落，略带平涂或草绘松弛感，细节收敛较少且出图更快。',
+      highLabel: '拉高步数 (如 32–50+)',
+      highStyle:
+        '发丝、衣褶、厚涂笔触与光影渐变更紧实细腻；确定性采样器后期趋于定型，随机型（Ancestral / SDE）会持续演化微纹理。',
+    },
+    cfg: {
+      lowLabel: '拉低 CFG (如 2.5–4.5)',
+      lowStyle:
+        '低饱和、低对比、柔光灰调与水彩/电影空气感更强，轮廓柔和自然，模型自由发挥度高、少见生硬黑边。',
+      highLabel: '拉高 CFG (如 7.0–12+)',
+      highStyle:
+        '高饱和、强明暗反差、赛璐璐硬边与视觉冲击力增强，严格紧扣细碎词条；过高易出现溢色、过锐、暗部死黑或海报过曝质感。',
+    },
+    denoise: {
+      lowLabel: '拉低 Denoise (如 0.15–0.45)',
+      lowStyle:
+        '高度保留输入底图构图、姿势、五官与主色调，仅做轻微润色、去锯齿或二阶段高清线稿与材质锐化。',
+      highLabel: '拉高 Denoise (如 0.65–1.00)',
+      highStyle:
+        '大幅重塑画风、光影与结构细节；达到 1.00 为纯文生图从零噪声生成，完全按提示词重新构图。',
+    },
+    sNoise: {
+      lowLabel: '拉低 s_noise (< 1.00)',
+      lowStyle:
+        '画面表面更平滑洁净、噪点与杂讯减少，色块平顺通透、偏现代清爽平涂感，细微肌理同步收敛。',
+      highLabel: '拉高 s_noise (> 1.00)',
+      highStyle:
+        '激发更活跃的发丝、织物肌理、手绘笔触与胶片颗粒感；过高则边缘变松散、出现明显粗糙噪点（主要对随机型采样器生效）。',
+    },
+  })
 
 function roundTo(value: number, decimals: number): number {
   const factor = 10 ** decimals
@@ -127,18 +171,21 @@ export function evaluateParamImpacts(
       ? `+${resolution.deviationPercent.toFixed(1)}%`
       : `${resolution.deviationPercent.toFixed(1)}%`
 
+  const guides = {
+    ...DEFAULT_DIRECTION_GUIDES,
+    ...(kb.directionGuides ?? {}),
+  }
+
   const cards: ParamImpactCard[] = [
     {
       key: 'resolution',
-      title: '画幅与像素桶',
+      title: '画幅与分辨率',
       comfyField: 'EmptyLatentImage (width × height)',
       currentValueLabel: `${resolution.width} × ${resolution.height} (${resolution.megapixels.toFixed(2)} MP · ${signedDeviation})`,
       bandLabel: resolutionBand?.label ?? `${resolution.friendlyRatio} 分辨率`,
-      summary:
-        resolutionBand?.summary ??
-        `当前画幅比例为 ${resolution.friendlyRatio}，总像素 ${resolution.totalPixels.toLocaleString('en-US')} px。`,
+      summary: '决定潜空间总像素预算与构图画幅比例。',
+      directionGuide: guides.resolution,
       traits: [
-        ...(resolutionBand?.traits ?? []),
         {
           dimension: '对齐与朝向',
           effect: `${
@@ -161,8 +208,9 @@ export function evaluateParamImpacts(
       comfyField: 'KSampler.steps',
       currentValueLabel: `${params.steps} steps`,
       bandLabel: stepsBand?.label ?? `${params.steps} Steps`,
-      summary: stepsBand?.summary ?? '控制潜空间去噪迭代次数，影响细节展开程度与单图计算时间。',
-      traits: stepsBand?.traits ?? [],
+      summary: '控制潜空间去噪迭代次数，调节画面概括度与精雕细琢程度。',
+      directionGuide: guides.steps,
+      traits: [],
     },
     {
       key: 'cfg',
@@ -170,8 +218,9 @@ export function evaluateParamImpacts(
       comfyField: 'KSampler.cfg',
       currentValueLabel: `CFG ${params.cfg.toFixed(1)}`,
       bandLabel: cfgBand?.label ?? `CFG ${params.cfg.toFixed(1)}`,
-      summary: cfgBand?.summary ?? '控制条件与无条件预测的缩放系数，直接影响色彩饱和度、对比度与边缘锐度。',
-      traits: cfgBand?.traits ?? [],
+      summary: '控制条件引导缩放系数，直接左右饱和度、明暗反差与边缘软硬。',
+      directionGuide: guides.cfg,
+      traits: [],
     },
     {
       key: 'sampler',
@@ -215,29 +264,27 @@ export function evaluateParamImpacts(
       comfyField: 'KSampler.denoise',
       currentValueLabel: params.denoise.toFixed(2),
       bandLabel: denoiseBand?.label ?? `Denoise ${params.denoise.toFixed(2)}`,
-      summary: denoiseBand?.summary ?? '决定从初始噪声/输入潜图出发的重绘覆盖比例。',
-      traits: denoiseBand?.traits ?? [],
+      summary: '控制输入潜图与初始噪声之间的重绘覆盖幅度。',
+      directionGuide: guides.denoise,
+      traits: [],
     },
     {
       key: 'sNoise',
-      title: '采样噪声特性',
+      title: '采样噪声系数',
       comfyField: 's_noise (Sampler Noise)',
       currentValueLabel: `s_noise ${params.sNoise.toFixed(2)}`,
       bandLabel: sNoiseBand?.label ?? `s_noise ${params.sNoise.toFixed(2)}`,
-      summary:
-        sNoiseBand?.summary ??
-        '调节随机采样器每步注入噪声的标准差倍率，用于微调画面平滑度与高频颗粒质感。',
-      traits: [
-        ...(sNoiseBand?.traits ?? []),
-        ...(activeSampler && !activeSampler.stochastic
+      summary: '调节随机采样器每步注入噪声的强度倍率，控制画面平滑度与颗粒肌理。',
+      directionGuide: guides.sNoise,
+      traits:
+        activeSampler && !activeSampler.stochastic
           ? [
               {
                 dimension: '当前采样器特性',
                 effect: `${activeSampler.name} 属确定性 ODE/多步采样器，步间无额外随机噪声注入，s_noise 主要在 Ancestral / SDE 采样器下产生明显质感变化`,
               },
             ]
-          : []),
-      ],
+          : [],
     },
   ]
 

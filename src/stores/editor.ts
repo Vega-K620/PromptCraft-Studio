@@ -187,6 +187,7 @@ export const useEditorStore = defineStore('editor', () => {
       {
         limit: 40,
         categoryFilter: searchCategoryFilter.value,
+        includeSelected: true,
         preserveUnderscoreWhitelist:
           syntaxOptions.value.preserveUnderscoreWhitelist ===
           DEFAULT_ILLUSTRIOUS_SYNTAX_OPTIONS.preserveUnderscoreWhitelist
@@ -293,6 +294,101 @@ export const useEditorStore = defineStore('editor', () => {
       zh: entry.zh,
       catalogId: entry.id,
     })
+  }
+
+  /**
+   * Adds a catalog tag (curated or full 129k Danbooru) while strictly enforcing
+   * full-catalog conflict locks so conflicted tags can never be selected.
+   */
+  function addCatalogTag(
+    zoneId: ZoneId,
+    payload: {
+      raw: string
+      zh?: string
+      curatedEntry?: CuratedTagEntry<ZoneId>
+    },
+  ): TagTokenItem | null {
+    if (payload.curatedEntry) {
+      return addCuratedEntry(payload.curatedEntry)
+    }
+    const polarity = getZonePolarity(profile, zoneId) ?? 'positive'
+    const key = normalizeTagKey(
+      payload.raw,
+      syntaxOptions.value.preserveUnderscoreWhitelist,
+    )
+    if (!key) return null
+    const evalState = catalogConflictResult.value.evaluateTag(key, polarity)
+    if (evalState.state !== 'available') {
+      return null
+    }
+    return addTagToken(zoneId, {
+      raw: payload.raw,
+      zh: payload.zh,
+    })
+  }
+
+  function findTagTokenLocation(
+    normalizedKey: string,
+    polarity: ZonePolarity,
+  ): { zoneId: ZoneId; tokenId: string } | null {
+    if (!normalizedKey) return null
+    const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
+    for (const zoneId of doc.value.zoneOrder) {
+      if (getZonePolarity(profile, zoneId) !== polarity) continue
+      const track = doc.value.tracks[zoneId]
+      if (!track) continue
+      for (const item of track.items) {
+        if (item.kind !== 'tag') continue
+        if (normalizeTagKey(item.raw, whitelist) === normalizedKey) {
+          return { zoneId, tokenId: item.id }
+        }
+      }
+    }
+    return null
+  }
+
+  /**
+   * Recalls (removes) all occurrences of a selected catalog tag within the given polarity.
+   * Restores the catalog item to unselected state and releases any conflicts it held.
+   */
+  function recallTagByKey(
+    normalizedKey: string,
+    polarity: ZonePolarity,
+  ): { zoneId: ZoneId; tokenId: string; removedCount: number } | null {
+    if (!normalizedKey) return null
+    const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
+    let firstRemoved: { zoneId: ZoneId; tokenId: string } | null = null
+    let removedCount = 0
+
+    for (const zoneId of doc.value.zoneOrder) {
+      if (getZonePolarity(profile, zoneId) !== polarity) continue
+      const track = doc.value.tracks[zoneId]
+      if (!track) continue
+      const nextItems: PromptTokenItem[] = []
+      for (const item of track.items) {
+        if (
+          item.kind === 'tag' &&
+          normalizeTagKey(item.raw, whitelist) === normalizedKey
+        ) {
+          if (!firstRemoved) {
+            firstRemoved = { zoneId, tokenId: item.id }
+          }
+          removedCount += 1
+          continue
+        }
+        nextItems.push(item)
+      }
+      if (nextItems.length !== track.items.length) {
+        track.items = nextItems
+      }
+    }
+
+    if (!firstRemoved) return null
+    return {
+      zoneId: firstRemoved.zoneId,
+      tokenId: firstRemoved.tokenId,
+      removedCount,
+    }
   }
 
   function addDynamicToken(
@@ -967,6 +1063,9 @@ export const useEditorStore = defineStore('editor', () => {
     documentStats,
     addTagToken,
     addCuratedEntry,
+    addCatalogTag,
+    findTagTokenLocation,
+    recallTagByKey,
     addDynamicToken,
     addBreakToken,
     addLoraToken,

@@ -87,9 +87,10 @@ function categoryBadgeClass(cat: StylePresetCategory): string {
     </div>
 
     <!-- Preset List -->
-    <div class="flex-1 overflow-y-auto pc-scroll p-3 space-y-2.5">
-      <article
-        v-for="preset in filteredPresets"
+    <div class="flex-1 overflow-y-auto pc-scroll p-3">
+      <TransitionGroup name="pc-card-list" tag="div" class="space-y-2.5">
+        <article
+          v-for="preset in filteredPresets"
         :key="preset.id"
         class="group rounded-xl border p-3 transition-all duration-150 cursor-pointer"
         :class="
@@ -191,7 +192,8 @@ function categoryBadgeClass(cat: StylePresetCategory): string {
             <span>{{ paramsStore.matchedPreset?.id === preset.id ? '已套用' : '套用' }}</span>
           </span>
         </div>
-      </article>
+        </article>
+      </TransitionGroup>
     </div>
   </aside>
 </template>

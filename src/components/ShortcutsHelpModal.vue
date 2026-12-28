@@ -60,11 +60,12 @@ function handleKeydown(event: KeyboardEvent) {
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="app.shortcutsModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
-      @mousedown.self="app.closeShortcutsModal()"
-    >
+    <Transition name="pc-modal" appear>
+      <div
+        v-if="app.shortcutsModalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
+        @mousedown.self="app.closeShortcutsModal()"
+      >
       <div
         ref="dialogRef"
         role="dialog"
@@ -139,6 +140,7 @@ function handleKeydown(event: KeyboardEvent) {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </Transition>
   </Teleport>
 </template>

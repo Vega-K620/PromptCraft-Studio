@@ -173,8 +173,9 @@ function handleExportSingle(snap: WorkspaceSnapshot<ZoneId>) {
         </p>
       </div>
 
-      <article
-        v-for="snap in workspace.snapshots"
+      <TransitionGroup v-else name="pc-card-list" tag="div" class="space-y-2.5">
+        <article
+          v-for="snap in workspace.snapshots"
         :key="snap.id"
         class="rounded-xl border bg-[#1B2336] p-3 space-y-2 transition-colors"
         :class="
@@ -347,7 +348,8 @@ function handleExportSingle(snap: WorkspaceSnapshot<ZoneId>) {
             </button>
           </div>
         </div>
-      </article>
+        </article>
+      </TransitionGroup>
     </div>
   </aside>
 </template>

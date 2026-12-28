@@ -2,6 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  COMFY_SAMPLER_NAMES,
+  COMFY_SCHEDULER_NAMES,
   DEFAULT_PIXEL_BUDGET,
   ILLUSTRIOUS_COMFYUI_PROFILE,
   alignToStep,
@@ -104,6 +106,27 @@ describe('core/params impact evaluation, presets & formatter', () => {
     expect(report.activeSampler?.name).toBe('euler_ancestral')
     expect(report.activeScheduler?.name).toBe('normal')
     expect(report.objectiveTags.length).toBeGreaterThanOrEqual(3)
+
+    // Numeric parameters carry explicit low-vs-high style direction guides
+    for (const key of ['resolution', 'steps', 'cfg', 'denoise', 'sNoise'] as const) {
+      const card = report.cards.find((c) => c.key === key)
+      expect(card?.directionGuide?.lowLabel.trim().length).toBeGreaterThan(0)
+      expect(card?.directionGuide?.lowStyle.trim().length).toBeGreaterThan(0)
+      expect(card?.directionGuide?.highLabel.trim().length).toBeGreaterThan(0)
+      expect(card?.directionGuide?.highStyle.trim().length).toBeGreaterThan(0)
+    }
+    expect(report.cards.find((c) => c.key === 'sampler')?.directionGuide).toBeUndefined()
+    expect(report.cards.find((c) => c.key === 'scheduler')?.directionGuide).toBeUndefined()
+
+    // Newly added ComfyUI samplers & schedulers resolve cleanly
+    const modernReport = evaluateParamImpacts(
+      { ...params, sampler: 'res_multistep_cfg_pp', scheduler: 'kl_optimal' },
+      kb,
+    )
+    expect(modernReport.activeSampler?.name).toBe('res_multistep_cfg_pp')
+    expect(modernReport.activeScheduler?.name).toBe('kl_optimal')
+    expect(COMFY_SAMPLER_NAMES).toHaveLength(46)
+    expect(COMFY_SCHEDULER_NAMES).toHaveLength(9)
 
     // Deterministic sampler appends objective s_noise note
     const detReport = evaluateParamImpacts(

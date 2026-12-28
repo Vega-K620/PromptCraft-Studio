@@ -35,7 +35,7 @@ function handleBlurUpdate(optionId: string, event: Event) {
 
 <template>
   <div
-    class="mt-2 rounded-md border border-slate-700/70 bg-[#0F172A]/85 p-2 space-y-1.5"
+    class="rounded-md border border-slate-700/70 bg-[#0F172A]/85 p-2 space-y-1.5"
     @click.stop
   >
     <div class="flex items-center justify-between text-[10px] text-slate-400">

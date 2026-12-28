@@ -156,24 +156,34 @@ describe('Pinia editor & catalog stores', () => {
     expect(editor.reorderZones('negative', 'quality')).toBe(false)
   })
 
-  it('supports bilingual fuzzy search with selected-hidden and conflict-disabled rules', () => {
+  it('supports bilingual fuzzy search with grayed recallable selected items and conflict-disabled locks', () => {
     const editor = useEditorStore()
 
     // Search Chinese alias "水神" -> Furina
     editor.searchQuery = '水神'
     expect(editor.searchResults.items.some((i) => i.entry.tag === 'furina_(genshin_impact)')).toBe(true)
 
-    // Select short_hair -> searching "hair" hides short_hair and disables long_hair & twintails
+    // Select short_hair -> searching "长发" disables long_hair & blocks addCatalogTag
     editor.addTagToken('appearance', { raw: 'short_hair' })
     editor.searchQuery = '长发'
     const longHairResult = editor.searchResults.items.find((i) => i.entry.tag === 'long_hair')
     expect(longHairResult).toBeDefined()
     expect(longHairResult?.state).toBe('conflicted_disabled')
     expect(longHairResult?.conflictReasons.some((r) => r.normalizedKey === 'short_hair')).toBe(true)
+    expect(editor.addCatalogTag('appearance', { raw: 'long_hair' })).toBeNull()
 
-    // Searching "short_hair" hides it and increments hiddenSelectedCount
+    // Searching "short_hair" keeps it visible with selected_hidden state (grayed & recallable)
     editor.searchQuery = 'short_hair'
-    expect(editor.searchResults.items.some((i) => i.entry.tag === 'short_hair')).toBe(false)
+    const shortHairResult = editor.searchResults.items.find((i) => i.entry.tag === 'short_hair')
+    expect(shortHairResult).toBeDefined()
+    expect(shortHairResult?.state).toBe('selected_hidden')
     expect(editor.searchResults.hiddenSelectedCount).toBeGreaterThanOrEqual(1)
+
+    // Clicking to recall short_hair removes it and immediately unlocks long_hair
+    const recalled = editor.recallTagByKey('short_hair', 'positive')
+    expect(recalled).not.toBeNull()
+    expect(recalled?.zoneId).toBe('appearance')
+    expect(editor.catalogConflictResult.byId.get('ap_long_hair')?.state).toBe('available')
+    expect(editor.addCatalogTag('appearance', { raw: 'long_hair' })).not.toBeNull()
   })
 })

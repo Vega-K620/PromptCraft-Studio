@@ -3,11 +3,11 @@
 > 面向 AI 绘画的结构化提示词编排、ComfyUI 生图参数视觉向导与无损调试工作台  
 > v1.0 深度适配 **Illustrious（SDXL / Danbooru 体系）** 与 **ComfyUI** 工作流，并基于可扩展 `PromptProfile` 架构面向未来多模型（Pony / Flux / SD3.5）平滑演进。
 
-![Version](https://img.shields.io/badge/Version-v1.0.0%20Release-22c55e)
+![Version](https://img.shields.io/badge/Version-v1.0.1%20Release-22c55e)
 ![Status](https://img.shields.io/badge/Phase-Phase%200--5%20All%20Complete-22c55e)
 ![Stack](https://img.shields.io/badge/Stack-Vue%203%20%2B%20TypeScript%20%2B%20Vite%20%2B%20TailwindCSS-42b883)
 ![Target](https://img.shields.io/badge/Workflow-ComfyUI%20%7C%20Illustrious-orange)
-![Tests](https://img.shields.io/badge/Vitest-15%20Suites%20%7C%2071%20Tests%20Passing-16a34a)
+![Tests](https://img.shields.io/badge/Vitest-16%20Suites%20%7C%2074%20Tests%20Passing-16a34a)
 
 ---
 
@@ -28,8 +28,8 @@
 - **内置离线精选词库与 12.9 万全量检索索引**：
   - `public/data/curated-zones.json`：274 条精选词条，按 8 大分区 + 细分子组聚类，内置精准互斥单选组（`mutexGroup`）与跨组双向冲突（`conflicts`）。
   - `public/data/danbooru-full.tsv.gz`：**128,993 条**紧凑 Gzip 压缩离线 Danbooru 中英词库（含 82,450 中文释义、49,884 画师、37,506 角色、7,336 作品与 33,669 通用词条，仅 4.10 MB），配合 `shallowRef` 扁平预编译索引支持毫秒级中英模糊搜索与类别筛选（并保留 475 条 `danbooru-index.json` 种子兜底）。
-- **树状文件目录浏览器 + NSFW (18+) 专项卡片**：左侧词库采用默认全折叠的多级文件树结构（按 8 大分区、精选互斥库、热门 Top 榜单与 A-Z 目录分组，支持「仅中文」过滤、目录内搜索与渐进分页）；内置默认锁定的 **NSFW (18+) 专项分类卡片**，需显式勾选满 18 周岁后解锁，汇总 5 大类成人向提示词并自动归入标准分区。
-- **选一消一 + 冲突置灰 + 静音释放锁**：点选词条进入已选轨道后自动从备选池隐藏；命中互斥或显式冲突的备选词立即灰显禁用并悬停说明冲突来源；将已选词**单条或整组静音（Mute）**后冲突锁立即释放，支持原地无损切换试错。
+- **精细多级树状文件目录浏览器 + NSFW (18+) 专项卡片**：左侧词库采用默认全折叠的多级文件树结构（按 8 大分区细分为人物头部/发眼五官、上装/下装/鞋袜配饰、镜头构图、环境光影、精选互斥库、热门 Top 榜单与 A-Z 目录分组，支持「仅中文」过滤、目录内搜索与渐进分页）；内置默认锁定的 **NSFW (18+) 专项分类卡片**，需显式勾选满 18 周岁后解锁，汇总 5 大类成人向提示词并自动归入标准分区。
+- **飞入动画 + 灰态原位收回 + 全量红态冲突锁**：全量 12.9 万词条均接入 O(1) 实时冲突引擎；点选标签时触发 GPU 弧线飞入目标分区，原位变灰保留并支持点击飞回撤销；命中互斥或显式冲突的备选词醒目标红禁用并硬拦截点击，将已选词**单条或整组静音（Mute）**后冲突锁立即释放。
 
 ### 2. ComfyUI 双向语法引擎（Phase 1 & 2）
 - **智能括号转义与反解析**：自动转义词条内置括号（如 `rem_(re:zero)` → `rem_\(re:zero\)`），反解析时准确区分权重括号 `(tag:1.15)`、简写加权 `((tag))` 与词条内置括号。
@@ -40,7 +40,7 @@
 
 ### 3. ComfyUI 生图参数视觉向导面板（Phase 3）
 - **Illustrious `~1MP` 像素桶计算器**：锚定 `1,048,576 px` 训练预算与 `64px` 潜空间步进对齐，内置 9 组 `~1MP` 标准画幅与 4 组高分/二阶段放大档位，支持可视化画幅比例框、横竖翻转与任意自定义宽高比换算。
-- **全参数风格影响实时展示**：对齐 ComfyUI 原生命名（10 种 Sampler、7 种 Scheduler、Steps、CFG、`denoise`、`s_noise`），实时生成 7 张客观画面影响参考卡。
+- **全参数拉低/拉高风格倾向展示**：对齐 ComfyUI 完整原生列表（**46 种 Sampler**、**9 种 Scheduler**、Steps、CFG、`denoise`、`s_noise`），以「拉低呈现风格 vs 拉高呈现风格」客观对比卡与「高分参考档（1.25×–1.5× / Hires.fix）」说明直观呈现画面取向，去除冗余侧栏聚焦核心参数调节。
 - **7 套 Illustrious 画风推荐套餐**：清爽赛璐璐、华丽厚涂光影、锁种严格对比调词、柔光淡彩、高速构图探索、宽屏叙事场景、二阶段高清放大参考，一键套用并支持多格式（文本 / `comfy_json` / 单行速记）复制。
 
 ### 4. 无损调试工具集、预设配方库与本地持久化（Phase 4）
@@ -98,7 +98,7 @@ PromptCraft Studio/
 │   ├── App.vue
 │   ├── main.ts
 │   └── style.css                      # Dark Mode OLED + Daylight Light 主题 Token
-├── tests/                             # 15 组 Vitest 单元测试与集成回归测试（71 用例）
+├── tests/                             # 16 组 Vitest 单元测试与集成回归测试（74 用例）
 ├── electron/                          # Electron 桌面外壳（app:// 协议 + 原生暗/亮标题栏）
 ├── scripts/                           # 快速预览、词库编译、图标生成与 Release 打包脚本
 ├── dev_tool/                          # （本地开发期辅助）UI/UX 设计规范库，构建与 Git 严格隔离
@@ -150,7 +150,7 @@ npm install
 npm start
 # 或直接双击根目录下的 `start.bat`；也可使用 `npm run dev` 在浏览器打开
 
-# 3. 运行全量核心引擎与状态集成测试（15 suites / 71 tests）
+# 3. 运行全量核心引擎与状态集成测试（16 suites / 74 tests）
 npm run test
 
 # 4. 运行严格 TypeScript 类型检查
@@ -161,11 +161,11 @@ npm run build
 
 # 6. 构建 Windows GitHub Release 双分发包（NSIS 自选目录安装包 + 绿色 ZIP + SHA256SUMS.txt）
 npm run release:win
-# 产物输出至 release/v1.0.0/：
-# - PromptCraft-Studio-v1.0.0-win-x64-setup.exe     （Windows 安装包，支持自选安装目录）
-# - PromptCraft-Studio-v1.0.0-win-x64-portable.zip  （Windows 绿色免安装压缩包）
+# 产物输出至 release/v1.0.1/：
+# - PromptCraft-Studio-v1.0.1-win-x64-setup.exe     （Windows 安装包，支持自选安装目录）
+# - PromptCraft-Studio-v1.0.1-win-x64-portable.zip  （Windows 绿色免安装压缩包）
 # - SHA256SUMS.txt                                  （SHA-256 完整性校验哈希表）
-# - RELEASE_NOTES_v1.0.0.md                         （GitHub Release 发布说明）
+# - RELEASE_NOTES_v1.0.1.md                         （GitHub Release 发布说明）
 ```
 
 ---

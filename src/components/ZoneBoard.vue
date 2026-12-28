@@ -130,9 +130,13 @@ function handleTokenDropOnToken(targetZoneId: ZoneId, targetIndex: number) {
     </div>
 
     <!-- Scrollable Tracks Stack -->
-    <div ref="boardScrollRef" class="flex-1 overflow-y-auto pc-scroll p-3.5 space-y-3">
+    <div
+      ref="boardScrollRef"
+      data-zone-board-scroll
+      class="flex-1 overflow-y-auto pc-scroll p-3.5 space-y-3"
+    >
       <!-- Positive 7 Zones -->
-      <div class="space-y-2.5">
+      <TransitionGroup name="pc-card-list" tag="div" class="space-y-2.5">
         <ZoneTrackCard
           v-for="(zone, idx) in editor.positiveZoneDefs"
           :key="zone.id"
@@ -186,7 +190,7 @@ function handleTokenDropOnToken(targetZoneId: ZoneId, targetIndex: number) {
           @token-drop-on-token="(targetIdx) => handleTokenDropOnToken(zone.id, targetIdx)"
           @token-drop-on-zone="handleZoneDrop(zone.id)"
         />
-      </div>
+      </TransitionGroup>
 
       <!-- Negative Divider -->
       <div class="flex items-center gap-2 pt-2">

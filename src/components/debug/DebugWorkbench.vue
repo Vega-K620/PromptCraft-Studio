@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   Bookmark,
   CheckCircle2,
@@ -10,18 +10,80 @@ import {
   Upload,
   XCircle,
 } from 'lucide-vue-next'
+import { useAppStore } from '@/stores/app'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { downloadJsonFile, readFileAsText } from '@/utils/storage'
 import SnapshotTimelinePanel from './SnapshotTimelinePanel.vue'
 import SnapshotDiffViewer from './SnapshotDiffViewer.vue'
 import PresetLibraryPanel from './PresetLibraryPanel.vue'
 
+const app = useAppStore()
 const workspace = useWorkspaceStore()
 
 const activeSubTab = ref<'snapshots' | 'presets'>('snapshots')
 const mobileSnapshotPane = ref<'list' | 'diff'>('list')
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const importMode = ref<'merge' | 'replace'>('merge')
+
+type SubPhase = 'pc-stage-ready' | 'pc-stage-enter' | 'pc-stage-leave' | 'pc-stage-idle'
+const subPhases = ref<Record<'snapshots' | 'presets', SubPhase>>({
+  snapshots: 'pc-stage-ready',
+  presets: 'pc-stage-idle',
+})
+let subLeaveTimer: ReturnType<typeof setTimeout> | null = null
+
+watch(activeSubTab, (nextTab, prevTab) => {
+  if (!prevTab || nextTab === prevTab) return
+  if (subLeaveTimer) {
+    clearTimeout(subLeaveTimer)
+    subLeaveTimer = null
+  }
+  subPhases.value[prevTab] = 'pc-stage-leave'
+  subPhases.value[nextTab] = 'pc-stage-enter'
+  subLeaveTimer = setTimeout(() => {
+    if (activeSubTab.value !== prevTab) {
+      subPhases.value[prevTab] = 'pc-stage-idle'
+    }
+    subLeaveTimer = null
+  }, 240)
+})
+
+// Sliding highlight pill for sub-tab navigation (pure GPU transform, zero width reflow)
+const subTabSnapshotsRef = ref<HTMLButtonElement | null>(null)
+const subTabPresetsRef = ref<HTMLButtonElement | null>(null)
+const subTabPillStyle = ref<{ transform: string; opacity: string }>({
+  transform: 'translate3d(0px, 0, 0) scaleX(0)',
+  opacity: '0',
+})
+
+function syncSubTabPill() {
+  const target =
+    activeSubTab.value === 'snapshots' ? subTabSnapshotsRef.value : subTabPresetsRef.value
+  if (!target || target.offsetWidth === 0) return
+  subTabPillStyle.value = {
+    transform: `translate3d(${target.offsetLeft}px, 0, 0) scaleX(${target.offsetWidth / 100})`,
+    opacity: '1',
+  }
+}
+
+watch(
+  [() => app.activeView, activeSubTab, () => workspace.snapshots.length, () => workspace.presets.length],
+  async () => {
+    await nextTick()
+    syncSubTabPill()
+  },
+)
+
+onMounted(async () => {
+  await nextTick()
+  syncSubTabPill()
+  window.addEventListener('resize', syncSubTabPill)
+})
+
+onBeforeUnmount(() => {
+  if (subLeaveTimer) clearTimeout(subLeaveTimer)
+  window.removeEventListener('resize', syncSubTabPill)
+})
 
 const banner = ref<{ tone: 'success' | 'error' | 'info'; message: string } | null>(null)
 let bannerTimer: ReturnType<typeof setTimeout> | null = null
@@ -86,31 +148,38 @@ async function handleFileSelected(event: Event) {
 </script>
 
 <template>
-  <div class="flex flex-1 min-h-0 flex-col overflow-hidden bg-[#0F172A]">
+  <div class="flex flex-1 min-h-0 flex-col overflow-hidden">
     <!-- Top Sub-navigation & Local Persistence / Backup Toolbar -->
     <div
-      class="shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-700/60 bg-[#131B2E] px-3.5 py-2"
+      class="pc-pane-top shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-700/60 bg-[#131B2E] px-3.5 py-2"
     >
-      <!-- Left: Sub-View Switcher -->
+      <!-- Left: Sub-View Switcher with Sliding Pill -->
       <div
-        class="flex items-center gap-1 rounded-lg border border-slate-700/60 bg-[#0F172A] p-0.5"
+        class="relative flex items-center gap-1 rounded-lg border border-slate-700/60 bg-[#0F172A] p-0.5"
         role="tablist"
         aria-label="调试与预设子视图切换"
       >
+        <span
+          aria-hidden="true"
+          class="pc-nav-pill pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-md bg-[#1E293B] border border-slate-600/70"
+          :style="subTabPillStyle"
+        />
+
         <button
+          ref="subTabSnapshotsRef"
           type="button"
           role="tab"
           :aria-selected="activeSubTab === 'snapshots'"
-          class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+          class="relative z-10 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors border border-transparent"
           :class="
             activeSubTab === 'snapshots'
-              ? 'bg-[#1E293B] text-slate-100 border border-slate-600/70'
-              : 'text-slate-400 hover:text-slate-200 border border-transparent'
+              ? 'text-slate-100'
+              : 'text-slate-400 hover:text-slate-200'
           "
           @click="activeSubTab = 'snapshots'"
         >
           <GitCompareArrows
-            class="h-3.5 w-3.5 shrink-0"
+            class="h-3.5 w-3.5 shrink-0 transition-colors"
             :class="activeSubTab === 'snapshots' ? 'text-emerald-400' : 'text-slate-400'"
           />
           <span>历史快照 &amp; A/B Diff</span>
@@ -122,19 +191,20 @@ async function handleFileSelected(event: Event) {
         </button>
 
         <button
+          ref="subTabPresetsRef"
           type="button"
           role="tab"
           :aria-selected="activeSubTab === 'presets'"
-          class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+          class="relative z-10 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors border border-transparent"
           :class="
             activeSubTab === 'presets'
-              ? 'bg-[#1E293B] text-slate-100 border border-slate-600/70'
-              : 'text-slate-400 hover:text-slate-200 border border-transparent'
+              ? 'text-slate-100'
+              : 'text-slate-400 hover:text-slate-200'
           "
           @click="activeSubTab = 'presets'"
         >
           <Bookmark
-            class="h-3.5 w-3.5 shrink-0"
+            class="h-3.5 w-3.5 shrink-0 transition-colors"
             :class="activeSubTab === 'presets' ? 'text-emerald-400' : 'text-slate-400'"
           />
           <span>预设配方库</span>
@@ -164,7 +234,7 @@ async function handleFileSelected(event: Event) {
         <select
           v-model="importMode"
           aria-label="全量 JSON 导入合并策略"
-          class="hidden sm:block rounded-md border border-slate-700/70 bg-[#1B2336] px-2 py-1 text-[11px] text-slate-300 focus:border-emerald-400 focus:outline-none"
+          class="hidden sm:inline-block shrink-0 w-max min-w-[152px] h-7 whitespace-nowrap rounded-md border border-slate-700/70 bg-[#1B2336] px-2 py-0.5 text-[11px] leading-tight text-slate-300 focus:border-emerald-400 focus:outline-none"
           title="全量备份导入时的预设与快照合并策略"
         >
           <option value="merge">导入策略：增量合并</option>
@@ -202,82 +272,97 @@ async function handleFileSelected(event: Event) {
     </div>
 
     <!-- Transient Operation Feedback Banner -->
-    <div
-      v-if="banner"
-      class="shrink-0 flex items-center justify-between gap-2 border-b px-4 py-2 text-xs"
-      :class="
-        banner.tone === 'success'
-          ? 'border-emerald-500/35 bg-emerald-950/40 text-emerald-200'
-          : banner.tone === 'error'
-            ? 'border-red-500/40 bg-red-950/45 text-red-200'
-            : 'border-sky-500/35 bg-sky-950/40 text-sky-200'
-      "
-    >
-      <div class="flex items-center gap-2 min-w-0">
-        <CheckCircle2 v-if="banner.tone === 'success'" class="h-4 w-4 text-emerald-400 shrink-0" />
-        <XCircle v-else-if="banner.tone === 'error'" class="h-4 w-4 text-red-400 shrink-0" />
-        <Info v-else class="h-4 w-4 text-sky-400 shrink-0" />
-        <span class="truncate">{{ banner.message }}</span>
-      </div>
-      <button
-        type="button"
-        class="text-[11px] opacity-75 hover:opacity-100 shrink-0"
-        @click="banner = null"
-      >
-        关闭
-      </button>
-    </div>
-
-    <!-- Sub-view 1: Snapshots & A/B Diff -->
-    <div
-      v-if="activeSubTab === 'snapshots'"
-      class="flex flex-1 min-h-0 flex-col overflow-hidden"
-    >
-      <!-- Mobile switcher (< lg) -->
+    <Transition name="pc-banner">
       <div
-        class="flex lg:hidden shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-2 py-1.5 gap-1.5"
+        v-if="banner"
+        class="shrink-0 flex items-center justify-between gap-2 border-b px-4 py-2 text-xs"
+        :class="
+          banner.tone === 'success'
+            ? 'border-emerald-500/35 bg-emerald-950/40 text-emerald-200'
+            : banner.tone === 'error'
+              ? 'border-red-500/40 bg-red-950/45 text-red-200'
+              : 'border-sky-500/35 bg-sky-950/40 text-sky-200'
+        "
       >
+        <div class="flex items-center gap-2 min-w-0">
+          <CheckCircle2 v-if="banner.tone === 'success'" class="h-4 w-4 text-emerald-400 shrink-0" />
+          <XCircle v-else-if="banner.tone === 'error'" class="h-4 w-4 text-red-400 shrink-0" />
+          <Info v-else class="h-4 w-4 text-sky-400 shrink-0" />
+          <span class="truncate">{{ banner.message }}</span>
+        </div>
         <button
           type="button"
-          class="flex-1 rounded-md py-1 text-xs font-medium"
-          :class="
-            mobileSnapshotPane === 'list'
-              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-              : 'bg-[#1B2336] text-slate-400'
-          "
-          @click="mobileSnapshotPane = 'list'"
+          class="text-[11px] opacity-75 hover:opacity-100 shrink-0"
+          @click="banner = null"
         >
-          快照列表 ({{ workspace.snapshots.length }})
-        </button>
-        <button
-          type="button"
-          class="flex-1 rounded-md py-1 text-xs font-medium"
-          :class="
-            mobileSnapshotPane === 'diff'
-              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-              : 'bg-[#1B2336] text-slate-400'
-          "
-          @click="mobileSnapshotPane = 'diff'"
-        >
-          A/B 差异对比
+          关闭
         </button>
       </div>
+    </Transition>
 
+    <!-- Warm GPU-Composited Split-Pane Sub-view Stage (Snapshots & A/B Diff <-> Preset Library) -->
+    <div class="pc-stage-host relative flex-1 min-h-0 overflow-hidden">
+      <!-- Sub-view 1: Snapshots & A/B Diff -->
       <div
-        class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)] overflow-hidden"
+        class="pc-view-pane flex flex-col overflow-hidden"
+        :class="subPhases.snapshots"
+        :aria-hidden="activeSubTab !== 'snapshots'"
+        :inert="activeSubTab !== 'snapshots'"
       >
-        <SnapshotTimelinePanel
-          :class="mobileSnapshotPane === 'list' ? 'flex' : 'hidden lg:flex'"
-          @notify="showBanner"
-        />
-        <SnapshotDiffViewer
-          :class="mobileSnapshotPane === 'diff' ? 'flex' : 'hidden lg:flex'"
-          @notify="showBanner"
-        />
-      </div>
-    </div>
+        <!-- Mobile switcher (< lg) -->
+        <div
+          class="pc-pane-top flex lg:hidden shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-2 py-1.5 gap-1.5"
+        >
+          <button
+            type="button"
+            class="flex-1 rounded-md py-1 text-xs font-medium"
+            :class="
+              mobileSnapshotPane === 'list'
+                ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+                : 'bg-[#1B2336] text-slate-400'
+            "
+            @click="mobileSnapshotPane = 'list'"
+          >
+            快照列表 ({{ workspace.snapshots.length }})
+          </button>
+          <button
+            type="button"
+            class="flex-1 rounded-md py-1 text-xs font-medium"
+            :class="
+              mobileSnapshotPane === 'diff'
+                ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+                : 'bg-[#1B2336] text-slate-400'
+            "
+            @click="mobileSnapshotPane = 'diff'"
+          >
+            A/B 差异对比
+          </button>
+        </div>
 
-    <!-- Sub-view 2: Preset Library -->
-    <PresetLibraryPanel v-else @notify="showBanner" />
+        <div
+          class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)] overflow-hidden"
+        >
+          <SnapshotTimelinePanel
+            class="pc-pane-left"
+            :class="mobileSnapshotPane === 'list' ? 'flex' : 'hidden lg:flex'"
+            @notify="showBanner"
+          />
+          <SnapshotDiffViewer
+            class="pc-pane-center"
+            :class="mobileSnapshotPane === 'diff' ? 'flex' : 'hidden lg:flex'"
+            @notify="showBanner"
+          />
+        </div>
+      </div>
+
+      <!-- Sub-view 2: Preset Library -->
+      <PresetLibraryPanel
+        class="pc-view-pane"
+        :class="subPhases.presets"
+        :aria-hidden="activeSubTab !== 'presets'"
+        :inert="activeSubTab !== 'presets'"
+        @notify="showBanner"
+      />
+    </div>
   </div>
 </template>

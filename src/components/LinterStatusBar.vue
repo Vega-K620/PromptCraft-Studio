@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
   ChevronUp,
   Crosshair,
   EyeOff,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-vue-next'
 import type { LintIssue, LintTokenLocation, ZoneId } from '@/core'
 import { useEditorStore } from '@/stores/editor'
+import CollapseTransition from './common/CollapseTransition.vue'
 import ClipTokenMeter from './ClipTokenMeter.vue'
 
 const editor = useEditorStore()
@@ -95,12 +95,13 @@ function handleRemoveLocation(loc: LintTokenLocation) {
     aria-label="纯提示词静态检查与 CLIP Token 分块面板"
   >
     <!-- Expandable Diagnostic Drawer -->
-    <div
-      v-if="expanded"
-      class="border-b border-slate-700/60 bg-[#0F172A]/95 max-h-64 overflow-y-auto pc-scroll"
-    >
+    <CollapseTransition :enter-duration="220" :leave-duration="180">
+      <div v-if="expanded">
+        <div
+          class="border-b border-slate-700/60 bg-[#0F172A]/95 max-h-64 overflow-y-auto pc-scroll"
+        >
       <!-- Drawer Header & CLIP 75/150/225 Meters -->
-      <div class="sticky top-0 z-10 border-b border-slate-800 bg-[#131B2E]/95 backdrop-blur-xs px-3.5 py-2 space-y-2.5">
+      <div class="sticky top-0 z-10 border-b border-slate-800 bg-[#131B2E] px-3.5 py-2 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             <span class="text-xs font-semibold text-slate-100">
@@ -159,8 +160,9 @@ function handleRemoveLocation(loc: LintTokenLocation) {
           <span>当前筛选条件下未检测到静态提示词问题。</span>
         </div>
 
-        <article
-          v-for="issue in filteredIssues"
+        <TransitionGroup v-else name="pc-card-list" tag="div" class="space-y-2">
+          <article
+            v-for="issue in filteredIssues"
           :key="issue.id"
           class="rounded-lg border px-3 py-2 space-y-2 transition-colors"
           :class="
@@ -261,9 +263,12 @@ function handleRemoveLocation(loc: LintTokenLocation) {
               </button>
             </div>
           </div>
-        </article>
+          </article>
+        </TransitionGroup>
       </div>
-    </div>
+        </div>
+      </div>
+    </CollapseTransition>
 
     <!-- Compact Always-Visible Status Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5">
@@ -298,8 +303,10 @@ function handleRemoveLocation(loc: LintTokenLocation) {
             <template v-if="report.warningCount > 0">{{ report.warningCount }} 警</template>
           </span>
 
-          <ChevronDown v-if="expanded" class="h-3 w-3 shrink-0" />
-          <ChevronUp v-else class="h-3 w-3 shrink-0" />
+          <ChevronUp
+            class="h-3 w-3 shrink-0 transition-transform duration-200 ease-out"
+            :class="{ 'rotate-180': expanded }"
+          />
         </button>
 
         <span

@@ -2,12 +2,13 @@
 import { computed, ref, watch } from 'vue'
 import {
   ChevronRight,
-  ChevronDown,
   Folder,
   FolderOpen,
   Sparkles,
   Plus,
   Ban,
+  Check,
+  Undo2,
   Flame,
   Search,
   X,
@@ -15,7 +16,13 @@ import {
 import { getZonePolarity, type ConflictReason, type ZonePolarity } from '@/core'
 import { useEditorStore } from '@/stores/editor'
 import type { CatalogTreeFolder, CatalogTreeLeaf } from '@/utils/catalogTree'
+import {
+  animateTagRecallFlight,
+  animateTagSelectFlight,
+  captureTokenOriginRect,
+} from '@/utils/tagFlight'
 import { formatFrequencyHeat, getZoneAccent } from '@/utils/zoneTheme'
+import CollapseTransition from './common/CollapseTransition.vue'
 
 defineOptions({ name: 'CatalogTreeNode' })
 
@@ -60,6 +67,8 @@ const zoneTokenCount = computed(() =>
 
 interface ResolvedLeaf {
   leaf: CatalogTreeLeaf
+  leafPolarity: ZonePolarity
+  selected: boolean
   disabled: boolean
   conflictReasons: ConflictReason[]
 }
@@ -67,28 +76,31 @@ interface ResolvedLeaf {
 const resolvedLeavesView = computed<{
   visible: ResolvedLeaf[]
   totalAvailable: number
-  hiddenSelectedCount: number
+  selectedCount: number
   hiddenNonZhCount: number
 }>(() => {
   if (!isExpanded.value || !props.folder.leaves || props.folder.leaves.length === 0) {
     return {
       visible: [],
       totalAvailable: 0,
-      hiddenSelectedCount: 0,
+      selectedCount: 0,
       hiddenNonZhCount: 0,
     }
   }
 
   const leaves = props.folder.leaves
-  const selectedSet = editor.selectedTagKeysByPolarity[polarity.value]
-  const conflictById = editor.catalogConflictResult.byId
-  const conflictByKey = editor.catalogConflictResult.byNormalizedKey
+  const positiveSelected = editor.selectedTagKeysByPolarity.positive
+  const negativeSelected = editor.selectedTagKeysByPolarity.negative
+  const conflictResult = editor.catalogConflictResult
+  const conflictById = conflictResult.byId
+  const folderPolarity = polarity.value
+  const isMixedPolarityFolder = props.folder.kind === 'nsfw_group'
   const filterQ = localFilter.value.trim().toLowerCase()
   const filterQUnderscore = filterQ.replace(/\s+/g, '_')
 
   const visible: ResolvedLeaf[] = []
   let totalAvailable = 0
-  let hiddenSelectedCount = 0
+  let selectedCount = 0
   let hiddenNonZhCount = 0
 
   for (let i = 0; i < leaves.length; i++) {
@@ -111,10 +123,15 @@ const resolvedLeavesView = computed<{
       }
     }
 
-    // Rule 1: Already selected in same polarity -> hidden
-    if (leaf.normalizedKey && selectedSet.has(leaf.normalizedKey)) {
-      hiddenSelectedCount += 1
-      continue
+    const leafPolarity: ZonePolarity = isMixedPolarityFolder
+      ? (getZonePolarity(editor.profile, leaf.zoneId) ?? 'positive')
+      : folderPolarity
+
+    // Rule 1: Already selected in same polarity -> stay visible in gray & clickable to recall
+    const selectedSet = leafPolarity === 'negative' ? negativeSelected : positiveSelected
+    const selected = Boolean(leaf.normalizedKey && selectedSet.has(leaf.normalizedKey))
+    if (selected) {
+      selectedCount += 1
     }
 
     totalAvailable += 1
@@ -122,36 +139,33 @@ const resolvedLeavesView = computed<{
       continue
     }
 
-    // Rule 2: Conflict lock evaluation (from curated conflict graph)
+    // Rule 2: Full-catalog conflict lock evaluation (curated + built-in 129k O(1) rules)
     let disabled = false
     let conflictReasons: ConflictReason[] = []
 
-    if (leaf.curatedEntry) {
-      const st = conflictById.get(leaf.curatedEntry.id)
-      if (st?.state === 'conflicted_disabled') {
-        disabled = true
-        conflictReasons = st.conflictReasons
-      }
-    } else if (leaf.normalizedKey) {
-      const states = conflictByKey.get(leaf.normalizedKey)
-      if (states && states.length > 0) {
-        const match = states.find(
-          (s) => (getZonePolarity(editor.profile, s.entry.zoneId) ?? 'positive') === polarity.value,
-        )
-        if (match?.state === 'conflicted_disabled') {
+    if (!selected) {
+      if (leaf.curatedEntry) {
+        const st = conflictById.get(leaf.curatedEntry.id)
+        if (st?.state === 'conflicted_disabled') {
           disabled = true
-          conflictReasons = match.conflictReasons
+          conflictReasons = st.conflictReasons
+        }
+      } else if (leaf.normalizedKey) {
+        const evalState = conflictResult.evaluateTag(leaf.normalizedKey, leafPolarity)
+        if (evalState.state === 'conflicted_disabled') {
+          disabled = true
+          conflictReasons = evalState.conflictReasons
         }
       }
     }
 
-    visible.push({ leaf, disabled, conflictReasons })
+    visible.push({ leaf, leafPolarity, selected, disabled, conflictReasons })
   }
 
   return {
     visible,
     totalAvailable,
-    hiddenSelectedCount,
+    selectedCount,
     hiddenNonZhCount,
   }
 })
@@ -166,12 +180,47 @@ const showInlineFilter = computed(
     Boolean(props.folder.leaves && props.folder.leaves.length > 60),
 )
 
+const MUTEX_GROUP_LABELS: Record<string, string> = {
+  era_tag: '画风年代',
+  era_year: '年份标签',
+  girl_count: '女性人数',
+  boy_count: '男性人数',
+  other_count: '其他人数',
+  solo_mode: '单人/群体模式',
+  shot_framing: '景别构图',
+  camera_angle: '机位角度',
+  coloring_style: '上色/媒介风格',
+  line_finish: '线条质感',
+  hair_length: '发长',
+  hair_color: '发色',
+  hair_binding: '发型/扎发',
+  eye_color: '瞳色',
+  eye_open_state: '眼部开合',
+  gaze_direction: '视线方向',
+  breast_size: '胸围体型',
+  skin_tone: '肤色',
+  nudity_state: '裸露状态',
+  outfit_main: '主体服饰',
+  expression_mood: '表情神态',
+  mouth_state: '嘴部状态',
+  body_pose: '全身姿态',
+  lying_orientation: '躺卧朝向',
+  scene_setting: '场景/纯色背景',
+  location: '具体地点',
+  time_of_day: '时段',
+  weather: '天气',
+  season: '季节',
+  censor_mode: '审查/去码模式',
+  rating_level: '内容分级',
+}
+
 function formatConflictTooltip(reasons: ConflictReason[]): string {
   if (reasons.length === 0) return '与当前已选词条冲突'
   const lines = reasons.map((r) => {
     const label = r.zh ? `${r.zh} (${r.tag})` : r.tag
     if (r.reasonType === 'mutex') {
-      return `同组互斥 [${r.mutexGroup ?? 'mutex'}]: ${label}`
+      const groupName = (r.mutexGroup && MUTEX_GROUP_LABELS[r.mutexGroup]) || r.mutexGroup || '互斥组'
+      return `同组互斥 [${groupName}]: ${label}`
     }
     return `显式冲突: ${label}`
   })
@@ -183,6 +232,10 @@ function getLeafTitle(item: ResolvedLeaf): string {
     return formatConflictTooltip(item.conflictReasons)
   }
   const { leaf } = item
+  if (item.selected) {
+    const label = leaf.zh ? `${leaf.zh} (${leaf.tag})` : leaf.tag
+    return `已选中「${label}」· 点击收回该词条`
+  }
   const zoneLabel = editor.profile.zones.find((z) => z.id === leaf.zoneId)?.label
   const parts: string[] = [leaf.tag]
   if (leaf.zh) parts.push(leaf.zh)
@@ -194,15 +247,32 @@ function getLeafTitle(item: ResolvedLeaf): string {
   return parts.join(' · ')
 }
 
-function handlePickLeaf(item: ResolvedLeaf) {
+function handlePickLeaf(item: ResolvedLeaf, event: MouseEvent) {
   if (item.disabled) return
-  if (item.leaf.curatedEntry) {
-    editor.addCuratedEntry(item.leaf.curatedEntry)
-  } else {
-    editor.addTagToken(item.leaf.zoneId, {
-      raw: item.leaf.tag,
-      zh: item.leaf.zh || undefined,
-    })
+  const btnEl = event.currentTarget as HTMLElement | null
+  const flyLabel = item.leaf.zh || item.leaf.tag
+  const flySub = item.leaf.zh ? item.leaf.tag : undefined
+
+  if (item.selected) {
+    const loc = editor.findTagTokenLocation(item.leaf.normalizedKey, item.leafPolarity)
+    const fromRect = captureTokenOriginRect(
+      loc?.tokenId ?? null,
+      loc?.zoneId ?? item.leaf.zoneId,
+    )
+    const recalled = editor.recallTagByKey(item.leaf.normalizedKey, item.leafPolarity)
+    if (recalled) {
+      animateTagRecallFlight(fromRect, btnEl, flyLabel, flySub)
+    }
+    return
+  }
+
+  const added = editor.addCatalogTag(item.leaf.zoneId, {
+    raw: item.leaf.tag,
+    zh: item.leaf.zh || undefined,
+    curatedEntry: item.leaf.curatedEntry,
+  })
+  if (added) {
+    void animateTagSelectFlight(btnEl, added.id, item.leaf.zoneId, flyLabel, flySub)
   }
 }
 
@@ -238,13 +308,13 @@ function formatCount(n: number): string {
       @click="handleToggle"
     >
       <span class="flex items-center gap-1.5 min-w-0 flex-1">
-        <ChevronDown
-          v-if="isExpanded"
-          class="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150"
-        />
         <ChevronRight
-          v-else
-          class="h-3.5 w-3.5 shrink-0 text-slate-500 group-hover:text-slate-300 transition-transform duration-150"
+          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out"
+          :class="
+            isExpanded
+              ? 'rotate-90 text-slate-300'
+              : 'text-slate-500 group-hover:text-slate-300'
+          "
         />
 
         <!-- Folder icon by node kind -->
@@ -315,10 +385,13 @@ function formatCount(n: number): string {
     </button>
 
     <!-- Expanded Branch Children or Leaf Tag Chips -->
-    <div
-      v-if="isExpanded"
-      class="mt-1 ml-2.5 pl-2 border-l border-slate-700/55 space-y-1"
-    >
+    <CollapseTransition :enter-duration="210" :leave-duration="175">
+      <div v-if="isExpanded">
+        <div class="pt-1">
+          <div
+            class="border-l border-slate-700/55 space-y-1"
+            :class="depth >= 2 ? 'ml-1.5 pl-1.5' : 'ml-2.5 pl-2'"
+          >
       <!-- Nested Subfolders -->
       <template v-if="folder.children && folder.children.length > 0">
         <CatalogTreeNode
@@ -389,19 +462,27 @@ function formatCount(n: number): string {
               :key="item.leaf.key"
               type="button"
               :disabled="item.disabled"
+              :aria-disabled="item.disabled ? 'true' : undefined"
+              :aria-pressed="item.selected ? 'true' : 'false'"
               :title="getLeafTitle(item)"
               class="group relative inline-flex max-w-full items-center gap-1 rounded border px-1.5 py-0.5 text-left transition-all duration-150"
               :class="
                 item.disabled
-                  ? 'border-dashed border-slate-700/70 bg-[#141B2D] text-slate-500 opacity-50'
-                  : `border-slate-700/70 bg-[#1E293B] text-slate-100 ${getZoneAccent(folder.accentToken).hoverBorder} hover:bg-[#273449]`
+                  ? 'border-red-500/65 bg-red-950/45 text-red-300 cursor-not-allowed'
+                  : item.selected
+                    ? 'border-slate-700/60 bg-[#141B2D]/85 text-slate-400 opacity-65 hover:opacity-100 hover:border-slate-500/80 hover:bg-[#1E293B] hover:text-slate-200'
+                    : `border-slate-700/70 bg-[#1E293B] text-slate-100 ${getZoneAccent(folder.accentToken).hoverBorder} hover:bg-[#273449]`
               "
-              @click="handlePickLeaf(item)"
+              @click="handlePickLeaf(item, $event)"
             >
               <Ban
                 v-if="item.disabled"
-                class="h-2.5 w-2.5 shrink-0 text-amber-500/80"
+                class="h-2.5 w-2.5 shrink-0 text-red-400"
               />
+              <template v-else-if="item.selected">
+                <Check class="h-2.5 w-2.5 shrink-0 text-slate-400 group-hover:hidden" />
+                <Undo2 class="hidden h-2.5 w-2.5 shrink-0 text-slate-200 group-hover:inline-block" />
+              </template>
               <Plus
                 v-else
                 class="h-2.5 w-2.5 shrink-0 text-slate-400 transition-colors group-hover:text-emerald-400"
@@ -409,23 +490,29 @@ function formatCount(n: number): string {
               <span
                 class="text-[11px] font-medium min-w-0 whitespace-nowrap truncate"
                 :class="[
-                  item.disabled ? 'line-through' : '',
-                  !item.leaf.zh ? 'font-mono text-slate-200' : '',
+                  item.disabled ? 'line-through text-red-300' : '',
+                  !item.leaf.zh && !item.disabled && !item.selected ? 'font-mono text-slate-200' : '',
+                  !item.leaf.zh && (item.disabled || item.selected) ? 'font-mono' : '',
                 ]"
               >
                 {{ item.leaf.zh || item.leaf.tag }}
               </span>
               <span
                 v-if="item.leaf.zh"
-                class="font-mono text-[10px] text-slate-400 min-w-0 whitespace-nowrap truncate max-w-[140px]"
+                class="font-mono text-[10px] min-w-0 whitespace-nowrap truncate max-w-[140px]"
+                :class="item.disabled ? 'text-red-400/80' : 'text-slate-400'"
               >
                 {{ item.leaf.tag }}
               </span>
               <span
                 v-else-if="item.leaf.frequency > 0"
-                class="inline-flex items-center gap-0.5 font-mono text-[9px] text-slate-500 shrink-0"
+                class="inline-flex items-center gap-0.5 font-mono text-[9px] shrink-0"
+                :class="item.disabled ? 'text-red-400/70' : 'text-slate-500'"
               >
-                <Flame class="h-2.5 w-2.5 text-amber-500/60" />
+                <Flame
+                  class="h-2.5 w-2.5"
+                  :class="item.disabled ? 'text-red-400/70' : 'text-amber-500/60'"
+                />
                 {{ formatFrequencyHeat(item.leaf.frequency) }}
               </span>
             </button>
@@ -433,7 +520,7 @@ function formatCount(n: number): string {
 
           <!-- Incremental Pagination Footer -->
           <div
-            v-if="remainingCount > 0 || resolvedLeavesView.hiddenSelectedCount > 0"
+            v-if="remainingCount > 0 || resolvedLeavesView.selectedCount > 0"
             class="flex items-center justify-between gap-2 pt-0.5 text-[10px] text-slate-500 font-mono"
           >
             <button
@@ -445,12 +532,15 @@ function formatCount(n: number): string {
               加载更多 (+{{ Math.min(PAGE_STEP, remainingCount) }} / 剩余 {{ remainingCount.toLocaleString() }})
             </button>
             <span v-else />
-            <span v-if="resolvedLeavesView.hiddenSelectedCount > 0" class="text-emerald-400/80">
-              已选 {{ resolvedLeavesView.hiddenSelectedCount }}
+            <span v-if="resolvedLeavesView.selectedCount > 0" class="text-slate-400">
+              已选 {{ resolvedLeavesView.selectedCount }}（点击灰词可收回）
             </span>
           </div>
         </div>
       </template>
-    </div>
+          </div>
+        </div>
+      </div>
+    </CollapseTransition>
   </div>
 </template>

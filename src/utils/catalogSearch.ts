@@ -191,6 +191,12 @@ export interface SearchDanbooruOptions<TZoneId extends string = ZoneId> {
   zoneFilter?: TZoneId | 'all'
   categoryFilter?: DanbooruTagCategory | 'all'
   preserveUnderscoreWhitelist?: readonly string[]
+  /**
+   * When true, already-selected tags remain in `items` with `state: 'selected_hidden'`
+   * (so the UI can render them grayed-out and clickable to recall) while still
+   * incrementing `hiddenSelectedCount`.
+   */
+  includeSelected?: boolean
 }
 
 /**
@@ -213,6 +219,7 @@ export function searchCompiledDanbooruCatalog<TZoneId extends string = ZoneId>(
   const limit = options?.limit ?? 40
   const zoneFilter = options?.zoneFilter ?? 'all'
   const categoryFilter = options?.categoryFilter ?? 'all'
+  const includeSelected = options?.includeSelected ?? false
   const whitelist =
     options?.preserveUnderscoreWhitelist ??
     profile.defaultSyntaxOptions.preserveUnderscoreWhitelist
@@ -357,11 +364,14 @@ export function searchCompiledDanbooruCatalog<TZoneId extends string = ZoneId>(
       ? normalizeTagKey(entry.tag, whitelist)
       : normalizedKeys[i]!
 
-    // Rule 1: Already selected in same polarity -> hidden
+    // Rule 1: Already selected in same polarity -> hidden or kept grayed-out for click-to-recall
     const selectedSet = polarity === 'negative' ? negativeSelected : positiveSelected
-    if (normalizedKey && selectedSet.has(normalizedKey)) {
+    const isAlreadySelected = Boolean(normalizedKey && selectedSet.has(normalizedKey))
+    if (isAlreadySelected) {
       hiddenSelectedCount += 1
-      continue
+      if (!includeSelected) {
+        continue
+      }
     }
 
     totalMatchedCount += 1
@@ -381,27 +391,24 @@ export function searchCompiledDanbooruCatalog<TZoneId extends string = ZoneId>(
       }
     }
 
-    // Rule 2: Inherit conflict state from curated conflict graph in same polarity
-    let state: CatalogTagAvailabilityState = 'available'
+    // Rule 2: Evaluate full-catalog conflict state (curated + built-in 129k O(1) rules)
+    let state: CatalogTagAvailabilityState = isAlreadySelected
+      ? 'selected_hidden'
+      : 'available'
     let conflictReasons: ConflictReason[] = []
 
-    const curatedStates = normalizedKey
-      ? conflictResult.byNormalizedKey.get(normalizedKey)
-      : undefined
-    if (curatedStates && curatedStates.length > 0) {
-      const samePolarityState = curatedStates.find(
-        (s) => (zonePolarityMap.get(s.entry.zoneId) ?? 'positive') === polarity,
-      )
-      if (samePolarityState) {
-        if (samePolarityState.state === 'selected_hidden') {
-          hiddenSelectedCount += 1
+    if (!isAlreadySelected && normalizedKey) {
+      const evaluated = conflictResult.evaluateTag(normalizedKey, polarity)
+      if (evaluated.state === 'selected_hidden') {
+        hiddenSelectedCount += 1
+        if (!includeSelected) {
           totalMatchedCount -= 1
           continue
         }
-        if (samePolarityState.state === 'conflicted_disabled') {
-          state = 'conflicted_disabled'
-          conflictReasons = samePolarityState.conflictReasons
-        }
+        state = 'selected_hidden'
+      } else if (evaluated.state === 'conflicted_disabled') {
+        state = 'conflicted_disabled'
+        conflictReasons = evaluated.conflictReasons
       }
     }
 
@@ -417,7 +424,11 @@ export function searchCompiledDanbooruCatalog<TZoneId extends string = ZoneId>(
 
   matched.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score
-    if (a.state !== b.state) return a.state === 'available' ? -1 : 1
+    if (a.state !== b.state) {
+      const rank = (s: CatalogTagAvailabilityState) =>
+        s === 'available' ? 0 : s === 'selected_hidden' ? 1 : 2
+      return rank(a.state) - rank(b.state)
+    }
     return a.entry.tag.localeCompare(b.entry.tag)
   })
 

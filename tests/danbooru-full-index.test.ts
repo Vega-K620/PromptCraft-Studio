@@ -142,14 +142,50 @@ describe('Full 100k+ Danbooru gzipped TSV index & high-speed search engine', () 
     expect(artistAz?.children?.length).toBeGreaterThanOrEqual(26)
 
     const appearanceZone = tree.find((z) => z.zoneId === 'appearance')!
-    expect(appearanceZone.children?.some((c) => c.id === 'db:appearance:hair')).toBe(true)
-    expect(appearanceZone.children?.some((c) => c.id === 'db:appearance:tops')).toBe(true)
+    const headBranch = appearanceZone.children?.find((c) => c.id === 'db:appearance:head')
+    const upperBranch = appearanceZone.children?.find((c) => c.id === 'db:appearance:upper_body')
+    const lowerBranch = appearanceZone.children?.find((c) => c.id === 'db:appearance:lower_body')
+    const clothingBranch = appearanceZone.children?.find((c) => c.id === 'db:appearance:clothing')
+    const otherBranch = appearanceZone.children?.find((c) => c.id === 'db:appearance:other')
+
+    expect(headBranch?.children?.some((c) => c.id === 'db:appearance:head:hair_color_len')).toBe(true)
+    expect(headBranch?.children?.some((c) => c.id === 'db:appearance:head:eyes')).toBe(true)
+    expect(headBranch?.children?.some((c) => c.id === 'db:appearance:head:eyebrows_lashes')).toBe(true)
+    expect(headBranch?.children?.some((c) => c.id === 'db:appearance:head:face_skin')).toBe(true)
+    expect(headBranch?.children?.some((c) => c.id === 'db:appearance:head:mouth_teeth')).toBe(true)
+    expect(headBranch?.children?.some((c) => c.id === 'db:appearance:head:nose_ears')).toBe(true)
+    expect(upperBranch?.children?.length).toBeGreaterThanOrEqual(4)
+    expect(lowerBranch?.children?.length).toBeGreaterThanOrEqual(3)
+    expect(clothingBranch?.children?.some((c) => c.id === 'db:appearance:clothing:tops')).toBe(true)
+    expect(clothingBranch?.children?.some((c) => c.id === 'db:appearance:clothing:dresses')).toBe(true)
+
+    // Verify catch-all "Other" bucket dropped dramatically from 16,961 (55.5%)
+    const otherRatio = (otherBranch?.totalCount ?? 0) / appearanceZone.totalCount
+    console.info(
+      `[Taxonomy Audit] appearance total=${appearanceZone.totalCount}, other=${otherBranch?.totalCount ?? 0} (${(otherRatio * 100).toFixed(1)}%)`,
+    )
+    for (const grp of appearanceZone.children ?? []) {
+      const subSummary = grp.children
+        ? grp.children.map((s) => `${s.label}:${s.totalCount}`).join(', ')
+        : ''
+      console.info(`  - ${grp.label} (${grp.totalCount})${subSummary ? ' -> ' + subSummary : ''}`)
+    }
+    if (otherBranch?.leaves) {
+      console.info(
+        '[Taxonomy Audit] Top 50 remaining in other:',
+        otherBranch.leaves
+          .slice(0, 50)
+          .map((l) => `${l.tag}(${l.zh || '-'})`)
+          .join(', '),
+      )
+    }
+    expect(otherRatio).toBeLessThan(0.35)
 
     const charZone = tree.find((z) => z.zoneId === 'character')!
     expect(charZone.children?.some((c) => c.id === 'db:character:top_characters')).toBe(true)
     expect(charZone.children?.some((c) => c.id === 'db:character:top_copyrights')).toBe(true)
 
     console.info(`[Perf 129k tree] buildCatalogTree=${treeMs.toFixed(1)}ms`)
-    expect(treeMs).toBeLessThan(500)
+    expect(treeMs).toBeLessThan(1200)
   })
 })

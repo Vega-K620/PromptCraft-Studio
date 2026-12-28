@@ -1,5 +1,6 @@
 import { normalizeTagKey } from '../syntax'
 import type {
+  CatalogTagAvailabilityState,
   CatalogTagState,
   ConflictReason,
   CuratedTagEntry,
@@ -7,16 +8,36 @@ import type {
   PromptProfile,
   ZonePolarity,
 } from '../types'
+import { getIncompatibleRoles, inferTagConflictProfile } from './tagRules'
 
 export interface CatalogConflictOptions {
   /** Extra kaomoji/symbol entries passed through to `normalizeTagKey`. */
   preserveUnderscoreWhitelist?: readonly string[]
+  /**
+   * Enable built-in full-catalog O(1) conflict rules for non-curated Danbooru,
+   * NSFW card, and custom hand-typed tags (default: `true`).
+   */
+  enableBuiltinRules?: boolean
+}
+
+export interface DynamicTagConflictEvaluation {
+  normalizedKey: string
+  state: CatalogTagAvailabilityState
+  conflictReasons: ConflictReason[]
 }
 
 export interface CatalogConflictResult<TZoneId extends string = string> {
   states: CatalogTagState<TZoneId>[]
   byId: Map<string, CatalogTagState<TZoneId>>
   byNormalizedKey: Map<string, CatalogTagState<TZoneId>[]>
+  /**
+   * Evaluates availability (`available` | `selected_hidden` | `conflicted_disabled`)
+   * for ANY tag (curated, 129k Danbooru, NSFW card, or custom) in O(1) time.
+   */
+  evaluateTag: (
+    tagOrKey: string,
+    polarity: ZonePolarity,
+  ) => DynamicTagConflictEvaluation
 }
 
 interface SelectedTagInstance<TZoneId extends string> {
@@ -38,21 +59,59 @@ function addToSetMap(map: Map<string, Set<string>>, key: string, value: string):
   set.add(value)
 }
 
+function pushMutexReason(
+  mutexMap: Map<string, ConflictReason[]>,
+  group: string,
+  reason: ConflictReason,
+): void {
+  let reasons = mutexMap.get(group)
+  if (!reasons) {
+    reasons = []
+    mutexMap.set(group, reasons)
+  }
+  const alreadyRecorded = reasons.some(
+    (r) =>
+      r.normalizedKey === reason.normalizedKey &&
+      r.reasonType === 'mutex' &&
+      r.mutexGroup === group,
+  )
+  if (!alreadyRecorded) {
+    reasons.push(reason)
+  }
+}
+
+function pushRoleInstance<TZoneId extends string>(
+  roleMap: Map<string, SelectedTagInstance<TZoneId>[]>,
+  role: string,
+  instance: SelectedTagInstance<TZoneId>,
+): void {
+  let list = roleMap.get(role)
+  if (!list) {
+    list = []
+    roleMap.set(role, list)
+  }
+  if (!list.some((i) => i.normalizedKey === instance.normalizedKey)) {
+    list.push(instance)
+  }
+}
+
 /**
  * Evaluates visibility (`selected_hidden`) and conflict lock (`conflicted_disabled`)
- * states for every entry in a curated tag catalog against the current `PromptDocument`.
+ * states for every entry in a curated tag catalog AND provides an O(1) `evaluateTag`
+ * evaluator covering the entire 129k+ Danbooru dictionary, NSFW card, and hand-typed tags.
  *
  * Rules:
  * 1. Matching uses `normalizeTagKey(raw)` (case-insensitive, space/underscore normalized,
  *    kaomoji-safe) scoped to the same polarity (`positive` vs `negative`).
  * 2. Any selected tag in the same polarity (whether muted or active) marks matching
- *    catalog entries as `'selected_hidden'`.
+ *    candidates as `'selected_hidden'`.
  * 3. Only active (`!token.muted && !track.muted`) selected tags hold conflict locks:
- *    - `mutexGroup`: locks all other catalog entries sharing the same `mutexGroup`
- *      within the same polarity.
- *    - `conflicts`: computed symmetrically (`A conflicts B` <=> `B conflicts A`),
- *      even if the active tag was manually typed rather than picked from the catalog.
- * 4. Muting a token or its entire zone immediately releases its conflict locks while
+ *    - Curated `mutexGroup` & symmetric `conflicts`
+ *    - Built-in full-catalog O(1) `mutexGroups`, symmetric `CONFLICTING_ROLE_PAIRS`,
+ *      and explicit `conflicts` from `tagRules.ts`
+ * 4. Conflict reasons are deduplicated per conflicting source tag (`normalizedKey`),
+ *    preferring catalog-declared reasons before built-in rule reasons.
+ * 5. Muting a token or its entire zone immediately releases its conflict locks while
  *    keeping the token itself hidden from the candidate pool to prevent duplicate adds.
  */
 export function evaluateCatalogConflicts<TZoneId extends string>(
@@ -64,6 +123,7 @@ export function evaluateCatalogConflicts<TZoneId extends string>(
   const whitelist =
     options?.preserveUnderscoreWhitelist ??
     profile.defaultSyntaxOptions.preserveUnderscoreWhitelist
+  const enableBuiltinRules = options?.enableBuiltinRules ?? true
 
   // Map zoneId -> polarity
   const zonePolarityMap = new Map<TZoneId, ZonePolarity>()
@@ -80,7 +140,7 @@ export function evaluateCatalogConflicts<TZoneId extends string>(
     ['negative', new Map()],
   ])
 
-  // Symmetric explicit conflict graph per polarity: keyA -> Set<keyB>
+  // Symmetric explicit conflict graph per polarity (from curated catalog): keyA -> Set<keyB>
   const symmetricConflictsByPolarity = new Map<
     ZonePolarity,
     Map<string, Set<string>>
@@ -156,10 +216,35 @@ export function evaluateCatalogConflicts<TZoneId extends string>(
     }
   }
 
-  // Pre-compute active mutex group locks & active explicit conflict triggers per polarity
-  const activeMutexSourcesByPolarity = new Map<
+  // Pre-compute active mutex group locks (curated + builtin), active semantic roles,
+  // and reverse active explicit conflict targets per polarity.
+  const curatedMutexSourcesByPolarity = new Map<
     ZonePolarity,
     Map<string, ConflictReason[]>
+  >([
+    ['positive', new Map()],
+    ['negative', new Map()],
+  ])
+
+  const builtinMutexSourcesByPolarity = new Map<
+    ZonePolarity,
+    Map<string, ConflictReason[]>
+  >([
+    ['positive', new Map()],
+    ['negative', new Map()],
+  ])
+
+  const activeRolesByPolarity = new Map<
+    ZonePolarity,
+    Map<string, SelectedTagInstance<TZoneId>[]>
+  >([
+    ['positive', new Map()],
+    ['negative', new Map()],
+  ])
+
+  const activeRuleExplicitTargetsByPolarity = new Map<
+    ZonePolarity,
+    Map<string, SelectedTagInstance<TZoneId>[]>
   >([
     ['positive', new Map()],
     ['negative', new Map()],
@@ -176,7 +261,10 @@ export function evaluateCatalogConflicts<TZoneId extends string>(
   for (const polarity of ['positive', 'negative'] as const) {
     const activeInstances = activeInstancesByPolarity.get(polarity)!
     const catalogKeyMap = catalogByPolarityAndKey.get(polarity)!
-    const mutexMap = activeMutexSourcesByPolarity.get(polarity)!
+    const curatedMutexMap = curatedMutexSourcesByPolarity.get(polarity)!
+    const builtinMutexMap = builtinMutexSourcesByPolarity.get(polarity)!
+    const roleMap = activeRolesByPolarity.get(polarity)!
+    const ruleExplicitTargetMap = activeRuleExplicitTargetsByPolarity.get(polarity)!
     const instanceKeyMap = activeInstancesByKeyAndPolarity.get(polarity)!
 
     for (const instance of activeInstances) {
@@ -188,38 +276,203 @@ export function evaluateCatalogConflicts<TZoneId extends string>(
       }
 
       const matchedEntries = catalogKeyMap.get(instance.normalizedKey)
-      if (!matchedEntries) continue
+      const firstCatalogMeta = matchedEntries?.[0]
 
-      for (const matchedEntry of matchedEntries) {
-        if (!matchedEntry.mutexGroup) continue
-        const group = matchedEntry.mutexGroup
-        let reasons = mutexMap.get(group)
-        if (!reasons) {
-          reasons = []
-          mutexMap.set(group, reasons)
-        }
-        const alreadyRecorded = reasons.some(
-          (r) =>
-            r.normalizedKey === instance.normalizedKey &&
-            r.reasonType === 'mutex' &&
-            r.mutexGroup === group,
-        )
-        if (!alreadyRecorded) {
-          reasons.push({
+      // Curated mutex group locks
+      if (matchedEntries) {
+        for (const matchedEntry of matchedEntries) {
+          if (!matchedEntry.mutexGroup) continue
+          pushMutexReason(curatedMutexMap, matchedEntry.mutexGroup, {
             tag: matchedEntry.tag,
             normalizedKey: instance.normalizedKey,
             zh: instance.zh ?? matchedEntry.zh,
+            reasonType: 'mutex',
+            mutexGroup: matchedEntry.mutexGroup,
+            sourceZoneId: instance.zoneId,
+            sourceTokenId: instance.tokenId,
+          })
+        }
+      }
+
+      // Built-in O(1) full-catalog rule locks (works for ALL 129k tags, NSFW & hand-typed tags)
+      if (enableBuiltinRules) {
+        const inferred = inferTagConflictProfile(instance.normalizedKey)
+        const displayTag = firstCatalogMeta?.tag ?? instance.raw
+        const displayZh = instance.zh ?? firstCatalogMeta?.zh
+
+        for (const group of inferred.mutexGroups) {
+          pushMutexReason(builtinMutexMap, group, {
+            tag: displayTag,
+            normalizedKey: instance.normalizedKey,
+            zh: displayZh,
             reasonType: 'mutex',
             mutexGroup: group,
             sourceZoneId: instance.zoneId,
             sourceTokenId: instance.tokenId,
           })
         }
+
+        for (const role of inferred.roles) {
+          pushRoleInstance(roleMap, role, instance)
+        }
+
+        for (const targetConflictKey of inferred.conflicts) {
+          if (targetConflictKey === instance.normalizedKey) continue
+          let list = ruleExplicitTargetMap.get(targetConflictKey)
+          if (!list) {
+            list = []
+            ruleExplicitTargetMap.set(targetConflictKey, list)
+          }
+          if (!list.some((i) => i.normalizedKey === instance.normalizedKey)) {
+            list.push(instance)
+          }
+        }
       }
     }
   }
 
-  // Compute state for every catalog entry
+  /**
+   * Core O(1) evaluator shared by both curated catalog entries and dynamic 129k/NSFW tags.
+   */
+  function evaluateCandidate(
+    key: string,
+    polarity: ZonePolarity,
+    curatedMutexGroup?: string,
+  ): DynamicTagConflictEvaluation {
+    if (!key) {
+      return { normalizedKey: '', state: 'available', conflictReasons: [] }
+    }
+
+    const selectedSet = selectedKeysByPolarity.get(polarity)!
+    // Priority 1: Already selected in same polarity -> hidden
+    if (selectedSet.has(key)) {
+      return {
+        normalizedKey: key,
+        state: 'selected_hidden',
+        conflictReasons: [],
+      }
+    }
+
+    const conflictReasons: ConflictReason[] = []
+    const seenSourceKeys = new Set<string>()
+
+    const catalogKeyMap = catalogByPolarityAndKey.get(polarity)!
+    const instanceKeyMap = activeInstancesByKeyAndPolarity.get(polarity)!
+    const curatedMutexMap = curatedMutexSourcesByPolarity.get(polarity)!
+    const builtinMutexMap = builtinMutexSourcesByPolarity.get(polarity)!
+    const roleMap = activeRolesByPolarity.get(polarity)!
+    const ruleExplicitTargetMap = activeRuleExplicitTargetsByPolarity.get(polarity)!
+
+    const pushReason = (reason: ConflictReason) => {
+      if (reason.normalizedKey === key) return
+      if (seenSourceKeys.has(reason.normalizedKey)) return
+      seenSourceKeys.add(reason.normalizedKey)
+      conflictReasons.push(reason)
+    }
+
+    const pushExplicitInstance = (inst: SelectedTagInstance<TZoneId>) => {
+      if (inst.normalizedKey === key || seenSourceKeys.has(inst.normalizedKey)) return
+      const catalogMeta = catalogKeyMap.get(inst.normalizedKey)?.[0]
+      pushReason({
+        tag: catalogMeta?.tag ?? inst.raw,
+        normalizedKey: inst.normalizedKey,
+        zh: inst.zh ?? catalogMeta?.zh,
+        reasonType: 'explicit',
+        sourceZoneId: inst.zoneId,
+        sourceTokenId: inst.tokenId,
+      })
+    }
+
+    // Priority 2a: Curated mutexGroup conflicts (checks both curated AND builtin active sources in that group)
+    const candidateCuratedGroups = new Set<string>()
+    if (curatedMutexGroup) {
+      candidateCuratedGroups.add(curatedMutexGroup)
+    } else {
+      const matchedCatalogEntries = catalogKeyMap.get(key)
+      if (matchedCatalogEntries) {
+        for (const e of matchedCatalogEntries) {
+          if (e.mutexGroup) candidateCuratedGroups.add(e.mutexGroup)
+        }
+      }
+    }
+
+    for (const group of candidateCuratedGroups) {
+      const curatedReasons = curatedMutexMap.get(group)
+      if (curatedReasons) {
+        for (const reason of curatedReasons) pushReason(reason)
+      }
+      if (enableBuiltinRules) {
+        const builtinReasons = builtinMutexMap.get(group)
+        if (builtinReasons) {
+          for (const reason of builtinReasons) pushReason(reason)
+        }
+      }
+    }
+
+    // Priority 2b: Curated explicit symmetric conflicts
+    const conflictGraph = symmetricConflictsByPolarity.get(polarity)!
+    const conflictingKeys = conflictGraph.get(key)
+    if (conflictingKeys && conflictingKeys.size > 0) {
+      for (const otherKey of conflictingKeys) {
+        const activeMatches = instanceKeyMap.get(otherKey)
+        if (!activeMatches || activeMatches.length === 0) continue
+        pushExplicitInstance(activeMatches[0]!)
+      }
+    }
+
+    // Priority 2c: Built-in full-catalog O(1) rules (mutex groups, incompatible roles, explicit conflicts)
+    if (enableBuiltinRules) {
+      const inferred = inferTagConflictProfile(key)
+
+      // Built-in mutex groups (matches active tags from curated OR builtin rules)
+      for (const group of inferred.mutexGroups) {
+        const curatedReasons = curatedMutexMap.get(group)
+        if (curatedReasons) {
+          for (const reason of curatedReasons) pushReason(reason)
+        }
+        const builtinReasons = builtinMutexMap.get(group)
+        if (builtinReasons) {
+          for (const reason of builtinReasons) pushReason(reason)
+        }
+      }
+
+      // Built-in symmetric role incompatibility pairs
+      for (const role of inferred.roles) {
+        const incompatibleRoles = getIncompatibleRoles(role)
+        if (!incompatibleRoles) continue
+        for (const otherRole of incompatibleRoles) {
+          const activeRoleSources = roleMap.get(otherRole)
+          if (!activeRoleSources) continue
+          for (const inst of activeRoleSources) {
+            pushExplicitInstance(inst)
+          }
+        }
+      }
+
+      // Built-in direct explicit conflicts (candidate -> active)
+      for (const otherKey of inferred.conflicts) {
+        const activeMatches = instanceKeyMap.get(otherKey)
+        if (!activeMatches || activeMatches.length === 0) continue
+        pushExplicitInstance(activeMatches[0]!)
+      }
+
+      // Built-in direct explicit conflicts (active -> candidate)
+      const reverseActiveSources = ruleExplicitTargetMap.get(key)
+      if (reverseActiveSources) {
+        for (const inst of reverseActiveSources) {
+          pushExplicitInstance(inst)
+        }
+      }
+    }
+
+    return {
+      normalizedKey: key,
+      state: conflictReasons.length > 0 ? 'conflicted_disabled' : 'available',
+      conflictReasons,
+    }
+  }
+
+  // Compute state for every curated catalog entry
   const states: CatalogTagState<TZoneId>[] = []
   const byId = new Map<string, CatalogTagState<TZoneId>>()
   const byNormalizedKey = new Map<string, CatalogTagState<TZoneId>[]>()
@@ -227,79 +480,13 @@ export function evaluateCatalogConflicts<TZoneId extends string>(
   for (const entry of catalog) {
     const polarity = zonePolarityMap.get(entry.zoneId) ?? 'positive'
     const key = normalizeTagKey(entry.tag, whitelist)
-    const selectedSet = selectedKeysByPolarity.get(polarity)!
-
-    // Priority 1: Already selected in same polarity -> hidden
-    if (key && selectedSet.has(key)) {
-      const result: CatalogTagState<TZoneId> = {
-        entry,
-        normalizedKey: key,
-        state: 'selected_hidden',
-        conflictReasons: [],
-      }
-      states.push(result)
-      byId.set(entry.id, result)
-      const list = byNormalizedKey.get(key)
-      if (list) list.push(result)
-      else byNormalizedKey.set(key, [result])
-      continue
-    }
-
-    // Priority 2: Conflict lock from active (unmuted) selected tags
-    const conflictReasons: ConflictReason[] = []
-    const seenReasonKeys = new Set<string>()
-
-    // 2a. mutexGroup conflicts
-    if (entry.mutexGroup) {
-      const mutexReasons = activeMutexSourcesByPolarity
-        .get(polarity)!
-        .get(entry.mutexGroup)
-      if (mutexReasons) {
-        for (const reason of mutexReasons) {
-          if (reason.normalizedKey === key) continue
-          const dedupKey = `mutex:${reason.mutexGroup}:${reason.normalizedKey}`
-          if (!seenReasonKeys.has(dedupKey)) {
-            seenReasonKeys.add(dedupKey)
-            conflictReasons.push(reason)
-          }
-        }
-      }
-    }
-
-    // 2b. Explicit symmetric conflicts
-    const conflictGraph = symmetricConflictsByPolarity.get(polarity)!
-    const conflictingKeys = key ? conflictGraph.get(key) : undefined
-    if (conflictingKeys && conflictingKeys.size > 0) {
-      const instanceKeyMap = activeInstancesByKeyAndPolarity.get(polarity)!
-      const catalogKeyMap = catalogByPolarityAndKey.get(polarity)!
-
-      for (const otherKey of conflictingKeys) {
-        const activeMatches = instanceKeyMap.get(otherKey)
-        if (!activeMatches || activeMatches.length === 0) continue
-
-        const firstActive = activeMatches[0]!
-        const catalogMeta = catalogKeyMap.get(otherKey)?.[0]
-        const dedupKey = `explicit:${otherKey}`
-        if (!seenReasonKeys.has(dedupKey)) {
-          seenReasonKeys.add(dedupKey)
-          conflictReasons.push({
-            tag: catalogMeta?.tag ?? firstActive.raw,
-            normalizedKey: otherKey,
-            zh: firstActive.zh ?? catalogMeta?.zh,
-            reasonType: 'explicit',
-            sourceZoneId: firstActive.zoneId,
-            sourceTokenId: firstActive.tokenId,
-          })
-        }
-      }
-    }
+    const evalRes = evaluateCandidate(key, polarity, entry.mutexGroup)
 
     const state: CatalogTagState<TZoneId> = {
       entry,
       normalizedKey: key,
-      state:
-        conflictReasons.length > 0 ? 'conflicted_disabled' : 'available',
-      conflictReasons,
+      state: evalRes.state,
+      conflictReasons: evalRes.conflictReasons,
     }
 
     states.push(state)
@@ -311,10 +498,19 @@ export function evaluateCatalogConflicts<TZoneId extends string>(
     }
   }
 
+  const evaluateTag = (
+    tagOrKey: string,
+    polarity: ZonePolarity,
+  ): DynamicTagConflictEvaluation => {
+    const key = normalizeTagKey(tagOrKey, whitelist)
+    return evaluateCandidate(key, polarity)
+  }
+
   return {
     states,
     byId,
     byNormalizedKey,
+    evaluateTag,
   }
 }
 

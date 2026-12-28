@@ -9,7 +9,6 @@ import {
   X,
   Shuffle,
   ChevronDown,
-  ChevronUp,
   Split,
   Puzzle,
 } from 'lucide-vue-next'
@@ -17,10 +16,12 @@ import {
   formatTagText,
   formatWeight,
   isDefaultWeight,
+  normalizeTagKey,
   type PromptTokenItem,
   type SyntaxOptions,
   type ZoneId,
 } from '@/core'
+import CollapseTransition from './common/CollapseTransition.vue'
 import DynamicTokenEditor from './DynamicTokenEditor.vue'
 
 const props = defineProps<{
@@ -61,6 +62,14 @@ const rawDraft = ref('')
 const rawInputRef = ref<HTMLInputElement | null>(null)
 
 const dynamicExpanded = ref(false)
+
+const normalizedTokenKey = computed(() => {
+  if (props.token.kind !== 'tag') return undefined
+  return normalizeTagKey(
+    props.token.raw,
+    props.syntaxOptions.preserveUnderscoreWhitelist,
+  )
+})
 
 const formattedTagLabel = computed(() => {
   if (props.token.kind !== 'tag') return ''
@@ -150,7 +159,9 @@ function handleLoraNameChange(event: Event) {
   <div
     draggable="true"
     :data-token-id="props.token.id"
-    class="group relative rounded-lg border transition-all duration-150 select-none"
+    :data-token-key="normalizedTokenKey"
+    :data-zone-id="props.zoneId"
+    class="group relative rounded-lg border transition-[border-color,background-color,box-shadow,opacity] duration-150 select-none"
     :class="[
       props.isHighlighted
         ? 'ring-2 ring-amber-400 border-amber-400 bg-amber-500/15 shadow-md'
@@ -305,8 +316,10 @@ function handleLoraNameChange(event: Event) {
           >
             {{ dynamicPreviewText }}
           </span>
-          <ChevronUp v-if="dynamicExpanded" class="h-3.5 w-3.5 text-violet-300 shrink-0" />
-          <ChevronDown v-else class="h-3.5 w-3.5 text-violet-300 shrink-0" />
+          <ChevronDown
+            class="h-3.5 w-3.5 text-violet-300 shrink-0 transition-transform duration-200 ease-out"
+            :class="{ 'rotate-180': dynamicExpanded }"
+          />
         </button>
 
         <!-- Weight controls -->
@@ -355,15 +368,20 @@ function handleLoraNameChange(event: Event) {
         </button>
       </div>
 
-      <DynamicTokenEditor
-        v-if="dynamicExpanded"
-        :zone-id="props.zoneId"
-        :token="props.token"
-        @add-option="(raw) => emit('addDynamicOption', raw)"
-        @update-option="(optId, raw) => emit('updateDynamicOption', optId, raw)"
-        @toggle-option-mute="(optId) => emit('toggleDynamicOptionMute', optId)"
-        @remove-option="(optId) => emit('removeDynamicOption', optId)"
-      />
+      <CollapseTransition :enter-duration="200" :leave-duration="165">
+        <div v-if="dynamicExpanded">
+          <div class="pt-2">
+            <DynamicTokenEditor
+              :zone-id="props.zoneId"
+              :token="props.token"
+              @add-option="(raw) => emit('addDynamicOption', raw)"
+              @update-option="(optId, raw) => emit('updateDynamicOption', optId, raw)"
+              @toggle-option-mute="(optId) => emit('toggleDynamicOptionMute', optId)"
+              @remove-option="(optId) => emit('removeDynamicOption', optId)"
+            />
+          </div>
+        </div>
+      </CollapseTransition>
     </template>
 
     <!-- BREAK TOKEN -->

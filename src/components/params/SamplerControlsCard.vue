@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
   SlidersHorizontal,
   Gauge,
@@ -8,14 +8,76 @@ import {
   Activity,
   Waves,
   StickyNote,
+  Search,
+  X,
+  TrendingDown,
+  TrendingUp,
+  Copy,
+  Check,
 } from 'lucide-vue-next'
-import type { ComfySamplerName, ComfySchedulerName } from '@/core'
+import type { ComfySamplerName, ComfySchedulerName, SamplerGroup } from '@/core'
 import { useParamsStore } from '@/stores/params'
+import { copyToClipboard } from '@/utils/clipboard'
 
 const paramsStore = useParamsStore()
 
 const samplers = computed(() => paramsStore.knowledgeBase?.samplers ?? [])
 const schedulers = computed(() => paramsStore.knowledgeBase?.schedulers ?? [])
+const activeSampler = computed(() =>
+  samplers.value.find((s) => s.name === paramsStore.params.sampler),
+)
+const activeScheduler = computed(() =>
+  schedulers.value.find((sc) => sc.name === paramsStore.params.scheduler),
+)
+
+const copiedParams = ref(false)
+let copiedTimer: ReturnType<typeof setTimeout> | null = null
+
+async function handleCopyParams() {
+  const ok = await copyToClipboard(paramsStore.summaryText)
+  if (!ok) return
+  copiedParams.value = true
+  if (copiedTimer) clearTimeout(copiedTimer)
+  copiedTimer = setTimeout(() => {
+    copiedParams.value = false
+  }, 1600)
+}
+
+type SamplerFilterId = 'all' | 'popular' | SamplerGroup
+const samplerFilter = ref<SamplerFilterId>('all')
+const samplerQuery = ref('')
+
+const samplerFilterTabs: Array<{ id: SamplerFilterId; label: string }> = [
+  { id: 'all', label: '全部' },
+  { id: 'popular', label: '常用' },
+  { id: 'euler_heun', label: 'Euler / Heun' },
+  { id: 'dpm_dpmpp', label: 'DPM / DPM++' },
+  { id: 'cfg_pp', label: 'CFG++' },
+  { id: 'modern', label: 'RES / 现代' },
+  { id: 'classic', label: '经典' },
+]
+
+const filteredSamplers = computed(() => {
+  const q = samplerQuery.value.trim().toLowerCase()
+  return samplers.value.filter((s) => {
+    if (!q) {
+      if (samplerFilter.value === 'popular' && !s.popular) return false
+      if (
+        samplerFilter.value !== 'all' &&
+        samplerFilter.value !== 'popular' &&
+        s.group !== samplerFilter.value
+      ) {
+        return false
+      }
+      return true
+    }
+    return (
+      s.name.toLowerCase().includes(q) ||
+      s.label.toLowerCase().includes(q) ||
+      s.summary.toLowerCase().includes(q)
+    )
+  })
+})
 
 const stepPresets = [16, 20, 24, 28, 32, 40]
 const cfgPresets = [4.0, 4.5, 5.0, 5.5, 6.5, 7.5]
@@ -32,13 +94,24 @@ const sNoisePresets = [
   { value: 1.05, label: '1.05 颗粒细节' },
 ]
 
-const currentImpactMap = computed(() => {
-  const map = new Map<string, string>()
-  for (const card of paramsStore.impactReport?.cards ?? []) {
-    map.set(card.key, card.bandLabel)
-  }
-  return map
-})
+const inlineTendencies = {
+  steps: {
+    low: '概括轻快、色块平涂、出图快',
+    high: '发丝/衣褶/厚涂层次紧实细腻',
+  },
+  cfg: {
+    low: '低饱和柔光、空气感、轮廓柔和',
+    high: '高饱和强反差、硬边、强紧扣词条',
+  },
+  denoise: {
+    low: '保留原图结构与色调、轻度锐化精修',
+    high: '大幅重塑画风构图（1.00 纯文生图）',
+  },
+  sNoise: {
+    low: '表面平滑洁净、减少杂讯颗粒',
+    high: '手绘笔触、织物肌理与胶片颗粒感增强',
+  },
+} as const
 
 function handleRangeNumber(
   key: 'steps' | 'cfg' | 'denoise' | 'sNoise',
@@ -85,9 +158,26 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
           KSampler 采样与 Noisy 参数控制
         </h3>
       </div>
-      <span class="font-mono text-[10px] text-slate-400">
-        对齐 ComfyUI 原生节点字段
-      </span>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline font-mono text-[10px] text-slate-400">
+          对齐 ComfyUI 原生节点字段
+        </span>
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors"
+          :class="
+            copiedParams
+              ? 'border-emerald-400/70 bg-emerald-500 text-slate-950 font-semibold'
+              : 'border-emerald-500/45 bg-emerald-500/12 text-emerald-300 hover:bg-emerald-500/20'
+          "
+          title="复制当前 ComfyUI 生图参数文本"
+          @click="handleCopyParams"
+        >
+          <Check v-if="copiedParams" class="h-3 w-3 shrink-0" />
+          <Copy v-else class="h-3 w-3 shrink-0" />
+          <span>{{ copiedParams ? '已复制参数' : '复制参数' }}</span>
+        </button>
+      </div>
     </div>
 
     <div class="p-4 space-y-5">
@@ -127,26 +217,32 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
             @input="handleRangeNumber('steps', $event)"
           />
 
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <div class="flex flex-wrap gap-1">
-              <button
-                v-for="val in stepPresets"
-                :key="val"
-                type="button"
-                class="rounded border px-1.5 py-0.5 font-mono text-[10px] transition-colors"
-                :class="
-                  paramsStore.params.steps === val
-                    ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-300 font-semibold'
-                    : 'border-slate-700 bg-[#1B2336] text-slate-400 hover:border-slate-500 hover:text-slate-200'
-                "
-                @click="paramsStore.updateParam('steps', val)"
-              >
-                {{ val }}
-              </button>
+          <div class="flex flex-wrap gap-1">
+            <button
+              v-for="val in stepPresets"
+              :key="val"
+              type="button"
+              class="rounded border px-1.5 py-0.5 font-mono text-[10px] transition-colors"
+              :class="
+                paramsStore.params.steps === val
+                  ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-300 font-semibold'
+                  : 'border-slate-700 bg-[#1B2336] text-slate-400 hover:border-slate-500 hover:text-slate-200'
+              "
+              @click="paramsStore.updateParam('steps', val)"
+            >
+              {{ val }}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-1 rounded-md bg-[#0F172A]/75 px-2 py-1.5 text-[10px] leading-snug">
+            <div class="flex items-start gap-1 text-slate-300">
+              <TrendingDown class="h-3 w-3 text-sky-400 shrink-0 mt-0.5" />
+              <span><strong class="text-sky-300 font-medium">拉低：</strong>{{ inlineTendencies.steps.low }}</span>
             </div>
-            <span class="text-[10px] text-slate-400 truncate">
-              {{ currentImpactMap.get('steps') }}
-            </span>
+            <div class="flex items-start gap-1 text-slate-300">
+              <TrendingUp class="h-3 w-3 text-amber-400 shrink-0 mt-0.5" />
+              <span><strong class="text-amber-300 font-medium">拉高：</strong>{{ inlineTendencies.steps.high }}</span>
+            </div>
           </div>
         </div>
 
@@ -184,95 +280,169 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
             @input="handleRangeNumber('cfg', $event)"
           />
 
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <div class="flex flex-wrap gap-1">
-              <button
-                v-for="val in cfgPresets"
-                :key="val"
-                type="button"
-                class="rounded border px-1.5 py-0.5 font-mono text-[10px] transition-colors"
-                :class="
-                  Math.abs(paramsStore.params.cfg - val) < 0.01
-                    ? 'border-sky-500/70 bg-sky-500/15 text-sky-300 font-semibold'
-                    : 'border-slate-700 bg-[#1B2336] text-slate-400 hover:border-slate-500 hover:text-slate-200'
-                "
-                @click="paramsStore.updateParam('cfg', val)"
-              >
-                {{ val.toFixed(1) }}
-              </button>
+          <div class="flex flex-wrap gap-1">
+            <button
+              v-for="val in cfgPresets"
+              :key="val"
+              type="button"
+              class="rounded border px-1.5 py-0.5 font-mono text-[10px] transition-colors"
+              :class="
+                Math.abs(paramsStore.params.cfg - val) < 0.01
+                  ? 'border-sky-500/70 bg-sky-500/15 text-sky-300 font-semibold'
+                  : 'border-slate-700 bg-[#1B2336] text-slate-400 hover:border-slate-500 hover:text-slate-200'
+              "
+              @click="paramsStore.updateParam('cfg', val)"
+            >
+              {{ val.toFixed(1) }}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-1 rounded-md bg-[#0F172A]/75 px-2 py-1.5 text-[10px] leading-snug">
+            <div class="flex items-start gap-1 text-slate-300">
+              <TrendingDown class="h-3 w-3 text-sky-400 shrink-0 mt-0.5" />
+              <span><strong class="text-sky-300 font-medium">拉低：</strong>{{ inlineTendencies.cfg.low }}</span>
             </div>
-            <span class="text-[10px] text-slate-400 truncate">
-              {{ currentImpactMap.get('cfg') }}
-            </span>
+            <div class="flex items-start gap-1 text-slate-300">
+              <TrendingUp class="h-3 w-3 text-amber-400 shrink-0 mt-0.5" />
+              <span><strong class="text-amber-300 font-medium">拉高：</strong>{{ inlineTendencies.cfg.high }}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Row 2: Sampler (ComfyUI sampler_name) -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
+      <!-- Row 2: Sampler (ComfyUI sampler_name — full 46 options with search & family filter) -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-100">
             <Cpu class="h-3.5 w-3.5 text-violet-400 shrink-0" />
             <span>Sampler</span>
             <code class="font-mono text-[10px] font-normal text-slate-400">sampler_name</code>
+            <span class="font-mono text-[10px] font-normal text-slate-500">
+              ({{ filteredSamplers.length }} / {{ samplers.length }})
+            </span>
           </div>
-          <span class="font-mono text-[11px] text-violet-300">
+          <span class="rounded border border-violet-500/35 bg-violet-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-violet-300">
             {{ paramsStore.params.sampler }}
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5">
-          <button
-            v-for="s in samplers"
-            :key="s.name"
-            type="button"
-            class="flex flex-col rounded-lg border px-2.5 py-2 text-left transition-colors duration-150"
-            :class="
-              paramsStore.params.sampler === s.name
-                ? 'border-emerald-500/70 bg-emerald-500/14 text-slate-50'
-                : 'border-slate-700/70 bg-[#141C2E] text-slate-300 hover:border-slate-500 hover:bg-[#1E293B]'
-            "
-            @click="selectSampler(s.name)"
+        <!-- Sampler Filter Pills + Quick Search -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1" role="tablist" aria-label="采样器族筛选">
+            <button
+              v-for="tab in samplerFilterTabs"
+              :key="tab.id"
+              type="button"
+              role="tab"
+              :aria-selected="samplerFilter === tab.id && !samplerQuery.trim()"
+              class="rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors"
+              :class="
+                samplerFilter === tab.id && !samplerQuery.trim()
+                  ? 'border-violet-500/60 bg-violet-500/15 text-violet-200'
+                  : 'border-slate-700/70 bg-[#141C2E] text-slate-400 hover:border-slate-500 hover:text-slate-200'
+              "
+              @click="samplerFilter = tab.id; samplerQuery = ''"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
+
+          <div class="relative w-full sm:w-52">
+            <Search
+              class="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-500"
+            />
+            <input
+              v-model="samplerQuery"
+              type="text"
+              aria-label="搜索 ComfyUI 采样器"
+              placeholder="搜索如 euler / dpmpp / res..."
+              class="h-7 w-full rounded-md border border-slate-700 bg-[#0F172A] pl-7 pr-6 font-mono text-[11px] text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:border-violet-500/70 focus:outline-none"
+            />
+            <button
+              v-if="samplerQuery"
+              type="button"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+              aria-label="清空采样器搜索"
+              @click="samplerQuery = ''"
+            >
+              <X class="h-3 w-3" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="max-h-[252px] overflow-y-auto pc-scroll rounded-lg border border-slate-700/55 bg-[#0F172A]/60 p-2"
+        >
+          <div
+            v-if="filteredSamplers.length > 0"
+            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1.5"
           >
-            <div class="flex w-full items-center justify-between gap-1">
-              <span class="font-mono text-[11px] font-semibold truncate">
-                {{ s.name }}
-              </span>
-              <span
-                class="rounded px-1 py-0.2 text-[9px] font-medium shrink-0"
-                :class="
-                  s.stochastic
-                    ? 'bg-amber-500/15 text-amber-300'
-                    : 'bg-sky-500/15 text-sky-300'
-                "
-              >
-                {{ s.stochastic ? '随机演化' : '确定收敛' }}
-              </span>
-            </div>
-            <div class="mt-0.5 flex items-center justify-between gap-1 text-[10px] text-slate-400">
-              <span class="truncate">{{ s.label }}</span>
-              <span class="font-mono text-[9px] text-slate-500 shrink-0">
-                速度:{{ speedBadge(s.speedTier) }}
-              </span>
-            </div>
-          </button>
+            <button
+              v-for="s in filteredSamplers"
+              :key="s.name"
+              type="button"
+              class="flex flex-col rounded-lg border px-2.5 py-2 text-left transition-colors duration-150"
+              :class="
+                paramsStore.params.sampler === s.name
+                  ? 'border-emerald-500/70 bg-emerald-500/14 text-slate-50'
+                  : 'border-slate-700/70 bg-[#141C2E] text-slate-300 hover:border-slate-500 hover:bg-[#1E293B]'
+              "
+              :title="s.summary"
+              @click="selectSampler(s.name)"
+            >
+              <div class="flex w-full items-center justify-between gap-1">
+                <span class="font-mono text-[11px] font-semibold truncate">
+                  {{ s.name }}
+                </span>
+                <span
+                  class="rounded px-1 py-0.2 text-[9px] font-medium shrink-0"
+                  :class="
+                    s.stochastic
+                      ? 'bg-amber-500/15 text-amber-300'
+                      : 'bg-sky-500/15 text-sky-300'
+                  "
+                >
+                  {{ s.stochastic ? '随机演化' : '确定收敛' }}
+                </span>
+              </div>
+              <div class="mt-0.5 flex items-center justify-between gap-1 text-[10px] text-slate-400">
+                <span class="truncate">{{ s.label }}</span>
+                <span class="font-mono text-[9px] text-slate-500 shrink-0">
+                  速度:{{ speedBadge(s.speedTier) }}
+                </span>
+              </div>
+            </button>
+          </div>
+          <div v-else class="py-6 text-center text-xs text-slate-400">
+            未找到匹配「{{ samplerQuery }}」的采样器
+          </div>
+        </div>
+
+        <div
+          v-if="activeSampler"
+          class="rounded-md bg-[#0F172A]/75 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-300"
+        >
+          <strong class="text-violet-300 font-medium">{{ activeSampler.label }}：</strong>{{ activeSampler.summary }}
         </div>
       </div>
 
-      <!-- Row 3: Scheduler (ComfyUI scheduler) -->
+      <!-- Row 3: Scheduler (ComfyUI scheduler — full 9 options) -->
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-100">
             <Activity class="h-3.5 w-3.5 text-cyan-400 shrink-0" />
             <span>Scheduler</span>
             <code class="font-mono text-[10px] font-normal text-slate-400">scheduler</code>
+            <span class="font-mono text-[10px] font-normal text-slate-500">
+              ({{ schedulers.length }} 项)
+            </span>
           </div>
-          <span class="font-mono text-[11px] text-cyan-300">
+          <span class="rounded border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-cyan-300">
             {{ paramsStore.params.scheduler }}
           </span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
           <button
             v-for="sc in schedulers"
             :key="sc.name"
@@ -293,6 +463,13 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
               {{ sc.label }}
             </span>
           </button>
+        </div>
+
+        <div
+          v-if="activeScheduler"
+          class="rounded-md bg-[#0F172A]/75 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-300"
+        >
+          <strong class="text-cyan-300 font-medium">{{ activeScheduler.label }}：</strong>{{ activeScheduler.summary }}
         </div>
       </div>
 
@@ -348,6 +525,17 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
               {{ item.label }}
             </button>
           </div>
+
+          <div class="grid grid-cols-1 gap-1 rounded-md bg-[#0F172A]/75 px-2 py-1.5 text-[10px] leading-snug">
+            <div class="flex items-start gap-1 text-slate-300">
+              <TrendingDown class="h-3 w-3 text-sky-400 shrink-0 mt-0.5" />
+              <span><strong class="text-sky-300 font-medium">拉低：</strong>{{ inlineTendencies.denoise.low }}</span>
+            </div>
+            <div class="flex items-start gap-1 text-slate-300">
+              <TrendingUp class="h-3 w-3 text-amber-400 shrink-0 mt-0.5" />
+              <span><strong class="text-amber-300 font-medium">拉高：</strong>{{ inlineTendencies.denoise.high }}</span>
+            </div>
+          </div>
         </div>
 
         <!-- s_noise -->
@@ -359,7 +547,7 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
             >
               <Waves class="h-3.5 w-3.5 text-cyan-400 shrink-0" />
               <span class="font-mono">s_noise</span>
-              <span class="font-mono text-[10px] font-normal text-slate-400">采样噪声特性</span>
+              <span class="font-mono text-[10px] font-normal text-slate-400">采样噪声系数</span>
             </label>
             <input
               id="pc-param-snoise"
@@ -399,6 +587,17 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
             >
               {{ item.label }}
             </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-1 rounded-md bg-[#0F172A]/75 px-2 py-1.5 text-[10px] leading-snug">
+            <div class="flex items-start gap-1 text-slate-300">
+              <TrendingDown class="h-3 w-3 text-sky-400 shrink-0 mt-0.5" />
+              <span><strong class="text-sky-300 font-medium">拉低：</strong>{{ inlineTendencies.sNoise.low }}</span>
+            </div>
+            <div class="flex items-start gap-1 text-slate-300">
+              <TrendingUp class="h-3 w-3 text-amber-400 shrink-0 mt-0.5" />
+              <span><strong class="text-amber-300 font-medium">拉高：</strong>{{ inlineTendencies.sNoise.high }}</span>
+            </div>
           </div>
         </div>
       </div>

@@ -9,8 +9,12 @@ import {
   CheckCircle2,
   AlertCircle,
   Grid2x2,
+  Info,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-vue-next'
 import { useParamsStore } from '@/stores/params'
+import CollapseTransition from '@/components/common/CollapseTransition.vue'
 
 const paramsStore = useParamsStore()
 
@@ -158,6 +162,7 @@ function handleApplyCustomRatio() {
               ? 'bg-violet-500 text-slate-950 font-semibold'
               : 'text-slate-400 hover:text-slate-200'
           "
+          title="1.25×–1.5× 边长高分辨率（64px 对齐），主要供二阶段 Hires.fix / 放大重绘使用"
           @click="showHighResPresets = true"
         >
           高分参考档
@@ -382,31 +387,49 @@ function handleApplyCustomRatio() {
           </span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-1.5">
-          <button
-            v-for="preset in activePresets"
-            :key="preset.id"
-            type="button"
-            class="flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors duration-150"
-            :class="
-              isPresetActive(preset.width, preset.height)
-                ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-200'
-                : 'border-slate-700/70 bg-[#151D2F] text-slate-300 hover:border-slate-500 hover:bg-[#1E293B]'
-            "
-            :title="preset.framingNote"
-            @click="paramsStore.applyAspectPreset(preset.id)"
-          >
-            <div class="flex w-full items-center justify-between gap-1">
-              <span class="text-xs font-semibold truncate">{{ preset.ratioLabel }}</span>
-              <span class="font-mono text-[10px] text-slate-400">
-                {{ ((preset.width * preset.height) / 1_000_000).toFixed(2) }}M
+        <CollapseTransition :enter-duration="195" :leave-duration="160">
+          <div v-if="showHighResPresets">
+            <div
+              class="flex items-start gap-2 rounded-lg border border-violet-500/30 bg-violet-500/8 px-2.5 py-2 text-[11px] leading-relaxed text-slate-300"
+            >
+              <Info class="h-3.5 w-3.5 text-violet-300 shrink-0 mt-0.5" />
+              <span>
+                <strong class="text-violet-200 font-medium">高分参考档</strong>为原生 ~1MP 桶的 1.25×–1.5× 边长放大尺寸（64px 对齐），主要用作 ComfyUI 二阶段 Hires.fix / 放大重绘（搭配中低 denoise 0.35–0.50）的目标分辨率；若直接纯文生图 (denoise 1.0) 使用 >1.7MP 较易出现构图元素重复。
               </span>
             </div>
-            <span class="mt-0.5 font-mono text-[10px] text-slate-400">
-              {{ preset.width }}×{{ preset.height }}
-            </span>
-          </button>
-        </div>
+          </div>
+        </CollapseTransition>
+
+        <Transition name="pc-tab-swap" mode="out-in">
+          <div
+            :key="showHighResPresets ? 'highres' : 'standard'"
+            class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-1.5"
+          >
+            <button
+              v-for="preset in activePresets"
+              :key="preset.id"
+              type="button"
+              class="flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors duration-150"
+              :class="
+                isPresetActive(preset.width, preset.height)
+                  ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-200'
+                  : 'border-slate-700/70 bg-[#151D2F] text-slate-300 hover:border-slate-500 hover:bg-[#1E293B]'
+              "
+              :title="preset.framingNote"
+              @click="paramsStore.applyAspectPreset(preset.id)"
+            >
+              <div class="flex w-full items-center justify-between gap-1">
+                <span class="text-xs font-semibold truncate">{{ preset.ratioLabel }}</span>
+                <span class="font-mono text-[10px] text-slate-400">
+                  {{ ((preset.width * preset.height) / 1_000_000).toFixed(2) }}M
+                </span>
+              </div>
+              <span class="mt-0.5 font-mono text-[10px] text-slate-400">
+                {{ preset.width }}×{{ preset.height }}
+              </span>
+            </button>
+          </div>
+        </Transition>
       </div>
 
       <!-- Custom Aspect Ratio to ~1MP 64px Bucket Calculator -->
@@ -447,6 +470,18 @@ function handleApplyCustomRatio() {
           >
             计算并应用
           </button>
+        </div>
+      </div>
+
+      <!-- Concise Low vs. High Resolution Style Tendency -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2 rounded-lg bg-[#0F172A]/75 px-3 py-2 text-[11px] leading-snug">
+        <div class="flex items-start gap-1.5 text-slate-300">
+          <TrendingDown class="h-3.5 w-3.5 text-sky-400 shrink-0 mt-0.5" />
+          <span><strong class="text-sky-300 font-medium">拉低 (&lt;1MP)：</strong>大色块更概括、偏草图轻快，细节自动简化、推理更快</span>
+        </div>
+        <div class="flex items-start gap-1.5 text-slate-300">
+          <TrendingUp class="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
+          <span><strong class="text-amber-300 font-medium">拉高 (&gt;1MP)：</strong>线稿与发丝/服饰微纹理更细腻，过高直出易出现元素重复</span>
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
+  watch,
 } from 'vue'
 import {
   BookOpen,
@@ -45,6 +46,75 @@ const workspace = useWorkspaceStore()
 
 // Responsive mobile/tablet pane switcher for prompt view (desktop >= lg shows all 3 columns)
 const mobilePane = ref<'catalog' | 'board' | 'output'>('board')
+
+// Warm-layer stage state machine (visibility: hidden instead of display: none avoids
+// full-document layout/raster rebuilds on view switch for silky GPU-composited transitions)
+type ViewId = 'prompt' | 'params' | 'debug'
+type StagePhase = 'pc-stage-ready' | 'pc-stage-enter' | 'pc-stage-leave' | 'pc-stage-idle'
+
+const viewPhases = ref<Record<ViewId, StagePhase>>({
+  prompt: 'pc-stage-ready',
+  params: 'pc-stage-idle',
+  debug: 'pc-stage-idle',
+})
+const leaveTimers: Partial<Record<ViewId, ReturnType<typeof setTimeout>>> = {}
+
+watch(
+  () => app.activeView,
+  (nextView, prevView) => {
+    if (!prevView || nextView === prevView) return
+
+    if (leaveTimers[nextView]) {
+      clearTimeout(leaveTimers[nextView])
+      delete leaveTimers[nextView]
+    }
+    if (leaveTimers[prevView]) {
+      clearTimeout(leaveTimers[prevView])
+      delete leaveTimers[prevView]
+    }
+
+    // Any third view that was still leaving snaps cleanly to idle
+    for (const id of ['prompt', 'params', 'debug'] as const) {
+      if (id !== nextView && id !== prevView && viewPhases.value[id] !== 'pc-stage-idle') {
+        if (leaveTimers[id]) {
+          clearTimeout(leaveTimers[id])
+          delete leaveTimers[id]
+        }
+        viewPhases.value[id] = 'pc-stage-idle'
+      }
+    }
+
+    viewPhases.value[prevView] = 'pc-stage-leave'
+    viewPhases.value[nextView] = 'pc-stage-enter'
+
+    leaveTimers[prevView] = setTimeout(() => {
+      if (app.activeView !== prevView) {
+        viewPhases.value[prevView] = 'pc-stage-idle'
+      }
+      delete leaveTimers[prevView]
+    }, 240)
+  },
+)
+
+// Keep lazy-loaded teleported modals mounted after first open so enter/leave transitions run smoothly
+const importModalMounted = ref(false)
+const shortcutsModalMounted = ref(false)
+
+watch(
+  () => app.importModalOpen,
+  (open) => {
+    if (open) importModalMounted.value = true
+  },
+  { immediate: true },
+)
+
+watch(
+  () => app.shortcutsModalOpen,
+  (open) => {
+    if (open) shortcutsModalMounted.value = true
+  },
+  { immediate: true },
+)
 
 // Global drag-and-drop overlay state for ComfyUI PNG files
 const globalFileDragActive = ref(false)
@@ -201,6 +271,9 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  for (const timer of Object.values(leaveTimers)) {
+    if (timer) clearTimeout(timer)
+  }
   window.removeEventListener('keydown', handleGlobalKeydown)
   window.removeEventListener('dragenter', handleWindowDragEnter)
   window.removeEventListener('dragover', handleWindowDragOver)
@@ -213,138 +286,162 @@ onBeforeUnmount(() => {
   <div class="flex h-screen w-screen flex-col overflow-hidden bg-[#0F172A] text-[#F8FAFC]">
     <WorkbenchHeader />
 
-    <!-- View 1: Structured Prompt Workbench (v-show preserves scroll & editing state losslessly) -->
-    <main
-      v-show="app.activeView === 'prompt'"
-      class="flex flex-1 min-h-0 flex-col overflow-hidden"
-      aria-label="结构化提示词编排工作台"
-    >
-      <!-- Mobile / Tablet Pane Switcher (< lg) -->
-      <div
-        class="flex lg:hidden shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-2 py-1.5 gap-1.5"
+    <!-- Warm GPU-Composited Workspace Stage (zero display:none reflow on view switches) -->
+    <div class="pc-stage-host relative flex-1 min-h-0 overflow-hidden">
+      <!-- View 1: Structured Prompt Workbench -->
+      <main
+        class="pc-view-pane flex flex-col overflow-hidden"
+        :class="viewPhases.prompt"
+        :aria-hidden="app.activeView !== 'prompt'"
+        :inert="app.activeView !== 'prompt'"
+        aria-label="结构化提示词编排工作台"
       >
-        <button
-          type="button"
-          class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
-          :class="
-            mobilePane === 'catalog'
-              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-              : 'bg-[#1B2336] text-slate-400'
-          "
-          @click="mobilePane = 'catalog'"
+        <!-- Mobile / Tablet Pane Switcher (< lg) -->
+        <div
+          class="pc-pane-top flex lg:hidden shrink-0 border-b border-slate-700/60 bg-[#131B2E] px-2 py-1.5 gap-1.5"
         >
-          <BookOpen class="h-3.5 w-3.5" />
-          <span>备选词库</span>
-        </button>
-        <button
-          type="button"
-          class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
-          :class="
-            mobilePane === 'board'
-              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-              : 'bg-[#1B2336] text-slate-400'
-          "
-          @click="mobilePane = 'board'"
+          <button
+            type="button"
+            class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
+            :class="
+              mobilePane === 'catalog'
+                ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+                : 'bg-[#1B2336] text-slate-400'
+            "
+            @click="mobilePane = 'catalog'"
+          >
+            <BookOpen class="h-3.5 w-3.5" />
+            <span>备选词库</span>
+          </button>
+          <button
+            type="button"
+            class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
+            :class="
+              mobilePane === 'board'
+                ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+                : 'bg-[#1B2336] text-slate-400'
+            "
+            @click="mobilePane = 'board'"
+          >
+            <Layers class="h-3.5 w-3.5" />
+            <span>分区轨道</span>
+          </button>
+          <button
+            type="button"
+            class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
+            :class="
+              mobilePane === 'output'
+                ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+                : 'bg-[#1B2336] text-slate-400'
+            "
+            @click="mobilePane = 'output'"
+          >
+            <Terminal class="h-3.5 w-3.5" />
+            <span>实时输出</span>
+          </button>
+        </div>
+
+        <!-- Three-Column Desktop Workbench Shell -->
+        <div
+          class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)_330px] xl:grid-cols-[340px_minmax(0,1fr)_360px]"
         >
-          <Layers class="h-3.5 w-3.5" />
-          <span>分区轨道</span>
-        </button>
-        <button
-          type="button"
-          class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors"
-          :class="
-            mobilePane === 'output'
-              ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-              : 'bg-[#1B2336] text-slate-400'
-          "
-          @click="mobilePane = 'output'"
-        >
-          <Terminal class="h-3.5 w-3.5" />
-          <span>实时输出</span>
-        </button>
-      </div>
+          <CatalogPanel
+            class="pc-pane-left"
+            :class="mobilePane === 'catalog' ? 'flex' : 'hidden lg:flex'"
+          />
+          <ZoneBoard
+            class="pc-pane-center"
+            :class="mobilePane === 'board' ? 'flex' : 'hidden lg:flex'"
+          />
+          <OutputPanel
+            class="pc-pane-right"
+            :class="mobilePane === 'output' ? 'flex' : 'hidden lg:flex'"
+          />
+        </div>
+      </main>
 
-      <!-- Three-Column Desktop Workbench Shell -->
-      <div
-        class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)_330px] xl:grid-cols-[340px_minmax(0,1fr)_360px]"
-      >
-        <CatalogPanel
-          :class="mobilePane === 'catalog' ? 'flex' : 'hidden lg:flex'"
-        />
-        <ZoneBoard
-          :class="mobilePane === 'board' ? 'flex' : 'hidden lg:flex'"
-        />
-        <OutputPanel
-          :class="mobilePane === 'output' ? 'flex' : 'hidden lg:flex'"
-        />
-      </div>
-    </main>
+      <!-- View 2: ComfyUI Generation Parameters Visual Guide -->
+      <ParamsWorkbench
+        class="pc-view-pane"
+        :class="viewPhases.params"
+        :aria-hidden="app.activeView !== 'params'"
+        :inert="app.activeView !== 'params'"
+      />
 
-    <!-- View 2: ComfyUI Generation Parameters Visual Guide -->
-    <ParamsWorkbench v-show="app.activeView === 'params'" />
-
-    <!-- View 3: Debug, Preset Library & Snapshot A/B Diff Workbench -->
-    <DebugWorkbench v-show="app.activeView === 'debug'" />
+      <!-- View 3: Debug, Preset Library & Snapshot A/B Diff Workbench -->
+      <DebugWorkbench
+        class="pc-view-pane"
+        :class="viewPhases.debug"
+        :aria-hidden="app.activeView !== 'debug'"
+        :inert="app.activeView !== 'debug'"
+      />
+    </div>
 
     <!-- Global PNG Drag-and-Drop Overlay -->
-    <div
-      v-if="globalFileDragActive && !app.importModalOpen"
-      class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-6"
-    >
+    <Transition name="pc-fade">
       <div
-        class="flex max-w-md flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-emerald-400 bg-[#131B2E]/95 px-8 py-10 text-center shadow-2xl"
+        v-if="globalFileDragActive && !app.importModalOpen"
+        class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-6"
       >
         <div
-          class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-400"
+          class="flex max-w-md flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-emerald-400 bg-[#131B2E]/95 px-8 py-10 text-center shadow-2xl"
         >
-          <ImageUp class="h-7 w-7" />
+          <div
+            class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-400"
+          >
+            <ImageUp class="h-7 w-7" />
+          </div>
+          <p class="text-base font-semibold text-slate-50">
+            松开鼠标解析 ComfyUI PNG 元数据
+          </p>
+          <p class="text-xs text-slate-300">
+            纯本地反解析 <code class="font-mono text-emerald-300">prompt</code> / <code class="font-mono text-emerald-300">workflow</code> 节点图，自动提取词条与采样参数
+          </p>
         </div>
-        <p class="text-base font-semibold text-slate-50">
-          松开鼠标解析 ComfyUI PNG 元数据
-        </p>
-        <p class="text-xs text-slate-300">
-          纯本地反解析 <code class="font-mono text-emerald-300">prompt</code> / <code class="font-mono text-emerald-300">workflow</code> 节点图，自动提取词条与采样参数
-        </p>
       </div>
-    </div>
+    </Transition>
 
     <!-- Lazy-Loaded Import, Shortcuts & 18+ Age Gate Modals -->
-    <ImportModal v-if="app.importModalOpen" />
-    <ShortcutsHelpModal v-if="app.shortcutsModalOpen" />
-    <NsfwAgeGateModal v-if="app.ageGateModalOpen" />
+    <ImportModal v-if="importModalMounted" />
+    <ShortcutsHelpModal v-if="shortcutsModalMounted" />
+    <Transition name="pc-modal">
+      <NsfwAgeGateModal v-if="app.ageGateModalOpen" />
+    </Transition>
 
     <!-- Accessible Global Status Toast -->
-    <div
-      v-if="app.toast"
-      role="status"
-      aria-live="polite"
-      class="fixed bottom-4 right-4 z-50 flex max-w-sm items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-xl"
-      :class="
-        app.toast.tone === 'warning'
-          ? 'border-amber-500/50 bg-[#1B2336] text-amber-200'
-          : app.toast.tone === 'info'
-            ? 'border-sky-500/50 bg-[#1B2336] text-sky-200'
-            : 'border-emerald-500/50 bg-[#1B2336] text-emerald-200'
-      "
-    >
-      <AlertTriangle
-        v-if="app.toast.tone === 'warning'"
-        class="h-4 w-4 shrink-0 text-amber-400"
-      />
-      <Info
-        v-else-if="app.toast.tone === 'info'"
-        class="h-4 w-4 shrink-0 text-sky-400"
-      />
-      <CheckCircle2 v-else class="h-4 w-4 shrink-0 text-emerald-400" />
-      <span class="leading-snug">{{ app.toast.text }}</span>
-      <button
-        type="button"
-        class="ml-1 rounded p-0.5 text-slate-400 hover:text-slate-100"
-        aria-label="关闭通知"
-        @click="app.dismissToast()"
+    <Transition name="pc-toast">
+      <div
+        v-if="app.toast"
+        role="status"
+        aria-live="polite"
+        class="fixed bottom-12 right-4 z-50 flex max-w-sm items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-xl"
+        :class="
+          app.toast.tone === 'warning'
+            ? 'border-amber-500/50 bg-[#1B2336] text-amber-200'
+            : app.toast.tone === 'info'
+              ? 'border-sky-500/50 bg-[#1B2336] text-sky-200'
+              : 'border-emerald-500/50 bg-[#1B2336] text-emerald-200'
+        "
       >
-        <X class="h-3.5 w-3.5" />
-      </button>
-    </div>
+        <AlertTriangle
+          v-if="app.toast.tone === 'warning'"
+          class="h-4 w-4 shrink-0 text-amber-400"
+        />
+        <Info
+          v-else-if="app.toast.tone === 'info'"
+          class="h-4 w-4 shrink-0 text-sky-400"
+        />
+        <CheckCircle2 v-else class="h-4 w-4 shrink-0 text-emerald-400" />
+        <span class="leading-snug">{{ app.toast.text }}</span>
+        <button
+          type="button"
+          class="ml-1 rounded p-0.5 text-slate-400 hover:text-slate-100"
+          aria-label="关闭通知"
+          @click="app.dismissToast()"
+        >
+          <X class="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </Transition>
   </div>
 </template>

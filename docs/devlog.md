@@ -320,3 +320,20 @@
   - 清理旧单文件便携 `.exe` 配置与冗余 Edge 启动器（移除 `PromptCraft Studio.vbs`、`start-workbench.bat`、`scripts/launch-app.mjs` 与旧 `dist-electron/` 产物）；保留开发期热更新快速预览入口 `start.bat` + `scripts/dev-preview.mjs`（并将 Chromium 临时配置迁至项目外 `%LOCALAPPDATA%` 避免触发 Vite `EBUSY`）。
   - 重构 `electron-builder.yml` 为 **Windows NSIS 自选目录安装包**（`PromptCraft-Studio-v1.0.0-win-x64-setup.exe`，`oneClick: false` + `allowToChangeInstallationDirectory: true`）与 **Windows 绿色免安装压缩包**（`PromptCraft-Studio-v1.0.0-win-x64-portable.zip`），配套 `scripts/build-release.mjs` 自动输出至 `release/v1.0.0/` 并生成 `SHA256SUMS.txt` 与 `RELEASE_NOTES_v1.0.0.md`。
 - **验证结果**：`npm run test`（**15/15 测试文件、71/71 用例**）与 `npm run build`（`vue-tsc` + `vite build`）100% 通过。
+
+### [v1.0.1 Release] 2026-12-28 — 全量词库冲突引擎、精细层级分类树、46 Sampler/9 Scheduler、GPU 动效、飞入收回选词与全量 QA
+
+- **全量 12.9 万词条冲突引擎与精细解剖/场景层级目录树**：
+  - 新增 `src/core/conflict/tagRules.ts` 并在 `src/core/conflict/engine.ts` 中扩展 `evaluateTag(normalizedKey, polarity)`，覆盖 32 组互斥域、显式双向冲突与多前缀颜色互斥规则，令 128,993 条全量 Danbooru 词条全部生效 O(1) 冲突判定；新增全量冲突审计回归测试 `tests/full-conflict-audit.test.ts`。
+  - 深度细化 `src/utils/catalogTree.ts` 及 `scripts/build-danbooru-index.mjs`（重建 `public/data/danbooru-full.tsv.gz`），将杂项「其他」拆解为人物头部（发长/发色/发型/眼瞳/眉脸嘴鼻耳）、上半身与下装服饰、鞋袜配饰、镜头景别构图、动作神态、场景天气时段等直观嵌套树目录。
+- **ComfyUI 生图参数补齐与面板减负**：
+  - 扩展 `public/data/comfy-params.json`、`src/core/params/types.ts`、`src/core/params/impact.ts` 与 `src/core/png-parser/comfyGraph.ts`，完整收录 ComfyUI 实测 **46 种原生 Sampler** 与 **9 种原生 Scheduler**；新增客观「拉低风格倾向 vs 拉高风格倾向」对照描述及「高分参考档（1.25×–1.5× / Hires.fix）」说明。
+  - 移除冗余的右侧参数摘要栏（删除 `src/components/params/ParamImpactSidebar.vue`），收紧 `ParamsWorkbench.vue`、`ResolutionBucketCard.vue` 与 `SamplerControlsCard.vue` 的信息密度。
+- **GPU 合成级视图切换动画、手风琴展开修复与标签选词交互升级**：
+  - 在 `src/App.vue`、`src/components/WorkbenchHeader.vue`、`src/components/debug/DebugWorkbench.vue` 与 `src/style.css` 中实现常驻渲染零重排的 GPU 合成级分栏切换（左右侧栏外滑淡隐/反向滑入、中央淡出淡入、顶栏方框平滑平移变形/展开收敛）。
+  - 新增 `src/utils/tagFlight.ts` 并改造 `CatalogTreeNode.vue`、`CatalogPanel.vue`、`src/utils/catalogSearch.ts`、`src/stores/editor.ts`：点选标签触发 WAAPI 弧线飞入目标分区，原位置保留灰态支持二次点击反向飞回撤销，冲突词条醒目标红且彻底禁用点击（含 store 层硬拦截）。
+  - 新增并深度打磨 `src/components/common/CollapseTransition.vue`，以纯净外层裁剪壳 + `getBoundingClientRect()` 可视高度测量 + `requestAnimationFrame` 起帧 + `WeakMap` 打断接力覆盖全项目 8 处展开/折叠面板，彻底根除 `ZoneTrackCard` 因 `min-h-14`/`py-2.5` 导致的 56px 跳变。
+- **全量端到端浏览器 QA 与收尾修复**：
+  - 全量验证 `npm run build`（`vue-tsc` + `tsc` + `vite build` 0 错）、`npm run test`（**16/16 测试文件、74/74 用例全绿**）及 5 大模块 70+ 步实机浏览器交互 QA（全程 0 Console/Vue 错误，逐帧确认轨道展开/折叠平滑过 `56px` 线）。
+  - 同步修复 QA 发现的 3 处 UI 细节：补齐亮色主题 `ZoneTrackCard` 顶栏与统计胶囊浅色表面覆盖、抬升全局 Toast 避开底部 Linter 状态栏、固定调试栏「导入策略」下拉框单行不折行。
+  - 更新版本号至 `1.0.1`，通过 `npm run release:win` 生成 `release/v1.0.1/` 双分发包（NSIS 安装包 + 绿色 ZIP）、`SHA256SUMS.txt` 与 `RELEASE_NOTES_v1.0.1.md`。

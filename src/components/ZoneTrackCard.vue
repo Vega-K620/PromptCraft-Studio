@@ -4,7 +4,6 @@ import {
   GripVertical,
   ArrowUp,
   ArrowDown,
-  ChevronDown,
   ChevronRight,
   Volume2,
   VolumeX,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-vue-next'
 import type { SyntaxOptions, ZoneDefinition, ZoneId, ZoneTrack } from '@/core'
 import { getZoneAccent } from '@/utils/zoneTheme'
+import CollapseTransition from './common/CollapseTransition.vue'
 import TokenChip from './TokenChip.vue'
 
 const props = defineProps<{
@@ -76,7 +76,12 @@ const quickTagDraft = ref('')
 const quickInputRef = ref<HTMLInputElement | null>(null)
 
 async function openQuickInput() {
-  showQuickInput.value = !showQuickInput.value
+  if (props.track.collapsed) {
+    emit('toggleCollapse')
+    showQuickInput.value = true
+  } else {
+    showQuickInput.value = !showQuickInput.value
+  }
   if (showQuickInput.value) {
     await nextTick()
     quickInputRef.value?.focus()
@@ -93,7 +98,8 @@ function submitQuickTag() {
 
 <template>
   <section
-    class="relative rounded-xl border bg-[#1B2336] transition-all duration-150 overflow-hidden"
+    :data-zone-card="props.zone.id"
+    class="relative rounded-xl border bg-[#1B2336] transition-[border-color,background-color,box-shadow,opacity] duration-150 overflow-hidden"
     :class="[
       props.isZoneDropTarget
         ? 'border-emerald-400 ring-2 ring-emerald-400/50'
@@ -115,7 +121,8 @@ function submitQuickTag() {
 
     <!-- Header Bar -->
     <div
-      class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/50 bg-[#171F31]/90 pl-3.5 pr-2.5 py-2"
+      class="flex flex-wrap items-center justify-between gap-2 border-b bg-[#171F31]/90 pl-3.5 pr-2.5 py-2 transition-colors duration-200"
+      :class="props.track.collapsed ? 'border-transparent' : 'border-slate-700/50'"
       :draggable="props.zone.polarity === 'positive'"
       @dragstart="emit('zoneDragStart', $event)"
       @dragend="emit('zoneDragEnd', $event)"
@@ -134,10 +141,13 @@ function submitQuickTag() {
           type="button"
           class="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 shrink-0"
           :title="props.track.collapsed ? '展开分区' : '折叠分区'"
+          :aria-expanded="!props.track.collapsed"
           @click="emit('toggleCollapse')"
         >
-          <ChevronRight v-if="props.track.collapsed" class="h-4 w-4" />
-          <ChevronDown v-else class="h-4 w-4" />
+          <ChevronRight
+            class="h-4 w-4 transition-transform duration-200 ease-out"
+            :class="{ 'rotate-90': !props.track.collapsed }"
+          />
         </button>
 
         <button
@@ -282,80 +292,92 @@ function submitQuickTag() {
     </div>
 
     <!-- Optional Quick Manual Tag Input -->
-    <div
-      v-if="showQuickInput && !props.track.collapsed"
-      class="flex items-center gap-1.5 border-b border-slate-700/40 bg-[#131B2E]/90 pl-4 pr-3 py-2"
-    >
-      <input
-        ref="quickInputRef"
-        v-model="quickTagDraft"
-        type="text"
-        spellcheck="false"
-        placeholder="输入任意 Danbooru Tag（如 rem_(re:zero) 或自定义词），回车添加"
-        class="min-w-0 flex-1 rounded-md border border-slate-600/70 bg-[#0F172A] px-2.5 py-1 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
-        @keydown.enter.prevent="submitQuickTag"
-        @keydown.esc.prevent="showQuickInput = false"
-      />
-      <button
-        type="button"
-        class="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 shrink-0"
-        @click="submitQuickTag"
-      >
-        <span>添加</span>
-        <CornerDownLeft class="h-3 w-3" />
-      </button>
-    </div>
+    <CollapseTransition :enter-duration="185" :leave-duration="150">
+      <div v-if="showQuickInput && !props.track.collapsed">
+        <div
+          class="flex items-center gap-1.5 border-b border-slate-700/40 bg-[#131B2E]/90 pl-4 pr-3 py-2"
+        >
+          <input
+            ref="quickInputRef"
+            v-model="quickTagDraft"
+            type="text"
+            spellcheck="false"
+            placeholder="输入任意 Danbooru Tag（如 rem_(re:zero) 或自定义词），回车添加"
+            class="min-w-0 flex-1 rounded-md border border-slate-600/70 bg-[#0F172A] px-2.5 py-1 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            @keydown.enter.prevent="submitQuickTag"
+            @keydown.esc.prevent="showQuickInput = false"
+          />
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 shrink-0"
+            @click="submitQuickTag"
+          >
+            <span>添加</span>
+            <CornerDownLeft class="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+    </CollapseTransition>
 
     <!-- Track Body (Token Drop Area) -->
-    <div
-      v-show="!props.track.collapsed"
-      class="min-h-14 pl-4 pr-3 py-2.5 transition-colors"
-      @dragover.prevent="emit('zoneDragOver', $event)"
-      @drop.prevent="emit('tokenDropOnZone', $event)"
-    >
-      <div
-        v-if="props.track.items.length === 0"
-        class="flex items-center justify-between gap-2 rounded-lg border border-dashed border-slate-700/70 bg-[#0F172A]/40 px-3 py-2.5 text-xs text-slate-500"
-      >
-        <span>
-          从左侧「{{ props.zone.label }}」点选词条，或将其他正面分区词块拖入此处
-        </span>
-        <button
-          type="button"
-          class="text-[11px] font-medium text-emerald-400/90 hover:text-emerald-300 shrink-0"
-          @click="emit('selectCatalogZone')"
+    <CollapseTransition :enter-duration="230" :leave-duration="190">
+      <div v-show="!props.track.collapsed">
+        <div
+          :data-zone-tokens="props.zone.id"
+          class="min-h-14 pl-4 pr-3 py-2.5 transition-colors"
+          @dragover.prevent="emit('zoneDragOver', $event)"
+          @drop.prevent="emit('tokenDropOnZone', $event)"
         >
-          去选词
-        </button>
-      </div>
+          <div
+            v-if="props.track.items.length === 0"
+            class="flex items-center justify-between gap-2 rounded-lg border border-dashed border-slate-700/70 bg-[#0F172A]/40 px-3 py-2.5 text-xs text-slate-500"
+          >
+            <span>
+              从左侧「{{ props.zone.label }}」点选词条，或将其他正面分区词块拖入此处
+            </span>
+            <button
+              type="button"
+              class="text-[11px] font-medium text-emerald-400/90 hover:text-emerald-300 shrink-0"
+              @click="emit('selectCatalogZone')"
+            >
+              去选词
+            </button>
+          </div>
 
-      <div v-else class="flex flex-wrap items-start gap-1.5">
-        <TokenChip
-          v-for="(token, idx) in props.track.items"
-          :key="token.id"
-          :zone-id="props.zone.id"
-          :token="token"
-          :index="idx"
-          :zone-muted="props.track.muted"
-          :syntax-options="props.syntaxOptions"
-          :is-drop-target="props.dropTargetTokenId === token.id"
-          :is-highlighted="props.highlightedTokenId === token.id"
-          @remove="emit('removeToken', token.id)"
-          @toggle-mute="emit('toggleTokenMute', token.id)"
-          @step-weight="(delta) => emit('stepTokenWeight', token.id, delta)"
-          @set-weight="(w) => emit('setTokenWeight', token.id, w)"
-          @update-tag-raw="(raw) => emit('updateTagRaw', token.id, raw)"
-          @update-lora="(patch) => emit('updateLora', token.id, patch)"
-          @add-dynamic-option="(raw) => emit('addDynamicOption', token.id, raw)"
-          @update-dynamic-option="(optId, raw) => emit('updateDynamicOption', token.id, optId, raw)"
-          @toggle-dynamic-option-mute="(optId) => emit('toggleDynamicOptionMute', token.id, optId)"
-          @remove-dynamic-option="(optId) => emit('removeDynamicOption', token.id, optId)"
-          @drag-start="(e) => emit('tokenDragStart', token.id, e)"
-          @drag-end="(e) => emit('tokenDragEnd', e)"
-          @drag-over="(e) => emit('tokenDragOver', token.id, e)"
-          @drop="(e) => emit('tokenDropOnToken', idx, e)"
-        />
+          <TransitionGroup
+            v-else
+            name="pc-chip-list"
+            tag="div"
+            class="flex flex-wrap items-start gap-1.5"
+          >
+            <TokenChip
+              v-for="(token, idx) in props.track.items"
+              :key="token.id"
+              :zone-id="props.zone.id"
+              :token="token"
+              :index="idx"
+              :zone-muted="props.track.muted"
+              :syntax-options="props.syntaxOptions"
+              :is-drop-target="props.dropTargetTokenId === token.id"
+              :is-highlighted="props.highlightedTokenId === token.id"
+              @remove="emit('removeToken', token.id)"
+              @toggle-mute="emit('toggleTokenMute', token.id)"
+              @step-weight="(delta) => emit('stepTokenWeight', token.id, delta)"
+              @set-weight="(w) => emit('setTokenWeight', token.id, w)"
+              @update-tag-raw="(raw) => emit('updateTagRaw', token.id, raw)"
+              @update-lora="(patch) => emit('updateLora', token.id, patch)"
+              @add-dynamic-option="(raw) => emit('addDynamicOption', token.id, raw)"
+              @update-dynamic-option="(optId, raw) => emit('updateDynamicOption', token.id, optId, raw)"
+              @toggle-dynamic-option-mute="(optId) => emit('toggleDynamicOptionMute', token.id, optId)"
+              @remove-dynamic-option="(optId) => emit('removeDynamicOption', token.id, optId)"
+              @drag-start="(e) => emit('tokenDragStart', token.id, e)"
+              @drag-end="(e) => emit('tokenDragEnd', e)"
+              @drag-over="(e) => emit('tokenDragOver', token.id, e)"
+              @drop="(e) => emit('tokenDropOnToken', idx, e)"
+            />
+          </TransitionGroup>
+        </div>
       </div>
-    </div>
+    </CollapseTransition>
   </section>
 </template>
