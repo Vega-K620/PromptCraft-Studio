@@ -18,10 +18,14 @@ export interface ParsePromptResult {
 }
 
 const WEIGHT_NUMBER_REGEX = /^[+-]?(?:\d+\.?\d*|\.\d+)$/
+const NAI_V4_WEIGHT_REGEX = /^([+-]?(?:\d+\.?\d*|\.\d+))::(.+?)::$/
+const INVOKEAI_WEIGHT_REGEX = /^(\(.+\))([+-]?(?:\d+\.?\d*|\.\d+))$/
+const SWARM_RANDOM_REGEX = /^<random:(.+)>$/i
+const NAI_DYNAMIC_BARS_REGEX = /^\|\|(.+)\|\|$/
 const LORA_BLOCK_REGEX =
   /<lora:([^:>]+):([+-]?(?:\d+\.?\d*|\.\d+))(?::[+-]?(?:\d+\.?\d*|\.\d+))?>/gi
 const ANGLE_BLOCK_START_REGEX =
-  /^<(?:lora|lyco|hypernet|embedding):[^,>\n\r]+>/i
+  /^<(?:lora|lyco|hypernet|embedding|random):[^>\n\r]+>/i
 
 function roundParsedWeight(weight: number): number {
   return Math.round(weight * 10000) / 10000
@@ -361,6 +365,73 @@ function parseSingleSegment(
     }
   }
 
+  // InvokeAI Compel numeric weight syntax `(content)1.15`
+  const invokeMatch = INVOKEAI_WEIGHT_REGEX.exec(segment)
+  if (invokeMatch) {
+    const wrappedGroup = invokeMatch[1]!
+    const parsedWeight = Number(invokeMatch[2])
+    if (isWrappedBySingleParenPair(wrappedGroup) && Number.isFinite(parsedWeight)) {
+      const inner = wrappedGroup.slice(1, -1).trim()
+      if (inner) {
+        const nextWeight = roundParsedWeight(inheritedWeight * parsedWeight)
+        const subSegments = splitTopLevelSegments(inner)
+        if (subSegments.length > 1) {
+          return subSegments.flatMap((sub) =>
+            parseSingleSegment(sub, nextWeight, createId),
+          )
+        }
+        return parseSingleSegment(inner, nextWeight, createId)
+      }
+    }
+  }
+
+  // SwarmUI dynamic random macro `<random:a|b|c>` or `<random:a || b>`
+  const swarmRandMatch = SWARM_RANDOM_REGEX.exec(segment)
+  if (swarmRandMatch) {
+    const inner = swarmRandMatch[1]!.replace(/\s*\|\|\s*/g, '|')
+    const rawChoices = inner.includes('|')
+      ? splitDynamicChoices(inner)
+      : splitTopLevelSegments(inner)
+    const options: DynamicOptionItem[] = []
+    for (const choice of rawChoices) {
+      const cleaned = unescapeParentheses(choice).trim().replace(/\s+/g, ' ')
+      if (!cleaned) continue
+      options.push({ id: createId(), raw: cleaned, muted: false })
+    }
+    if (options.length > 0) {
+      const item: DynamicTokenItem = {
+        id: createId(),
+        kind: 'dynamic',
+        options,
+        weight: roundParsedWeight(inheritedWeight),
+        muted: false,
+      }
+      return [item]
+    }
+  }
+
+  // NovelAI dynamic choice block `||a|b|c||`
+  const naiBarsMatch = NAI_DYNAMIC_BARS_REGEX.exec(segment)
+  if (naiBarsMatch) {
+    const rawChoices = splitDynamicChoices(naiBarsMatch[1]!)
+    const options: DynamicOptionItem[] = []
+    for (const choice of rawChoices) {
+      const cleaned = unescapeParentheses(choice).trim().replace(/\s+/g, ' ')
+      if (!cleaned) continue
+      options.push({ id: createId(), raw: cleaned, muted: false })
+    }
+    if (options.length > 0) {
+      const item: DynamicTokenItem = {
+        id: createId(),
+        kind: 'dynamic',
+        options,
+        weight: roundParsedWeight(inheritedWeight),
+        muted: false,
+      }
+      return [item]
+    }
+  }
+
   // Unwrap outer ComfyUI weight parentheses `(content:weight)` or shorthand `(content)`
   if (isWrappedBySingleParenPair(segment)) {
     const inner = segment.slice(1, -1).trim()
@@ -422,6 +493,23 @@ function parseSingleSegment(
     return inlineParts.flatMap((part) =>
       parseSingleSegment(part, inheritedWeight, createId),
     )
+  }
+
+  // NovelAI v4 numeric weight syntax `1.2::tag::` or `1.2::tag1, tag2::`
+  const naiMatch = NAI_V4_WEIGHT_REGEX.exec(segment)
+  if (naiMatch) {
+    const parsedWeight = Number(naiMatch[1])
+    const innerContent = (naiMatch[2] ?? '').trim()
+    if (Number.isFinite(parsedWeight) && innerContent) {
+      const nextWeight = roundParsedWeight(inheritedWeight * parsedWeight)
+      const subSegments = splitTopLevelSegments(innerContent)
+      if (subSegments.length > 1) {
+        return subSegments.flatMap((sub) =>
+          parseSingleSegment(sub, nextWeight, createId),
+        )
+      }
+      return parseSingleSegment(innerContent, nextWeight, createId)
+    }
   }
 
   // Standard tag token

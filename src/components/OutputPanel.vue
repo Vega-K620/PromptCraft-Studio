@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   Copy,
   Check,
@@ -12,13 +12,59 @@ import {
   Sparkles,
   VolumeX,
 } from 'lucide-vue-next'
-import type { ZoneId } from '@/core'
+import type {
+  ArtistPrefixMode,
+  DynamicSyntaxMode,
+  WeightSyntaxMode,
+  ZoneId,
+} from '@/core'
+import { useAppStore } from '@/stores/app'
 import { useEditorStore } from '@/stores/editor'
 import { copyToClipboard } from '@/utils/clipboard'
 import { getZoneAccent } from '@/utils/zoneTheme'
 import ClipTokenMeter from './ClipTokenMeter.vue'
 
+const app = useAppStore()
 const editor = useEditorStore()
+
+const WEIGHT_SYNTAX_OPTIONS: Array<{ id: WeightSyntaxMode; label: string; title: string }> = [
+  { id: 'comfy', label: '(t:w)', title: 'ComfyUI / WebUI / SwarmUI 数值权重：(tag:1.15)' },
+  { id: 'invokeai', label: '(t)w', title: 'InvokeAI Compel 数值权重：(tag)1.15' },
+  { id: 'nai-v4', label: 'w::', title: 'NovelAI v4 权重：1.15::tag::' },
+  { id: 'nai-braces', label: '{}', title: 'NovelAI v3 花括号权重：{{tag}} / [[tag]]' },
+  { id: 'none', label: '无权重', title: '纯文本不输出权重括号（Anima / Flux / SD3.5 / 纯文本 API）' },
+]
+
+const DYNAMIC_SYNTAX_OPTIONS: Array<{ id: DynamicSyntaxMode; label: string; title: string }> = [
+  { id: 'braces', label: '{a|b}', title: 'ComfyUI / WebUI 动态抽卡：{a|b|c}' },
+  { id: 'swarm-random', label: '<rand>', title: 'SwarmUI 随机宏：<random:a|b|c>' },
+  { id: 'nai-bars', label: '||a|b||', title: 'NovelAI 动态抽卡：||a|b|c||' },
+  { id: 'plain-first', label: '首项', title: '纯文本模式：直接输出首条活跃选项' },
+]
+
+const ARTIST_PREFIX_OPTIONS: Array<{ id: ArtistPrefixMode; label: string; title: string }> = [
+  { id: 'none', label: '原样', title: '画师词条不附加前缀' },
+  { id: 'at', label: '@画师', title: 'Anima 规范：画师词条使用 @ 前缀' },
+  { id: 'artist_colon', label: 'artist:', title: 'NoobAI / NAI 规范：画师词条使用 artist: 前缀' },
+]
+
+const activeWeightSyntax = computed<WeightSyntaxMode>(
+  () => editor.syntaxOptions.weightSyntax ?? 'comfy',
+)
+
+const activeDynamicSyntax = computed<DynamicSyntaxMode>(
+  () => editor.syntaxOptions.dynamicSyntax ?? 'braces',
+)
+
+const activeArtistPrefix = computed<ArtistPrefixMode>(
+  () => editor.syntaxOptions.artistPrefixMode ?? 'none',
+)
+
+const tokenMeterLabel = computed(() => {
+  const spec = editor.profile.paramSpec
+  if (spec.clipChunkSize === 75) return 'CLIP 75 / 150 / 225'
+  return spec.tokenEncoderLabel ?? `Tokens (${spec.clipChunkSize})`
+})
 
 const outputTab = ref<'combined' | 'per_zone'>('combined')
 const copiedKey = ref<string | null>(null)
@@ -50,11 +96,22 @@ function getZoneOutput(zoneId: ZoneId): string {
     <!-- Header -->
     <div class="shrink-0 border-b border-slate-700/50 bg-[#161F34] p-3 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 min-w-0">
           <Terminal class="h-4 w-4 text-emerald-400 shrink-0" />
           <h2 class="text-xs font-semibold text-slate-100 truncate">
-            ComfyUI 实时输出
+            {{ editor.profile.shortName }} × {{ editor.client.shortName }}
           </h2>
+          <span
+            class="hidden xl:inline rounded border px-1.5 py-0.2 font-mono text-[9px] shrink-0"
+            :class="
+              app.modelClientCompatibility.status === 'uncommon'
+                ? 'border-amber-500/45 bg-amber-500/12 text-amber-300'
+                : 'border-slate-700/70 bg-[#0F172A]/80 text-slate-300'
+            "
+            :title="app.modelClientCompatibility.note"
+          >
+            {{ app.modelClientCompatibility.label }}
+          </span>
         </div>
 
         <!-- Space / Underscore Switcher -->
@@ -165,6 +222,79 @@ function getZoneOutput(zoneId: ZoneId): string {
         </button>
       </div>
 
+      <!-- Model × Client Dialect Quick Controls: Weight, Dynamic & Artist Prefix -->
+      <div class="space-y-1.5 text-[10px]">
+        <div
+          class="inline-flex flex-wrap items-center rounded-md border border-slate-700/70 bg-[#0F172A] p-0.5"
+          role="group"
+          aria-label="权重输出方言"
+        >
+          <span class="px-1.5 text-slate-500">权重</span>
+          <button
+            v-for="opt in WEIGHT_SYNTAX_OPTIONS"
+            :key="opt.id"
+            type="button"
+            :title="opt.title"
+            class="rounded px-1.5 py-0.5 font-mono transition-colors"
+            :class="
+              activeWeightSyntax === opt.id
+                ? 'bg-[#1E293B] text-emerald-300 font-semibold'
+                : 'text-slate-400 hover:text-slate-200'
+            "
+            @click="editor.setSyntaxOption('weightSyntax', opt.id)"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div
+            class="inline-flex items-center rounded-md border border-slate-700/70 bg-[#0F172A] p-0.5"
+            role="group"
+            aria-label="动态抽卡方言"
+          >
+            <span class="px-1.5 text-slate-500">抽卡</span>
+            <button
+              v-for="opt in DYNAMIC_SYNTAX_OPTIONS"
+              :key="opt.id"
+              type="button"
+              :title="opt.title"
+              class="rounded px-1.5 py-0.5 font-mono transition-colors"
+              :class="
+                activeDynamicSyntax === opt.id
+                  ? 'bg-[#1E293B] text-sky-300 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200'
+              "
+              @click="editor.setSyntaxOption('dynamicSyntax', opt.id)"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+
+          <div
+            class="inline-flex items-center rounded-md border border-slate-700/70 bg-[#0F172A] p-0.5"
+            role="group"
+            aria-label="画师前缀规范"
+          >
+            <button
+              v-for="opt in ARTIST_PREFIX_OPTIONS"
+              :key="opt.id"
+              type="button"
+              :title="opt.title"
+              class="rounded px-1.5 py-0.5 font-mono transition-colors"
+              :class="
+                activeArtistPrefix === opt.id
+                  ? 'bg-[#1E293B] text-violet-300 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200'
+              "
+              @click="editor.setSyntaxOption('artistPrefixMode', opt.id)"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Output View Tabs -->
       <div class="grid grid-cols-2 gap-1 rounded-lg bg-[#0F172A] p-1 border border-slate-700/60">
         <button
@@ -240,7 +370,7 @@ function getZoneOutput(zoneId: ZoneId): string {
 
         <div class="p-3 space-y-2.5">
           <ClipTokenMeter
-            label="CLIP 75 / 150 / 225"
+            :label="tokenMeterLabel"
             :estimate="editor.lintReport.positiveTokens"
             polarity="positive"
           />
@@ -262,8 +392,14 @@ function getZoneOutput(zoneId: ZoneId): string {
           <div class="flex items-center gap-2 min-w-0">
             <span class="h-2 w-2 rounded-full bg-red-400 shrink-0" />
             <h3 class="text-xs font-semibold text-red-200 truncate">
-              Negative Prompt
+              {{ editor.client.negativeFieldLabel }}
             </h3>
+            <span
+              v-if="!editor.profile.supportsNegative"
+              class="rounded border border-slate-600/60 bg-slate-800/80 px-1 py-0.2 text-[9px] text-slate-300 shrink-0"
+            >
+              默认无需
+            </span>
             <span class="font-mono text-[10px] text-slate-400 shrink-0">
               {{ editor.serializedOutput.negative.length }} chars
             </span>
@@ -290,7 +426,7 @@ function getZoneOutput(zoneId: ZoneId): string {
 
         <div class="p-3 space-y-2.5">
           <ClipTokenMeter
-            label="CLIP 75 / 150 / 225"
+            :label="tokenMeterLabel"
             :estimate="editor.lintReport.negativeTokens"
             polarity="negative"
           />
@@ -304,18 +440,23 @@ function getZoneOutput(zoneId: ZoneId): string {
         </div>
       </section>
 
-      <!-- Subtle Workflow Hint -->
+      <!-- Objective Model × Client Workflow Note -->
       <div
-        class="rounded-lg border border-slate-700/50 bg-[#0F172A]/60 px-3 py-2 text-[11px] leading-relaxed text-slate-400"
+        class="rounded-lg border border-slate-700/50 bg-[#0F172A]/60 px-3 py-2 text-[11px] leading-relaxed text-slate-400 space-y-1"
       >
-        提示：词条内置括号（如 <code class="font-mono text-slate-300">rem_(re:zero)</code>）会自动转义；颜文字（如 <code class="font-mono text-slate-300">&gt;_&lt;</code>、<code class="font-mono text-slate-300">^_^</code>）在空格模式下保持原样。
+        <p>
+          <strong class="text-slate-200 font-medium">{{ editor.profile.shortName }}：</strong>{{ editor.profile.guidanceHint }}
+        </p>
+        <p class="border-t border-slate-700/40 pt-1">
+          <strong class="text-sky-300 font-medium">{{ editor.client.shortName }}：</strong>{{ app.modelClientCompatibility.note }}
+        </p>
       </div>
     </div>
 
     <!-- Tab 2: Per-Zone Independent Copy (Multi-CLIP Workflow) -->
     <div v-else key="per_zone" class="flex-1 overflow-y-auto pc-scroll p-3 space-y-2.5">
       <p class="text-[11px] text-slate-400 px-0.5">
-        适配 ComfyUI 多 <code class="font-mono text-slate-300">CLIP Text Encode</code> / 区域条件拼接工作流，可按当前排序逐分区独立复制：
+        适配多 <code class="font-mono text-slate-300">CLIP Text Encode</code> / 区域条件拼接工作流，可按当前排序逐分区独立复制（沿用 {{ editor.client.shortName }} 语法）：
       </p>
 
       <div

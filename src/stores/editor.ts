@@ -2,16 +2,17 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import {
   DEFAULT_ILLUSTRIOUS_SYNTAX_OPTIONS,
-  ILLUSTRIOUS_COMFYUI_PROFILE,
   buildDocumentFromClassifiedItems,
   createEmptyPromptDocument,
   evaluateCatalogConflicts,
   getZonePolarity,
   lintPromptDocument,
   normalizeTagKey,
+  resolveEffectiveSyntaxOptions,
   serializeDocument,
   unescapeParentheses,
   type BreakTokenItem,
+  type BuiltinPromptProfile,
   type CatalogConflictResult,
   type CatalogTagState,
   type ClassifiedTokenItem,
@@ -20,8 +21,8 @@ import {
   type DynamicTokenItem,
   type LintReport,
   type LoraTokenItem,
+  type PromptClientProfile,
   type PromptDocument,
-  type PromptProfile,
   type PromptTokenItem,
   type SerializedPromptOutput,
   type SyntaxOptions,
@@ -36,6 +37,7 @@ import {
   type CatalogSearchResponse,
 } from '@/utils/catalogSearch'
 import { clonePlain } from '@/utils/storage'
+import { useAppStore } from './app'
 import { useCatalogStore } from './catalog'
 
 export interface CuratedSubGroupView {
@@ -53,14 +55,23 @@ function clampWeight(value: number, min: number, max: number): number {
   return Math.round(clamped * 100) / 100
 }
 
+function stripArtistPrefixForKey(raw: string): string {
+  const trimmed = raw.trim()
+  if (trimmed.startsWith('@')) return trimmed.slice(1).trim()
+  if (/^artist:\s*/i.test(trimmed)) return trimmed.replace(/^artist:\s*/i, '').trim()
+  return trimmed
+}
+
 export const useEditorStore = defineStore('editor', () => {
+  const appStore = useAppStore()
   const catalogStore = useCatalogStore()
 
-  const profile: PromptProfile<ZoneId> = ILLUSTRIOUS_COMFYUI_PROFILE
-  const doc = ref<PromptDocument<ZoneId>>(createEmptyPromptDocument(profile))
-  const syntaxOptions = ref<SyntaxOptions>({
-    ...DEFAULT_ILLUSTRIOUS_SYNTAX_OPTIONS,
-  })
+  const profile = computed<BuiltinPromptProfile<ZoneId>>(() => appStore.activeProfile)
+  const client = computed<PromptClientProfile>(() => appStore.activeClient)
+  const doc = ref<PromptDocument<ZoneId>>(createEmptyPromptDocument(profile.value))
+  const syntaxOptions = ref<SyntaxOptions>(
+    resolveEffectiveSyntaxOptions(profile.value, client.value),
+  )
 
   const activeCatalogZoneId = ref<ZoneId>('quality')
   const searchQuery = ref('')
@@ -73,7 +84,7 @@ export const useEditorStore = defineStore('editor', () => {
   // ---------------------------------------------------------------------------
   const zoneDefMap = computed<Map<ZoneId, ZoneDefinition<ZoneId>>>(() => {
     const map = new Map<ZoneId, ZoneDefinition<ZoneId>>()
-    for (const z of profile.zones) {
+    for (const z of profile.value.zones) {
       map.set(z.id, z)
     }
     return map
@@ -100,7 +111,7 @@ export const useEditorStore = defineStore('editor', () => {
     const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
     const positive = new Set<string>()
     const negative = new Set<string>()
-    for (const zone of profile.zones) {
+    for (const zone of profile.value.zones) {
       const track = doc.value.tracks[zone.id]
       if (!track) continue
       const target = zone.polarity === 'negative' ? negative : positive
@@ -108,23 +119,27 @@ export const useEditorStore = defineStore('editor', () => {
         if (item.kind !== 'tag') continue
         const key = normalizeTagKey(item.raw, whitelist)
         if (key) target.add(key)
+        if (zone.id === 'artist_style') {
+          const stripped = normalizeTagKey(stripArtistPrefixForKey(item.raw), whitelist)
+          if (stripped) target.add(stripped)
+        }
       }
     }
     return { positive, negative }
   })
 
   const catalogConflictResult = computed<CatalogConflictResult<ZoneId>>(() =>
-    evaluateCatalogConflicts(catalogStore.curatedEntries, doc.value, profile, {
+    evaluateCatalogConflicts(catalogStore.curatedEntries, doc.value, profile.value, {
       preserveUnderscoreWhitelist: syntaxOptions.value.preserveUnderscoreWhitelist,
     }),
   )
 
   const serializedOutput = computed<SerializedPromptOutput<ZoneId>>(() =>
-    serializeDocument(doc.value, profile, syntaxOptions.value),
+    serializeDocument(doc.value, profile.value, syntaxOptions.value),
   )
 
   const lintReport = computed<LintReport>(() =>
-    lintPromptDocument(doc.value, profile, {
+    lintPromptDocument(doc.value, profile.value, {
       syntaxOptions: syntaxOptions.value,
     }),
   )
@@ -182,7 +197,7 @@ export const useEditorStore = defineStore('editor', () => {
       catalogStore.compiledIndex,
       searchQuery.value,
       doc.value,
-      profile,
+      profile.value,
       catalogConflictResult.value,
       {
         limit: 40,
@@ -204,7 +219,7 @@ export const useEditorStore = defineStore('editor', () => {
     let positiveTokens = 0
     let negativeTokens = 0
 
-    for (const zone of profile.zones) {
+    for (const zone of profile.value.zones) {
       const track = doc.value.tracks[zone.id]
       if (!track) continue
       for (const item of track.items) {
@@ -270,8 +285,8 @@ export const useEditorStore = defineStore('editor', () => {
       zh: payload.zh ?? catalogStore.lookupZh(cleanedRaw),
       weight: clampWeight(
         payload.weight ?? 1.0,
-        profile.paramSpec.minWeight,
-        profile.paramSpec.maxWeight,
+        profile.value.paramSpec.minWeight,
+        profile.value.paramSpec.maxWeight,
       ),
       muted: false,
       catalogId: payload.catalogId,
@@ -306,12 +321,13 @@ export const useEditorStore = defineStore('editor', () => {
       raw: string
       zh?: string
       curatedEntry?: CuratedTagEntry<ZoneId>
+      isArtistTag?: boolean
     },
   ): TagTokenItem | null {
     if (payload.curatedEntry) {
       return addCuratedEntry(payload.curatedEntry)
     }
-    const polarity = getZonePolarity(profile, zoneId) ?? 'positive'
+    const polarity = getZonePolarity(profile.value, zoneId) ?? 'positive'
     const key = normalizeTagKey(
       payload.raw,
       syntaxOptions.value.preserveUnderscoreWhitelist,
@@ -321,8 +337,15 @@ export const useEditorStore = defineStore('editor', () => {
     if (evalState.state !== 'available') {
       return null
     }
+    let nextRaw = payload.raw
+    if (payload.isArtistTag && zoneId === 'artist_style') {
+      const mode = syntaxOptions.value.artistPrefixMode ?? 'none'
+      const base = stripArtistPrefixForKey(nextRaw)
+      if (mode === 'at') nextRaw = `@${base}`
+      else if (mode === 'artist_colon') nextRaw = `artist:${base}`
+    }
     return addTagToken(zoneId, {
-      raw: payload.raw,
+      raw: nextRaw,
       zh: payload.zh,
     })
   }
@@ -334,12 +357,17 @@ export const useEditorStore = defineStore('editor', () => {
     if (!normalizedKey) return null
     const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
     for (const zoneId of doc.value.zoneOrder) {
-      if (getZonePolarity(profile, zoneId) !== polarity) continue
+      if (getZonePolarity(profile.value, zoneId) !== polarity) continue
       const track = doc.value.tracks[zoneId]
       if (!track) continue
       for (const item of track.items) {
         if (item.kind !== 'tag') continue
-        if (normalizeTagKey(item.raw, whitelist) === normalizedKey) {
+        const itemKey = normalizeTagKey(item.raw, whitelist)
+        const strippedKey =
+          zoneId === 'artist_style'
+            ? normalizeTagKey(stripArtistPrefixForKey(item.raw), whitelist)
+            : ''
+        if (itemKey === normalizedKey || strippedKey === normalizedKey) {
           return { zoneId, tokenId: item.id }
         }
       }
@@ -361,20 +389,24 @@ export const useEditorStore = defineStore('editor', () => {
     let removedCount = 0
 
     for (const zoneId of doc.value.zoneOrder) {
-      if (getZonePolarity(profile, zoneId) !== polarity) continue
+      if (getZonePolarity(profile.value, zoneId) !== polarity) continue
       const track = doc.value.tracks[zoneId]
       if (!track) continue
       const nextItems: PromptTokenItem[] = []
       for (const item of track.items) {
-        if (
-          item.kind === 'tag' &&
-          normalizeTagKey(item.raw, whitelist) === normalizedKey
-        ) {
-          if (!firstRemoved) {
-            firstRemoved = { zoneId, tokenId: item.id }
+        if (item.kind === 'tag') {
+          const itemKey = normalizeTagKey(item.raw, whitelist)
+          const strippedKey =
+            zoneId === 'artist_style'
+              ? normalizeTagKey(stripArtistPrefixForKey(item.raw), whitelist)
+              : ''
+          if (itemKey === normalizedKey || strippedKey === normalizedKey) {
+            if (!firstRemoved) {
+              firstRemoved = { zoneId, tokenId: item.id }
+            }
+            removedCount += 1
+            continue
           }
-          removedCount += 1
-          continue
         }
         nextItems.push(item)
       }
@@ -491,9 +523,9 @@ export const useEditorStore = defineStore('editor', () => {
     const token = track.items.find((t) => t.id === tokenId)
     if (!token || token.kind === 'break') return false
 
-    const step = profile.paramSpec.weightStep
-    const min = token.kind === 'lora' ? -2.0 : profile.paramSpec.minWeight
-    const max = token.kind === 'lora' ? 2.0 : profile.paramSpec.maxWeight
+    const step = profile.value.paramSpec.weightStep
+    const min = token.kind === 'lora' ? -2.0 : profile.value.paramSpec.minWeight
+    const max = token.kind === 'lora' ? 2.0 : profile.value.paramSpec.maxWeight
     token.weight = clampWeight(token.weight + deltaSteps * step, min, max)
     return true
   }
@@ -504,8 +536,8 @@ export const useEditorStore = defineStore('editor', () => {
     const token = track.items.find((t) => t.id === tokenId)
     if (!token || token.kind === 'break') return false
 
-    const min = token.kind === 'lora' ? -2.0 : profile.paramSpec.minWeight
-    const max = token.kind === 'lora' ? 2.0 : profile.paramSpec.maxWeight
+    const min = token.kind === 'lora' ? -2.0 : profile.value.paramSpec.minWeight
+    const max = token.kind === 'lora' ? 2.0 : profile.value.paramSpec.maxWeight
     token.weight = clampWeight(weight, min, max)
     return true
   }
@@ -615,8 +647,8 @@ export const useEditorStore = defineStore('editor', () => {
     if (!sourceTrack || !targetTrack) return false
 
     // Cross-zone dragging is allowed among positive zones; negative stays isolated
-    const fromPolarity = getZonePolarity(profile, fromZoneId)
-    const toPolarity = getZonePolarity(profile, toZoneId)
+    const fromPolarity = getZonePolarity(profile.value, fromZoneId)
+    const toPolarity = getZonePolarity(profile.value, toZoneId)
     if (fromPolarity !== toPolarity) return false
 
     const sourceIndex = sourceTrack.items.findIndex((t) => t.id === tokenId)
@@ -645,7 +677,7 @@ export const useEditorStore = defineStore('editor', () => {
 
     // Prevent mixing negative zone into positive order if desired? Actually allow reordering
     // within same polarity so negative stays clearly separated at the bottom.
-    if (getZonePolarity(profile, fromZoneId) !== getZonePolarity(profile, toZoneId)) {
+    if (getZonePolarity(profile.value, fromZoneId) !== getZonePolarity(profile.value, toZoneId)) {
       return false
     }
 
@@ -657,10 +689,10 @@ export const useEditorStore = defineStore('editor', () => {
   }
 
   function moveZoneByDelta(zoneId: ZoneId, delta: -1 | 1): boolean {
-    const polarity = getZonePolarity(profile, zoneId)
+    const polarity = getZonePolarity(profile.value, zoneId)
     if (!polarity) return false
     const samePolarityOrder = doc.value.zoneOrder.filter(
-      (id) => getZonePolarity(profile, id) === polarity,
+      (id) => getZonePolarity(profile.value, id) === polarity,
     )
     const pos = samePolarityOrder.indexOf(zoneId)
     const targetPos = pos + delta
@@ -682,7 +714,7 @@ export const useEditorStore = defineStore('editor', () => {
   }
 
   function setAllZonesCollapsed(collapsed: boolean): void {
-    for (const zone of profile.zones) {
+    for (const zone of profile.value.zones) {
       const track = doc.value.tracks[zone.id]
       if (track) track.collapsed = collapsed
     }
@@ -694,11 +726,30 @@ export const useEditorStore = defineStore('editor', () => {
   }
 
   function clearDocument(): void {
-    doc.value = createEmptyPromptDocument(profile)
+    const fresh = createEmptyPromptDocument(profile.value)
+    if (!profile.value.supportsNegative) {
+      fresh.tracks.negative.collapsed = true
+    }
+    doc.value = fresh
+  }
+
+  function resetForActiveProfile(): void {
+    clearDocument()
+    syntaxOptions.value = resolveEffectiveSyntaxOptions(profile.value, client.value)
+  }
+
+  function syncSyntaxOptionsForClient(): void {
+    const resolved = resolveEffectiveSyntaxOptions(profile.value, client.value)
+    syntaxOptions.value = {
+      ...resolved,
+      formatMode: syntaxOptions.value.formatMode,
+      artistPrefixMode: syntaxOptions.value.artistPrefixMode,
+      simplifySingleDynamicOption: syntaxOptions.value.simplifySingleDynamicOption,
+    }
   }
 
   function resetZoneOrder(): void {
-    doc.value.zoneOrder = [...profile.defaultZoneOrder]
+    doc.value.zoneOrder = [...profile.value.defaultZoneOrder]
   }
 
   // ---------------------------------------------------------------------------
@@ -754,7 +805,7 @@ export const useEditorStore = defineStore('editor', () => {
     let removedCount = 0
 
     for (const zoneId of doc.value.zoneOrder) {
-      if (getZonePolarity(profile, zoneId) !== polarity) continue
+      if (getZonePolarity(profile.value, zoneId) !== polarity) continue
       const track = doc.value.tracks[zoneId]
       if (!track || track.muted) continue
 
@@ -795,7 +846,7 @@ export const useEditorStore = defineStore('editor', () => {
     let removedCount = 0
 
     for (const zoneId of doc.value.zoneOrder) {
-      const polarity = getZonePolarity(profile, zoneId)
+      const polarity = getZonePolarity(profile.value, zoneId)
       if (!polarity) continue
       const track = doc.value.tracks[zoneId]
       if (!track || track.muted) continue
@@ -853,11 +904,11 @@ export const useEditorStore = defineStore('editor', () => {
     nextDoc: PromptDocument<ZoneId>,
     nextSyntax?: SyntaxOptions,
   ): void {
-    const fresh = createEmptyPromptDocument(profile)
+    const fresh = createEmptyPromptDocument(profile.value)
     const cloned = clonePlain(nextDoc)
-    fresh.profileId = cloned.profileId || profile.id
+    fresh.profileId = profile.value.id
 
-    const validSet = new Set<ZoneId>(profile.defaultZoneOrder)
+    const validSet = new Set<ZoneId>(profile.value.defaultZoneOrder)
     const seen = new Set<ZoneId>()
     const order: ZoneId[] = []
     for (const z of cloned.zoneOrder) {
@@ -866,7 +917,7 @@ export const useEditorStore = defineStore('editor', () => {
         order.push(z)
       }
     }
-    for (const z of profile.defaultZoneOrder) {
+    for (const z of profile.value.defaultZoneOrder) {
       if (!seen.has(z)) {
         seen.add(z)
         order.push(z)
@@ -874,7 +925,7 @@ export const useEditorStore = defineStore('editor', () => {
     }
     fresh.zoneOrder = order
 
-    for (const z of profile.defaultZoneOrder) {
+    for (const z of profile.value.defaultZoneOrder) {
       const src = cloned.tracks[z]
       if (src) {
         fresh.tracks[z] = {
@@ -888,7 +939,10 @@ export const useEditorStore = defineStore('editor', () => {
 
     doc.value = fresh
     if (nextSyntax) {
-      syntaxOptions.value = clonePlain(nextSyntax)
+      syntaxOptions.value = {
+        ...profile.value.defaultSyntaxOptions,
+        ...clonePlain(nextSyntax),
+      }
     }
   }
 
@@ -900,7 +954,7 @@ export const useEditorStore = defineStore('editor', () => {
     const targetZones: ZoneId[] =
       includedZones && includedZones.length > 0
         ? includedZones.filter((z) => Boolean(doc.value.tracks[z]))
-        : [...profile.defaultZoneOrder]
+        : [...profile.value.defaultZoneOrder]
 
     let appliedTokens = 0
     const whitelist = syntaxOptions.value.preserveUnderscoreWhitelist
@@ -909,7 +963,7 @@ export const useEditorStore = defineStore('editor', () => {
       if (!includedZones || includedZones.length === 0) {
         // Full document replacement (preserve zoneOrder from preset)
         const freshDoc = clonePlain(presetDoc)
-        for (const z of profile.defaultZoneOrder) {
+        for (const z of profile.value.defaultZoneOrder) {
           const track = freshDoc.tracks[z]
           if (track) {
             track.items = track.items.map(cloneTokenWithFreshIds)
@@ -971,9 +1025,9 @@ export const useEditorStore = defineStore('editor', () => {
     mode: 'replace' | 'append',
     options?: { replacePositive?: boolean; replaceNegative?: boolean },
   ): { appliedTokens: number } {
-    const incomingDoc = buildDocumentFromClassifiedItems(items, profile)
+    const incomingDoc = buildDocumentFromClassifiedItems(items, profile.value)
     if (mode === 'append') {
-      const touchedZones = profile.defaultZoneOrder.filter(
+      const touchedZones = profile.value.defaultZoneOrder.filter(
         (z) => incomingDoc.tracks[z].items.length > 0,
       )
       return applyPresetDocument(incomingDoc, 'append', touchedZones)
@@ -986,7 +1040,7 @@ export const useEditorStore = defineStore('editor', () => {
 
     const includedZones: ZoneId[] = []
     if (replacePositive) {
-      for (const z of profile.zones) {
+      for (const z of profile.value.zones) {
         if (z.polarity === 'positive') includedZones.push(z.id)
       }
     }
@@ -997,53 +1051,29 @@ export const useEditorStore = defineStore('editor', () => {
     if (includedZones.length === 0) {
       return { appliedTokens: 0 }
     }
-    if (includedZones.length === profile.defaultZoneOrder.length) {
+    if (includedZones.length === profile.value.defaultZoneOrder.length) {
       return applyPresetDocument(incomingDoc, 'replace')
     }
     return applyPresetDocument(incomingDoc, 'replace', includedZones)
   }
 
   // ---------------------------------------------------------------------------
-  // Quick starter preset for immediate hands-on workflow
+  // Quick starter preset tailored to the active model profile
   // ---------------------------------------------------------------------------
   function loadStarterTemplate(): void {
-    doc.value = createEmptyPromptDocument(profile)
-    const starter: Array<{ zoneId: ZoneId; raw: string; weight?: number }> = [
-      { zoneId: 'quality', raw: 'masterpiece' },
-      { zoneId: 'quality', raw: 'best_quality' },
-      { zoneId: 'quality', raw: 'very_aesthetic' },
-      { zoneId: 'quality', raw: 'newest' },
-      { zoneId: 'subject', raw: '1girl' },
-      { zoneId: 'subject', raw: 'solo' },
-      { zoneId: 'subject', raw: 'upper_body' },
-      { zoneId: 'artist_style', raw: 'anime_coloring' },
-      { zoneId: 'character', raw: 'original' },
-      { zoneId: 'appearance', raw: 'long_hair' },
-      { zoneId: 'appearance', raw: 'silver_hair' },
-      { zoneId: 'appearance', raw: 'blue_eyes' },
-      { zoneId: 'appearance', raw: 'white_dress' },
-      { zoneId: 'action_expression', raw: 'looking_at_viewer' },
-      { zoneId: 'action_expression', raw: 'light_smile' },
-      { zoneId: 'scene_lighting', raw: 'outdoors' },
-      { zoneId: 'scene_lighting', raw: 'golden_hour' },
-      { zoneId: 'scene_lighting', raw: 'cinematic_lighting', weight: 1.15 },
-      { zoneId: 'scene_lighting', raw: 'depth_of_field' },
-      { zoneId: 'negative', raw: 'worst_quality' },
-      { zoneId: 'negative', raw: 'low_quality' },
-      { zoneId: 'negative', raw: 'lowres' },
-      { zoneId: 'negative', raw: 'bad_anatomy' },
-      { zoneId: 'negative', raw: 'bad_hands' },
-      { zoneId: 'negative', raw: 'extra_digits' },
-      { zoneId: 'negative', raw: 'watermark' },
-      { zoneId: 'negative', raw: 'signature' },
-    ]
-    for (const item of starter) {
-      addTagToken(item.zoneId, { raw: item.raw, weight: item.weight })
+    clearDocument()
+    for (const item of profile.value.starterTemplate) {
+      addTagToken(item.zoneId, {
+        raw: item.raw,
+        zh: item.zh,
+        weight: item.weight,
+      })
     }
   }
 
   return {
     profile,
+    client,
     doc,
     syntaxOptions,
     activeCatalogZoneId,
@@ -1087,6 +1117,8 @@ export const useEditorStore = defineStore('editor', () => {
     setAllZonesCollapsed,
     clearZone,
     clearDocument,
+    resetForActiveProfile,
+    syncSyntaxOptionsForClient,
     resetZoneOrder,
     toggleFormatMode,
     setSyntaxOption,

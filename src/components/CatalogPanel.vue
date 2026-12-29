@@ -22,8 +22,10 @@ import {
 } from 'lucide-vue-next'
 import {
   getZonePolarity,
+  normalizeTagKey,
   type ConflictReason,
   type DanbooruTagCategory,
+  type ProfileQuickTagItem,
   type ZoneId,
 } from '@/core'
 import { useAppStore } from '@/stores/app'
@@ -212,9 +214,40 @@ function handlePickSearchResult(
   const added = editor.addCatalogTag(item.targetZoneId, {
     raw: item.entry.tag,
     zh: item.entry.zh || undefined,
+    isArtistTag: item.entry.category === 'artist',
   })
   if (added) {
     void animateTagSelectFlight(btnEl, added.id, item.targetZoneId, flyLabel, flySub)
+  }
+}
+
+function isQuickTagSelected(q: ProfileQuickTagItem<ZoneId>): boolean {
+  const polarity = getZonePolarity(editor.profile, q.zoneId) ?? 'positive'
+  const key = normalizeTagKey(q.raw, editor.syntaxOptions.preserveUnderscoreWhitelist)
+  if (!key) return false
+  return editor.selectedTagKeysByPolarity[polarity].has(key)
+}
+
+function handlePickQuickTag(q: ProfileQuickTagItem<ZoneId>, event: MouseEvent) {
+  const btnEl = event.currentTarget as HTMLElement | null
+  const polarity = getZonePolarity(editor.profile, q.zoneId) ?? 'positive'
+  const key = normalizeTagKey(q.raw, editor.syntaxOptions.preserveUnderscoreWhitelist)
+  const flyLabel = q.zh || q.raw
+  const flySub = q.zh ? q.raw : undefined
+
+  if (key && editor.selectedTagKeysByPolarity[polarity].has(key)) {
+    const loc = editor.findTagTokenLocation(key, polarity)
+    const fromRect = captureTokenOriginRect(loc?.tokenId ?? null, loc?.zoneId ?? q.zoneId)
+    const recalled = editor.recallTagByKey(key, polarity)
+    if (recalled) {
+      animateTagRecallFlight(fromRect, btnEl, flyLabel, flySub)
+    }
+    return
+  }
+
+  const added = editor.addTagToken(q.zoneId, { raw: q.raw, zh: q.zh })
+  if (added) {
+    void animateTagSelectFlight(btnEl, added.id, q.zoneId, flyLabel, flySub)
   }
 }
 
@@ -539,6 +572,71 @@ function handleAddCustomTag() {
       role="tree"
       aria-label="8 大分区树状标签目录"
     >
+      <!-- Model-Specific Quick Tags Card (Anima / Pony / NovelAI / Flux / SD3.5 / SDXL / SD1.5) -->
+      <section
+        v-if="editor.profile.quickTagGroups && editor.profile.quickTagGroups.length > 0"
+        :aria-label="`${editor.profile.shortName} 专属快捷词`"
+        class="mb-2 rounded-xl border border-emerald-500/30 bg-[#161F34]/85 p-2.5 space-y-2"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span
+              class="h-2 w-2 rounded-full shrink-0"
+              :class="getZoneAccent(editor.profile.accentToken).dot"
+            />
+            <span class="text-xs font-semibold text-slate-100 truncate">
+              {{ editor.profile.shortName }} 专属快捷词
+            </span>
+          </div>
+          <span class="rounded border border-slate-700/70 bg-[#0F172A]/80 px-1.5 py-0.2 font-mono text-[9px] text-slate-300 shrink-0">
+            {{ editor.profile.dialectLabel }}
+          </span>
+        </div>
+
+        <div
+          v-for="group in editor.profile.quickTagGroups"
+          :key="group.id"
+          class="space-y-1"
+        >
+          <div class="text-[10px] font-medium text-slate-400">
+            {{ group.label }}
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button
+              v-for="q in group.items"
+              :key="`${group.id}-${q.zoneId}-${q.raw}`"
+              type="button"
+              :aria-pressed="isQuickTagSelected(q) ? 'true' : 'false'"
+              :title="
+                isQuickTagSelected(q)
+                  ? `已选中「${q.zh}」· 点击收回`
+                  : `${q.raw}${q.desc ? ` · ${q.desc}` : ''} → 归入「${getZoneShortLabel(q.zoneId)}」`
+              "
+              class="group inline-flex max-w-full items-center gap-1 rounded border px-1.5 py-0.5 text-left text-[11px] transition-colors"
+              :class="
+                isQuickTagSelected(q)
+                  ? 'border-slate-700/60 bg-[#141B2D]/85 text-slate-400 opacity-65 hover:opacity-100 hover:border-slate-500 hover:text-slate-200'
+                  : 'border-slate-700/70 bg-[#1E293B] text-slate-100 hover:border-emerald-400/70 hover:bg-[#273449]'
+              "
+              @click="handlePickQuickTag(q, $event)"
+            >
+              <template v-if="isQuickTagSelected(q)">
+                <Check class="h-2.5 w-2.5 shrink-0 text-slate-400 group-hover:hidden" />
+                <Undo2 class="hidden h-2.5 w-2.5 shrink-0 text-slate-200 group-hover:inline-block" />
+              </template>
+              <Plus v-else class="h-2.5 w-2.5 shrink-0 text-emerald-400" />
+              <span class="font-medium truncate">{{ q.zh }}</span>
+              <span
+                v-if="q.raw.length <= 24"
+                class="font-mono text-[10px] text-slate-400 truncate max-w-[115px]"
+              >
+                {{ q.raw }}
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <CatalogTreeNode
         v-for="rootFolder in catalog.catalogTree"
         :key="rootFolder.id"

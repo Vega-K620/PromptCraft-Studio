@@ -25,11 +25,26 @@ const customRatioH = ref<number>(10)
 const metrics = computed(() => paramsStore.resolutionMetrics)
 
 const standardPresets = computed(() =>
-  (paramsStore.knowledgeBase?.aspectPresets ?? []).filter((p) => p.tier === 'standard_1mp'),
+  paramsStore.activeAspectPresets.filter((p) => p.tier === 'standard_1mp'),
 )
 
 const highResPresets = computed(() =>
-  (paramsStore.knowledgeBase?.aspectPresets ?? []).filter((p) => p.tier === 'highres_ref'),
+  paramsStore.activeAspectPresets.filter((p) => p.tier === 'highres_ref'),
+)
+
+const targetMpLabel = computed(() => {
+  const mp = paramsStore.pixelBudget.targetPixels / 1_000_000
+  return mp < 0.5 ? `~${mp.toFixed(2)}MP` : `~${mp.toFixed(1).replace(/\.0$/, '')}MP`
+})
+
+const pixelStep = computed(() => paramsStore.pixelBudget.pixelStep)
+
+const targetBaseSide = computed(() =>
+  Math.round(Math.sqrt(paramsStore.pixelBudget.targetPixels)),
+)
+
+const targetMpExact = computed(() =>
+  (paramsStore.pixelBudget.targetPixels / 1_000_000).toFixed(2),
 )
 
 const activePresets = computed(() =>
@@ -64,12 +79,12 @@ const tierBadge = computed(() => {
   switch (metrics.value.tier) {
     case 'optimal_1mp':
       return {
-        label: '标准 ~1MP 训练桶',
+        label: `标准 ${targetMpLabel.value} 训练桶`,
         className: 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300',
       }
     case 'below_1mp':
       return {
-        label: '低于 1MP (轻量档)',
+        label: `低于 ${targetMpLabel.value} (轻量档)`,
         className: 'border-sky-500/40 bg-sky-500/12 text-sky-300',
       }
     case 'above_1mp':
@@ -126,7 +141,7 @@ function handleApplyCustomRatio() {
       <div class="flex items-center gap-2 min-w-0">
         <Maximize2 class="h-4 w-4 text-emerald-400 shrink-0" />
         <h3 class="text-xs font-semibold text-slate-100">
-          Illustrious ~1MP 画幅与像素桶计算器
+          {{ paramsStore.profile.shortName }} {{ targetMpLabel }} 画幅与像素桶计算器
         </h3>
         <span
           class="inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium"
@@ -152,7 +167,7 @@ function handleApplyCustomRatio() {
           "
           @click="showHighResPresets = false"
         >
-          标准 ~1MP 桶
+          标准 {{ targetMpLabel }} 桶
         </button>
         <button
           type="button"
@@ -162,7 +177,7 @@ function handleApplyCustomRatio() {
               ? 'bg-violet-500 text-slate-950 font-semibold'
               : 'text-slate-400 hover:text-slate-200'
           "
-          title="1.25×–1.5× 边长高分辨率（64px 对齐），主要供二阶段 Hires.fix / 放大重绘使用"
+          :title="`1.25×–1.5× 边长高分辨率（${pixelStep}px 对齐），主要供二阶段 Hires.fix / 放大重绘使用`"
           @click="showHighResPresets = true"
         >
           高分参考档
@@ -217,13 +232,13 @@ function handleApplyCustomRatio() {
                 class="mb-1 flex items-center justify-between text-[11px] text-slate-400"
               >
                 <span>宽度 Width (px)</span>
-                <span class="font-mono text-[10px] text-slate-500">步进 64px</span>
+                <span class="font-mono text-[10px] text-slate-500">步进 {{ pixelStep }}px</span>
               </label>
               <div class="flex items-center gap-1">
                 <button
                   type="button"
                   class="flex h-9 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-[#1E293B] text-slate-300 transition-colors hover:border-emerald-500/60 hover:text-emerald-300"
-                  title="宽度 -64px"
+                  :title="`宽度 -${pixelStep}px`"
                   aria-label="宽度减少 64 像素"
                   @click="paramsStore.stepResolution('width', -1)"
                 >
@@ -242,7 +257,7 @@ function handleApplyCustomRatio() {
                 <button
                   type="button"
                   class="flex h-9 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-[#1E293B] text-slate-300 transition-colors hover:border-emerald-500/60 hover:text-emerald-300"
-                  title="宽度 +64px"
+                  :title="`宽度 +${pixelStep}px`"
                   aria-label="宽度增加 64 像素"
                   @click="paramsStore.stepResolution('width', 1)"
                 >
@@ -269,13 +284,13 @@ function handleApplyCustomRatio() {
                 class="mb-1 flex items-center justify-between text-[11px] text-slate-400"
               >
                 <span>高度 Height (px)</span>
-                <span class="font-mono text-[10px] text-slate-500">步进 64px</span>
+                <span class="font-mono text-[10px] text-slate-500">步进 {{ pixelStep }}px</span>
               </label>
               <div class="flex items-center gap-1">
                 <button
                   type="button"
                   class="flex h-9 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-[#1E293B] text-slate-300 transition-colors hover:border-emerald-500/60 hover:text-emerald-300"
-                  title="高度 -64px"
+                  :title="`高度 -${pixelStep}px`"
                   aria-label="高度减少 64 像素"
                   @click="paramsStore.stepResolution('height', -1)"
                 >
@@ -294,7 +309,7 @@ function handleApplyCustomRatio() {
                 <button
                   type="button"
                   class="flex h-9 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-[#1E293B] text-slate-300 transition-colors hover:border-emerald-500/60 hover:text-emerald-300"
-                  title="高度 +64px"
+                  :title="`高度 +${pixelStep}px`"
                   aria-label="高度增加 64 像素"
                   @click="paramsStore.stepResolution('height', 1)"
                 >
@@ -318,7 +333,7 @@ function handleApplyCustomRatio() {
                 <span class="text-slate-600">|</span>
                 <span>
                   <strong class="text-emerald-300">{{ metrics.megapixels.toFixed(2) }} MP</strong>
-                  <span class="text-slate-400"> ({{ deviationText }} vs 1MP 基准)</span>
+                  <span class="text-slate-400"> ({{ deviationText }} vs {{ targetMpLabel }} 基准)</span>
                 </span>
               </div>
 
@@ -328,7 +343,7 @@ function handleApplyCustomRatio() {
                   class="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-400"
                 >
                   <CheckCircle2 class="h-3 w-3 shrink-0" />
-                  <span>64px 已对齐</span>
+                  <span>{{ pixelStep }}px 已对齐</span>
                 </span>
                 <button
                   v-else
@@ -337,7 +352,7 @@ function handleApplyCustomRatio() {
                   @click="handleSnapBoth"
                 >
                   <AlertCircle class="h-3 w-3 shrink-0" />
-                  <span>一键对齐 64px</span>
+                  <span>一键对齐 {{ pixelStep }}px</span>
                 </button>
               </div>
             </div>
@@ -367,8 +382,8 @@ function handleApplyCustomRatio() {
               </div>
               <div class="flex justify-between font-mono text-[9px] text-slate-500">
                 <span>0 MP</span>
-                <span class="text-emerald-400/80">1.05 MP (1024²)</span>
-                <span>2.10 MP+</span>
+                <span class="text-emerald-400/80">{{ targetMpExact }} MP ({{ targetBaseSide }}²)</span>
+                <span>{{ (Number(targetMpExact) * 2).toFixed(2) }} MP+</span>
               </div>
             </div>
           </div>
@@ -380,7 +395,7 @@ function handleApplyCustomRatio() {
         <div class="flex items-center justify-between text-[11px] text-slate-400">
           <span class="inline-flex items-center gap-1.5 font-medium text-slate-300">
             <Grid2x2 class="h-3.5 w-3.5 text-slate-400" />
-            <span>{{ showHighResPresets ? '高分参考档位 (64px 对齐)' : 'Illustrious ~1MP 常用比例桶' }}</span>
+            <span>{{ showHighResPresets ? `高分参考档位 (${paramsStore.pixelBudget.pixelStep}px 对齐)` : `${paramsStore.profile.shortName} ${targetMpLabel} 常用比例桶` }}</span>
           </span>
           <span class="font-mono text-[10px] text-slate-500">
             精确比例 {{ metrics.exactRatio }} ({{ metrics.decimalRatio }})
@@ -438,7 +453,7 @@ function handleApplyCustomRatio() {
       >
         <div class="flex items-center gap-1.5 text-[11px] text-slate-300">
           <Calculator class="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-          <span>任意比例换算 ~1MP (64px 对齐)：</span>
+          <span>任意比例换算 {{ targetMpLabel }} ({{ pixelStep }}px 对齐)：</span>
         </div>
 
         <div class="flex items-center gap-1.5">

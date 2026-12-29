@@ -88,6 +88,13 @@ export const DEFAULT_UNDERSCORE_PROTECTED_TAGS: ReadonlySet<string> = new Set([
 const SYMBOLIC_KAOMOJI_REGEX = /^[^a-z0-9\s]{1,3}_[^a-z0-9\s]{1,3}$/i
 
 /**
+ * Matches Pony / Anima model score, source, and rating tokens whose underscores
+ * are syntactically required even when output formatMode is `'space'`.
+ */
+const MODEL_SYNTAX_UNDERSCORE_REGEX =
+  /^(?:score_[0-9](?:_up)?|source_(?:anime|pony|furry|cartoon)|rating_(?:safe|questionable|explicit))$/i
+
+/**
  * Unescape ComfyUI weight parentheses (`\(` -> `(`, `\)` -> `)`).
  */
 export function unescapeParentheses(input: string): string {
@@ -114,6 +121,7 @@ export function isUnderscoreProtectedTag(
   if (!cleaned) return false
   if (DEFAULT_UNDERSCORE_PROTECTED_TAGS.has(cleaned)) return true
   if (SYMBOLIC_KAOMOJI_REGEX.test(cleaned)) return true
+  if (MODEL_SYNTAX_UNDERSCORE_REGEX.test(cleaned)) return true
 
   if (extraWhitelist && extraWhitelist.length > 0) {
     for (const item of extraWhitelist) {

@@ -1,9 +1,12 @@
 import {
   DEFAULT_ILLUSTRIOUS_SYNTAX_OPTIONS,
+  type ArtistPrefixMode,
+  type DynamicSyntaxMode,
   type PromptDocument,
   type PromptProfile,
   type PromptTokenItem,
   type SyntaxOptions,
+  type WeightSyntaxMode,
 } from '../types'
 import { formatTagText, formatWeight, isDefaultWeight } from './normalize'
 
@@ -22,25 +25,118 @@ export function resolveSyntaxOptions(
   }
 }
 
+const SENTENCE_TERMINATOR_REGEX = /[.!?。！？]$/
+
+function applyWeightSyntax(
+  body: string,
+  weight: number,
+  mode: WeightSyntaxMode,
+): string {
+  if (mode === 'none' || isDefaultWeight(weight)) {
+    return body
+  }
+  if (mode === 'invokeai') {
+    return `(${body})${formatWeight(weight)}`
+  }
+  if (mode === 'nai-v4') {
+    return `${formatWeight(weight)}::${body}::`
+  }
+  if (mode === 'nai-braces') {
+    const steps = Math.max(-10, Math.min(10, Math.round((weight - 1.0) / 0.05)))
+    if (steps === 0) return body
+    if (steps > 0) {
+      return `${'{'.repeat(steps)}${body}${'}'.repeat(steps)}`
+    }
+    const n = -steps
+    return `${'['.repeat(n)}${body}${']'.repeat(n)}`
+  }
+  return `(${body}:${formatWeight(weight)})`
+}
+
+function formatDynamicBody(
+  activeParts: readonly string[],
+  mode: DynamicSyntaxMode,
+  simplifySingle: boolean,
+): string {
+  if (mode === 'plain-first') {
+    return activeParts[0]!
+  }
+  if (activeParts.length === 1 && simplifySingle) {
+    return activeParts[0]!
+  }
+  if (mode === 'swarm-random') {
+    return `<random:${activeParts.join('|')}>`
+  }
+  if (mode === 'nai-bars') {
+    return `||${activeParts.join('|')}||`
+  }
+  return `{${activeParts.join('|')}}`
+}
+
+function applyArtistPrefixIfTagged(
+  formatted: string,
+  mode: ArtistPrefixMode,
+): string {
+  const trimmed = formatted.trim()
+  const hasAt = trimmed.startsWith('@')
+  const hasArtistColon = /^artist:\s*/i.test(trimmed)
+  if (!hasAt && !hasArtistColon) {
+    return trimmed
+  }
+  const base = hasAt
+    ? trimmed.slice(1).trim()
+    : trimmed.replace(/^artist:\s*/i, '').trim()
+  if (!base) return trimmed
+  if (mode === 'at') return `@${base}`
+  if (mode === 'artist_colon') return `artist:${base}`
+  return base
+}
+
+function joinPromptParts(
+  parts: readonly string[],
+  separator: string,
+  naturalLanguageJoin: boolean,
+): string {
+  if (parts.length === 0) return ''
+  if (!naturalLanguageJoin) {
+    return parts.join(separator)
+  }
+  let out = parts[0]!
+  for (let i = 1; i < parts.length; i += 1) {
+    const prev = out.trimEnd()
+    const next = parts[i]!
+    if (SENTENCE_TERMINATOR_REGEX.test(prev)) {
+      out = `${prev} ${next}`
+    } else {
+      out = `${prev}${separator}${next}`
+    }
+  }
+  return out
+}
+
 /**
- * Serializes a single prompt token into ComfyUI syntax.
+ * Serializes a single prompt token into the configured syntax dialect.
  * Returns `null` when muted, disabled by syntax options, or empty.
  */
 export function serializeToken(
   token: PromptTokenItem,
   options?: Partial<SyntaxOptions>,
+  zoneContext?: { isArtistZone?: boolean },
 ): string | null {
   if (token.muted) return null
   const opts = resolveSyntaxOptions(options)
+  const weightMode: WeightSyntaxMode = opts.weightSyntax ?? 'comfy'
+  const dynamicMode: DynamicSyntaxMode = opts.dynamicSyntax ?? 'braces'
+  const artistMode: ArtistPrefixMode = opts.artistPrefixMode ?? 'none'
 
   switch (token.kind) {
     case 'tag': {
-      const formatted = formatTagText(token.raw, opts)
+      let formatted = formatTagText(token.raw, opts)
       if (!formatted) return null
-      if (isDefaultWeight(token.weight)) {
-        return formatted
+      if (zoneContext?.isArtistZone) {
+        formatted = applyArtistPrefixIfTagged(formatted, artistMode)
       }
-      return `(${formatted}:${formatWeight(token.weight)})`
+      return applyWeightSyntax(formatted, token.weight, weightMode)
     }
 
     case 'dynamic': {
@@ -54,15 +150,13 @@ export function serializeToken(
       }
       if (activeParts.length === 0) return null
 
-      const body =
-        activeParts.length === 1 && opts.simplifySingleDynamicOption
-          ? activeParts[0]!
-          : `{${activeParts.join('|')}}`
+      const body = formatDynamicBody(
+        activeParts,
+        dynamicMode,
+        opts.simplifySingleDynamicOption,
+      )
 
-      if (isDefaultWeight(token.weight)) {
-        return body
-      }
-      return `(${body}:${formatWeight(token.weight)})`
+      return applyWeightSyntax(body, token.weight, weightMode)
     }
 
     case 'break': {
@@ -80,21 +174,22 @@ export function serializeToken(
 }
 
 /**
- * Serializes an ordered list of prompt tokens into a single ComfyUI prompt string.
+ * Serializes an ordered list of prompt tokens into a single prompt string.
  */
 export function serializeTokens(
   tokens: readonly PromptTokenItem[],
   options?: Partial<SyntaxOptions>,
+  zoneContext?: { isArtistZone?: boolean },
 ): string {
   const opts = resolveSyntaxOptions(options)
   const parts: string[] = []
   for (const token of tokens) {
-    const serialized = serializeToken(token, opts)
+    const serialized = serializeToken(token, opts, zoneContext)
     if (serialized) {
       parts.push(serialized)
     }
   }
-  return parts.join(opts.separator)
+  return joinPromptParts(parts, opts.separator, Boolean(opts.naturalLanguageJoin))
 }
 
 /**
@@ -108,7 +203,9 @@ export function serializeZone<TZoneId extends string>(
 ): string {
   const track = doc.tracks[zoneId]
   if (!track || track.muted) return ''
-  return serializeTokens(track.items, options)
+  return serializeTokens(track.items, options, {
+    isArtistZone: zoneId === 'artist_style',
+  })
 }
 
 /**
@@ -157,9 +254,10 @@ export function serializeDocument<TZoneId extends string>(
     }
   }
 
+  const nlJoin = Boolean(opts.naturalLanguageJoin)
   return {
-    positive: positiveParts.join(opts.separator),
-    negative: negativeParts.join(opts.separator),
+    positive: joinPromptParts(positiveParts, opts.separator, nlJoin),
+    negative: joinPromptParts(negativeParts, opts.separator, nlJoin),
     zones,
   }
 }

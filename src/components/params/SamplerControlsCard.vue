@@ -15,7 +15,13 @@ import {
   Copy,
   Check,
 } from 'lucide-vue-next'
-import type { ComfySamplerName, ComfySchedulerName, SamplerGroup } from '@/core'
+import {
+  getClientSamplerDisplayName,
+  getClientSchedulerDisplayName,
+  type ComfySamplerName,
+  type ComfySchedulerName,
+  type SamplerGroup,
+} from '@/core'
 import { useParamsStore } from '@/stores/params'
 import { copyToClipboard } from '@/utils/clipboard'
 
@@ -29,6 +35,21 @@ const activeSampler = computed(() =>
 const activeScheduler = computed(() =>
   schedulers.value.find((sc) => sc.name === paramsStore.params.scheduler),
 )
+const activeClientSamplerAlias = computed(() =>
+  getClientSamplerDisplayName(paramsStore.client, paramsStore.params.sampler),
+)
+const activeClientSchedulerAlias = computed(() =>
+  getClientSchedulerDisplayName(paramsStore.client, paramsStore.params.scheduler),
+)
+const clientNamingBadge = computed(() => {
+  if (paramsStore.client.paramNamingStyle === 'webui') {
+    return '已同步标注 WebUI / Forge 下拉名称'
+  }
+  if (paramsStore.client.paramNamingStyle === 'novelai') {
+    return 'NovelAI Prompt Guidance 参数参考'
+  }
+  return `对齐 ${paramsStore.client.shortName} 原生采样字段`
+})
 
 const copiedParams = ref(false)
 let copiedTimer: ReturnType<typeof setTimeout> | null = null
@@ -160,7 +181,7 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
       </div>
       <div class="flex items-center gap-2">
         <span class="hidden sm:inline font-mono text-[10px] text-slate-400">
-          对齐 ComfyUI 原生节点字段
+          {{ clientNamingBadge }}
         </span>
         <button
           type="button"
@@ -255,7 +276,9 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
             >
               <Compass class="h-3.5 w-3.5 text-sky-400 shrink-0" />
               <span>CFG</span>
-              <span class="font-mono text-[10px] font-normal text-slate-400">引导强度</span>
+              <span class="font-mono text-[10px] font-normal text-slate-400">
+                {{ paramsStore.client.paramNamingStyle === 'novelai' ? 'Prompt Guidance' : '引导强度' }}
+              </span>
             </label>
             <input
               id="pc-param-cfg"
@@ -321,9 +344,18 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
               ({{ filteredSamplers.length }} / {{ samplers.length }})
             </span>
           </div>
-          <span class="rounded border border-violet-500/35 bg-violet-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-violet-300">
-            {{ paramsStore.params.sampler }}
-          </span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="rounded border border-violet-500/35 bg-violet-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-violet-300">
+              {{ paramsStore.params.sampler }}
+            </span>
+            <span
+              v-if="activeClientSamplerAlias"
+              data-webui-sampler-alias
+              class="rounded border border-sky-500/40 bg-sky-500/12 px-2 py-0.5 font-mono text-[11px] font-medium text-sky-300"
+            >
+              WebUI: {{ activeClientSamplerAlias }}
+            </span>
+          </div>
         </div>
 
         <!-- Sampler Filter Pills + Quick Search -->
@@ -406,7 +438,13 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
                 </span>
               </div>
               <div class="mt-0.5 flex items-center justify-between gap-1 text-[10px] text-slate-400">
-                <span class="truncate">{{ s.label }}</span>
+                <span class="truncate">
+                  {{
+                    getClientSamplerDisplayName(paramsStore.client, s.name)
+                      ? `WebUI: ${getClientSamplerDisplayName(paramsStore.client, s.name)}`
+                      : s.label
+                  }}
+                </span>
                 <span class="font-mono text-[9px] text-slate-500 shrink-0">
                   速度:{{ speedBadge(s.speedTier) }}
                 </span>
@@ -437,9 +475,18 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
               ({{ schedulers.length }} 项)
             </span>
           </div>
-          <span class="rounded border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-cyan-300">
-            {{ paramsStore.params.scheduler }}
-          </span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="rounded border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-cyan-300">
+              {{ paramsStore.params.scheduler }}
+            </span>
+            <span
+              v-if="activeClientSchedulerAlias"
+              data-webui-scheduler-alias
+              class="rounded border border-sky-500/40 bg-sky-500/12 px-2 py-0.5 font-mono text-[11px] font-medium text-sky-300"
+            >
+              WebUI: {{ activeClientSchedulerAlias }}
+            </span>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -460,7 +507,11 @@ function speedBadge(tier: 'fast' | 'medium' | 'slow'): string {
               {{ sc.name }}
             </span>
             <span class="mt-0.5 text-[10px] text-slate-400 truncate">
-              {{ sc.label }}
+              {{
+                getClientSchedulerDisplayName(paramsStore.client, sc.name)
+                  ? `WebUI: ${getClientSchedulerDisplayName(paramsStore.client, sc.name)}`
+                  : sc.label
+              }}
             </span>
           </button>
         </div>

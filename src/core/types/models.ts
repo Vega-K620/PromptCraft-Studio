@@ -94,6 +94,20 @@ export interface PromptDocument<TZoneId extends string = ZoneId> {
 
 export type TagFormatMode = 'space' | 'underscore'
 
+export type PromptClientId =
+  | 'comfyui'
+  | 'webui'
+  | 'swarmui'
+  | 'invokeai'
+  | 'novelai'
+  | 'plain-api'
+
+export type WeightSyntaxMode = 'comfy' | 'invokeai' | 'nai-braces' | 'nai-v4' | 'none'
+
+export type DynamicSyntaxMode = 'braces' | 'swarm-random' | 'nai-bars' | 'plain-first'
+
+export type ArtistPrefixMode = 'none' | 'at' | 'artist_colon'
+
 export interface SyntaxOptions {
   /** Output tag word separator style. Illustrious default is `'space'`. */
   formatMode: TagFormatMode
@@ -110,6 +124,14 @@ export interface SyntaxOptions {
   simplifySingleDynamicOption: boolean
   /** Join separator between tokens. Default `', '`. */
   separator: string
+  /** Weight serialization dialect. Default `'comfy'` -> `(tag:1.15)`. */
+  weightSyntax?: WeightSyntaxMode
+  /** Dynamic choice serialization dialect. Default `'braces'` -> `{a|b|c}`. */
+  dynamicSyntax?: DynamicSyntaxMode
+  /** Artist tag prefix conversion inside `artist_style` zone. Default `'none'`. */
+  artistPrefixMode?: ArtistPrefixMode
+  /** Smart punctuation joining for prose sentences (e.g. Flux / Anima / SD3.5). Default `false`. */
+  naturalLanguageJoin?: boolean
   /** Optional additional symbols/kaomoji whose underscores must never be turned into spaces. */
   preserveUnderscoreWhitelist?: readonly string[]
 }

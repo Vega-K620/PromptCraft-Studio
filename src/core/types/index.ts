@@ -1,3 +1,5 @@
 export * from './models'
 export * from './profile'
+export * from './clients'
 export * from './profiles'
+export * from './migration'

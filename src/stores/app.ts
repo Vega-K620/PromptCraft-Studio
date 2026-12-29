@@ -1,9 +1,20 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import {
+  COMFYUI_CLIENT_PROFILE,
   ILLUSTRIOUS_COMFYUI_PROFILE,
+  evaluateModelClientCompatibility,
+  getBuiltinPromptClient,
   getBuiltinPromptProfile,
-  type PromptProfile,
+  listBuiltinPromptClients,
+  listBuiltinPromptProfiles,
+  resolvePromptClient,
+  resolvePromptProfile,
+  type BuiltinPromptProfile,
+  type ModelClientCompatibility,
+  type PromptClientId,
+  type PromptClientProfile,
+  type ZoneId,
 } from '@/core'
 
 export type WorkspaceView = 'prompt' | 'params' | 'debug'
@@ -18,6 +29,37 @@ export interface AppToast {
 
 const THEME_STORAGE_KEY = 'promptcraft_theme_v1'
 const NSFW_AGE_VERIFIED_KEY = 'promptcraft_nsfw_18_verified_v1'
+const ACTIVE_PROFILE_STORAGE_KEY = 'promptcraft_active_profile_v1'
+const ACTIVE_CLIENT_STORAGE_KEY = 'promptcraft_active_client_v1'
+
+function readStoredProfileId(): string {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const saved = window.localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY)
+      if (saved && getBuiltinPromptProfile(saved)) {
+        return saved
+      }
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return ILLUSTRIOUS_COMFYUI_PROFILE.id
+}
+
+function readStoredClientId(fallbackProfileId: string): PromptClientId {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const saved = window.localStorage.getItem(ACTIVE_CLIENT_STORAGE_KEY)
+      const found = saved ? getBuiltinPromptClient(saved) : undefined
+      if (found) {
+        return found.id
+      }
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return resolvePromptProfile(fallbackProfileId).defaultClientId ?? COMFYUI_CLIENT_PROFILE.id
+}
 
 function readStoredNsfwAgeVerified(): boolean {
   try {
@@ -60,7 +102,9 @@ function applyThemeToDocument(mode: ThemeMode): void {
 }
 
 export const useAppStore = defineStore('app', () => {
-  const activeProfileId = ref<string>(ILLUSTRIOUS_COMFYUI_PROFILE.id)
+  const initialProfileId = readStoredProfileId()
+  const activeProfileId = ref<string>(initialProfileId)
+  const activeClientId = ref<PromptClientId>(readStoredClientId(initialProfileId))
   const activeView = ref<WorkspaceView>('prompt')
   const theme = ref<ThemeMode>(readStoredTheme())
 
@@ -80,11 +124,53 @@ export const useAppStore = defineStore('app', () => {
 
   applyThemeToDocument(theme.value)
 
-  const activeProfile = computed<PromptProfile<string>>(
-    () =>
-      getBuiltinPromptProfile(activeProfileId.value) ??
-      ILLUSTRIOUS_COMFYUI_PROFILE,
+  const availableProfiles = computed<BuiltinPromptProfile<ZoneId>[]>(() =>
+    listBuiltinPromptProfiles(),
   )
+
+  const activeProfile = computed<BuiltinPromptProfile<ZoneId>>(() =>
+    resolvePromptProfile(activeProfileId.value),
+  )
+
+  const availableClients = computed<PromptClientProfile[]>(() =>
+    listBuiltinPromptClients(),
+  )
+
+  const activeClient = computed<PromptClientProfile>(() =>
+    resolvePromptClient(activeClientId.value),
+  )
+
+  const modelClientCompatibility = computed<ModelClientCompatibility>(() =>
+    evaluateModelClientCompatibility(activeProfile.value, activeClient.value),
+  )
+
+  function setActiveProfile(profileId: string): boolean {
+    const found = getBuiltinPromptProfile(profileId)
+    if (!found) return false
+    activeProfileId.value = found.id
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, found.id)
+      }
+    } catch {
+      // Ignore storage write failure
+    }
+    return true
+  }
+
+  function setActiveClient(clientId: string): boolean {
+    const found = getBuiltinPromptClient(clientId)
+    if (!found) return false
+    activeClientId.value = found.id
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(ACTIVE_CLIENT_STORAGE_KEY, found.id)
+      }
+    } catch {
+      // Ignore storage write failure
+    }
+    return true
+  }
 
   function setActiveView(view: WorkspaceView): void {
     activeView.value = view
@@ -204,6 +290,11 @@ export const useAppStore = defineStore('app', () => {
   return {
     activeProfileId,
     activeProfile,
+    availableProfiles,
+    activeClientId,
+    activeClient,
+    availableClients,
+    modelClientCompatibility,
     activeView,
     theme,
     importModalOpen,
@@ -214,6 +305,8 @@ export const useAppStore = defineStore('app', () => {
     nsfwCardEnabled,
     ageGateModalOpen,
     toast,
+    setActiveProfile,
+    setActiveClient,
     setActiveView,
     setTheme,
     toggleTheme,

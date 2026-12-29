@@ -1,13 +1,13 @@
 # PromptCraft Studio
 
-> 面向 AI 绘画的结构化提示词编排、ComfyUI 生图参数视觉向导与无损调试工作台  
-> v1.0 深度适配 **Illustrious（SDXL / Danbooru 体系）** 与 **ComfyUI** 工作流，并基于可扩展 `PromptProfile` 架构面向未来多模型（Pony / Flux / SD3.5）平滑演进。
+> 面向 AI 绘画的结构化提示词编排、生图参数视觉向导与无损调试工作台  
+> 采用**「自选生图模型（9 套）× 自选客户端（6 套）」**正交解耦架构：深度适配 **Illustrious / Anima / NoobAI-XL / Pony V6 / NovelAI / Flux.1 / SD 3.5 / SDXL / SD 1.5** 与 **ComfyUI / A1111 WebUI & Forge / SwarmUI / InvokeAI / NovelAI Web / 纯文本 API** 全链路语法规范。
 
-![Version](https://img.shields.io/badge/Version-v1.0.1%20Release-22c55e)
+![Version](https://img.shields.io/badge/Version-v1.0.1%20%2B%20Model%C3%97Client-22c55e)
 ![Status](https://img.shields.io/badge/Phase-Phase%200--5%20All%20Complete-22c55e)
 ![Stack](https://img.shields.io/badge/Stack-Vue%203%20%2B%20TypeScript%20%2B%20Vite%20%2B%20TailwindCSS-42b883)
-![Target](https://img.shields.io/badge/Workflow-ComfyUI%20%7C%20Illustrious-orange)
-![Tests](https://img.shields.io/badge/Vitest-16%20Suites%20%7C%2074%20Tests%20Passing-16a34a)
+![Target](https://img.shields.io/badge/Matrix-9%20Models%20%C3%97%206%20Clients-0ea5e9)
+![Tests](https://img.shields.io/badge/Vitest-18%20Suites%20%7C%2085%20Tests%20Passing-16a34a)
 
 ---
 
@@ -31,12 +31,13 @@
 - **精细多级树状文件目录浏览器 + NSFW (18+) 专项卡片**：左侧词库采用默认全折叠的多级文件树结构（按 8 大分区细分为人物头部/发眼五官、上装/下装/鞋袜配饰、镜头构图、环境光影、精选互斥库、热门 Top 榜单与 A-Z 目录分组，支持「仅中文」过滤、目录内搜索与渐进分页）；内置默认锁定的 **NSFW (18+) 专项分类卡片**，需显式勾选满 18 周岁后解锁，汇总 5 大类成人向提示词并自动归入标准分区。
 - **飞入动画 + 灰态原位收回 + 全量红态冲突锁**：全量 12.9 万词条均接入 O(1) 实时冲突引擎；点选标签时触发 GPU 弧线飞入目标分区，原位变灰保留并支持点击飞回撤销；命中互斥或显式冲突的备选词醒目标红禁用并硬拦截点击，将已选词**单条或整组静音（Mute）**后冲突锁立即释放。
 
-### 2. ComfyUI 双向语法引擎（Phase 1 & 2）
-- **智能括号转义与反解析**：自动转义词条内置括号（如 `rem_(re:zero)` → `rem_\(re:zero\)`），反解析时准确区分权重括号 `(tag:1.15)`、简写加权 `((tag))` 与词条内置括号。
-- **权重精细调节**：支持 `±0.05` 步进按钮、滚轮与内联编辑，中性权重 `1.0` 输出裸词。
-- **空格 / 下划线切换 + 颜文字保护**：默认贴合 Illustrious 空格格式，可一键切换下划线；内置白名单保护 `>_<`、`^_^`、`:d` 等颜文字不被破坏。
-- **扩展与动态语法**：可视化编辑 ComfyUI 动态抽卡 `{a|b|c}`（支持单分支静音）、`BREAK` 分段符与 `<lora:name:weight>` 块。
-- **双模式一键复制**：支持完整 Positive / Negative 一键复制，以及适配多 `CLIP Text Encode` 分段工作流的**按单分区独立复制**。
+### 2. 自选生图模型 × 自选客户端多方言语法引擎（Phase 1, 2 & Multi-Model × Client）
+- **9 套内置生图模型配置包（模型维度）**：支持 `Illustrious`、`Anima (Cosmos + Qwen-3)`、`NoobAI-XL / Animagine`、`Pony Diffusion V6`、`NovelAI (v3 / v4)`、`Flux.1 (Dev / Schnell)`、`SD 3.5 / Qwen-Image`、`SDXL 写实` 与 `SD 1.5 (512px)`；每个模型独立保存草稿与参数，支持一键跨模型词条迁移（自动适配 `score_9` / `score_7` 质量前缀与 `@画师` / `artist:` 前缀）。
+- **6 套主流客户端语法配置包（客户端维度）**：支持自由搭配 `ComfyUI`、`A1111 / Forge / reForge`、`SwarmUI`、`InvokeAI (Compel)`、`NovelAI Web / API` 与 `纯文本 / 云端 API`；切换客户端保留全部已选词条并实时重排语法，同时提供客观的组合兼容标注与 WebUI 采样器/调度器下拉名实时对照（如 `euler_ancestral` → `Euler a`、`dpmpp_2m_sde` → `DPM++ 2M SDE`）。
+- **全方言双向解析与序列化**：
+  - **5 种权重语法**：`(tag:1.15)`（ComfyUI/WebUI/SwarmUI）、`(tag)1.15`（InvokeAI Compel）、`1.15::tag::`（NovelAI v4）、`{tag}/[tag]`（NovelAI v3）、无权重直出（Anima/Flux/SD3.5/纯文本 API）；
+  - **4 种动态抽卡语法**：`{a|b|c}`（ComfyUI/WebUI）、`<random:a|b|c>`（SwarmUI）、`||a|b|c||`（NovelAI）、首项直出（纯文本 API）；
+  - **智能转义、颜文字与评分前缀保护**：自动转义词条内置括号（如 `rem_(re:zero)` → `rem_\(re:zero\)`），在空格模式下自动保护颜文字（`>_<`、`^_^`、`:d`）与 `score_*`/`source_*`/`rating_*` 下划线；支持自然语言句式智能标点拼接、完整与单分区独立一键复制。
 
 ### 3. ComfyUI 生图参数视觉向导面板（Phase 3）
 - **Illustrious `~1MP` 像素桶计算器**：锚定 `1,048,576 px` 训练预算与 `64px` 潜空间步进对齐，内置 9 组 `~1MP` 标准画幅与 4 组高分/二阶段放大档位，支持可视化画幅比例框、横竖翻转与任意自定义宽高比换算。
@@ -98,7 +99,7 @@ PromptCraft Studio/
 │   ├── App.vue
 │   ├── main.ts
 │   └── style.css                      # Dark Mode OLED + Daylight Light 主题 Token
-├── tests/                             # 16 组 Vitest 单元测试与集成回归测试（74 用例）
+├── tests/                             # 18 组 Vitest 单元测试与集成回归测试（85 用例）
 ├── electron/                          # Electron 桌面外壳（app:// 协议 + 原生暗/亮标题栏）
 ├── scripts/                           # 快速预览、词库编译、图标生成与 Release 打包脚本
 ├── dev_tool/                          # （本地开发期辅助）UI/UX 设计规范库，构建与 Git 严格隔离
@@ -150,7 +151,7 @@ npm install
 npm start
 # 或直接双击根目录下的 `start.bat`；也可使用 `npm run dev` 在浏览器打开
 
-# 3. 运行全量核心引擎与状态集成测试（16 suites / 74 tests）
+# 3. 运行全量核心引擎与状态集成测试（18 suites / 85 tests）
 npm run test
 
 # 4. 运行严格 TypeScript 类型检查

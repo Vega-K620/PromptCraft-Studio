@@ -21,6 +21,7 @@ import { useEditorStore } from '@/stores/editor'
 import { useCatalogStore } from '@/stores/catalog'
 import { useParamsStore } from '@/stores/params'
 import { useWorkspaceStore } from '@/stores/workspace'
+import ModelProfileSwitcher from './ModelProfileSwitcher.vue'
 
 const app = useAppStore()
 const editor = useEditorStore()
@@ -521,14 +522,10 @@ function handleClearClick() {
           <h1 class="text-sm font-semibold tracking-tight text-slate-50 truncate">
             PromptCraft Studio
           </h1>
-          <span
-            class="hidden sm:inline-flex items-center rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300 shrink-0"
-          >
-            {{ editor.profile.id }}
-          </span>
+          <ModelProfileSwitcher />
         </div>
         <p class="text-[11px] text-slate-400 truncate hidden md:block">
-          结构化分区编排 · ComfyUI 生图参数向导 · 无损实时编译
+          结构化分区编排 · 自选模型 × 客户端语法 · 生图参数向导
         </p>
       </div>
     </div>
@@ -672,7 +669,7 @@ function handleClearClick() {
           data-header-box
           data-box-role="starter"
           class="inline-flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#1E293B] px-2 py-1.5 text-xs font-medium text-slate-200 transition-colors duration-150 hover:border-emerald-500/50 hover:text-emerald-300"
-          title="载入一组标准 Illustrious 正负面起手词，快速体验选词、冲突与输出"
+          :title="`载入一组标准 ${app.activeProfile.shortName} 正负面起手词，快速体验选词、冲突与输出`"
           aria-label="载入起手模板"
           @click="editor.loadStarterTemplate()"
         >
@@ -768,7 +765,7 @@ function handleClearClick() {
           data-header-box
           data-box-role="reset"
           class="inline-flex items-center gap-1.5 rounded-md border border-slate-700/70 bg-[#1E293B] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors duration-150 hover:border-emerald-500/50 hover:text-emerald-300"
-          title="恢复 Illustrious 默认 ComfyUI 采样参数"
+          :title="`恢复 ${app.activeProfile.shortName} 默认采样参数`"
           aria-label="恢复默认参数"
           @click="paramsStore.resetToDefaults()"
         >

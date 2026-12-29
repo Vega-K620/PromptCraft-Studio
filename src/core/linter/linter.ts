@@ -454,9 +454,10 @@ export function lintPromptDocument<TZoneId extends string>(
     }
   }
 
-  // 3. CLIP 75-Token chunk boundary estimation
+  // 3. Token encoder chunk boundary estimation
   const serialized = serializeDocument(doc, profile, options?.syntaxOptions)
   const chunkSize = profile.paramSpec.clipChunkSize
+  const encoderLabel = profile.paramSpec.tokenEncoderLabel ?? `CLIP ${chunkSize}`
   const positiveTokens = estimateClipTokens(serialized.positive, chunkSize)
   const negativeTokens = estimateClipTokens(serialized.negative, chunkSize)
 
@@ -465,7 +466,7 @@ export function lintPromptDocument<TZoneId extends string>(
       id: nextId('clip_chunk_boundary'),
       code: 'clip_chunk_boundary',
       severity: 'info',
-      message: `正面提示词估算约 ${positiveTokens.estimatedTokens} Tokens，已跨越 CLIP ${chunkSize}-Token 分块边界（共 ${positiveTokens.chunkCount} 块）`,
+      message: `正面提示词估算约 ${positiveTokens.estimatedTokens} Tokens，已跨越 ${encoderLabel} 分块边界（共 ${positiveTokens.chunkCount} 块）`,
       subject: 'positive',
       locations: [],
     })
@@ -476,7 +477,7 @@ export function lintPromptDocument<TZoneId extends string>(
       id: nextId('clip_chunk_boundary'),
       code: 'clip_chunk_boundary',
       severity: 'info',
-      message: `负面提示词估算约 ${negativeTokens.estimatedTokens} Tokens，已跨越 CLIP ${chunkSize}-Token 分块边界（共 ${negativeTokens.chunkCount} 块）`,
+      message: `负面提示词估算约 ${negativeTokens.estimatedTokens} Tokens，已跨越 ${encoderLabel} 分块边界（共 ${negativeTokens.chunkCount} 块）`,
       subject: 'negative',
       locations: [],
     })

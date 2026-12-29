@@ -337,3 +337,22 @@
   - 全量验证 `npm run build`（`vue-tsc` + `tsc` + `vite build` 0 错）、`npm run test`（**16/16 测试文件、74/74 用例全绿**）及 5 大模块 70+ 步实机浏览器交互 QA（全程 0 Console/Vue 错误，逐帧确认轨道展开/折叠平滑过 `56px` 线）。
   - 同步修复 QA 发现的 3 处 UI 细节：补齐亮色主题 `ZoneTrackCard` 顶栏与统计胶囊浅色表面覆盖、抬升全局 Toast 避开底部 Linter 状态栏、固定调试栏「导入策略」下拉框单行不折行。
   - 更新版本号至 `1.0.1`，通过 `npm run release:win` 生成 `release/v1.0.1/` 双分发包（NSIS 安装包 + 绿色 ZIP）、`SHA256SUMS.txt` 与 `RELEASE_NOTES_v1.0.1.md`。
+
+### [Multi-Model × Client Architecture] 2026-12-30 — 自选生图模型（9 套）× 自选客户端（6 套）正交解耦体系
+
+- **架构演进与反向约束落实**：
+  - 将提示词生成规范正交拆分为**生图模型维度（`PromptProfile`）**与**目标客户端维度（`PromptClientProfile`）**：模型负责语义结构、质量/评分/画师前缀、编码器窗口、是否吃权重及训练像素桶；客户端负责权重括号方言、动态抽卡语法、字面括号转义、`BREAK`/`<lora>` 能力及采样器/调度器字段显示名对照。
+  - 严格坚守客观工具定位与零后端耦合原则：模型 × 客户端兼容性提示仅客观陈述事实（原生兼容 / 常规兼容 / 语法预览参考），**零主观风格或参数对错说教**。
+- **核心领域引擎扩展（`src/core/`，纯 TS 零 Vue/DOM 依赖）**：
+  - **9 套内置模型配置包（`src/core/types/profile.ts`、`profiles.ts`、`migration.ts`）**：覆盖 `Illustrious`、`Anima (Cosmos + Qwen-3)`、`NoobAI-XL / Animagine`、`Pony Diffusion V6`、`NovelAI (v3 / v4)`、`Flux.1 (Dev / Schnell)`、`SD 3.5 / Qwen-Image`、`SDXL 写实` 与 `SD 1.5 (512px)`，含各自专属起手模板、快捷词组、编码器窗口（`CLIP 75` / `NAI 225` / `T5 256` / `Qwen-3 512`）、像素桶步进（`64px` / `32px` / `~0.26MP`）与纯 TS 跨模型词条迁移器 `migratePromptDocument`。
+  - **6 套内置客户端配置包与正交组合引擎（`src/core/types/clients.ts`）**：内置 `ComfyUI`、`A1111 / Forge / reForge`、`SwarmUI`、`InvokeAI (Compel)`、`NovelAI Web / API` 与 `纯文本 / 云端 API`；新增 `resolveEffectiveSyntaxOptions(model, client)`、`evaluateModelClientCompatibility(model, client)` 以及 WebUI/Forge 采样器/调度器名称映射（`getClientSamplerDisplayName` / `getClientSchedulerDisplayName`）。
+  - **多方言双向语法引擎升级（`src/core/syntax/normalize.ts`、`serializer.ts`、`parser.ts`）**：
+    - 支持 5 种权重方言：`comfy` `(tag:1.15)`、`invokeai` `(tag)1.15`、`nai-v4` `1.15::tag::`、`nai-braces` `{tag}/[tag]`、`none` 无权重；
+    - 支持 4 种动态抽卡方言：`braces` `{a|b}`、`swarm-random` `<random:a|b>`、`nai-bars` `||a|b||`、`plain-first` 首项直出；
+    - 支持画师前缀规范（`@` / `artist:` / 原样）、`score_*`/`source_*`/`rating_*` 下划线保护、自然语言标点智能拼接与反向解析。
+- **状态仓与前端工作台升级**：
+  - 升级 `src/stores/app.ts`、`editor.ts`、`params.ts`、`workspace.ts` 与 `src/utils/storage/indexedDb.ts`：支持按模型独立持久化草稿与绑定客户端（兼容旧版 `current_draft`）、切换客户端保留全部词条并即时重编语法、切至不兼容模型时自动匹配原生客户端、以及快照保存/回滚还原 `clientId`。
+  - 重构 `src/components/ModelProfileSwitcher.vue` 为顶部「自选模型 × 自选客户端」双胶囊切换器（含生效格式预览、兼容徽章、已存草稿标与一键跨模型迁移），并同步适配 `WorkbenchHeader.vue`、`OutputPanel.vue`（权重/抽卡/画师快捷切换、动态 `Undesired Content` 栏名与组合说明）、`ParamsWorkbench.vue`、`ResolutionBucketCard.vue`（动态像素桶/步进）与 `SamplerControlsCard.vue`（WebUI 采样器/调度器下拉名实时标注、NovelAI `Prompt Guidance` 标示）。
+- **验证结果**：
+  - 新增 `tests/multi-model-profiles.test.ts` 与 `tests/model-client-matrix.test.ts`；在 `vite.config.ts` 调整 `testTimeout: 15000` 消除 18 路并行解压 12.9 万词库时的偶发超时。
+  - 全量验证 `npm run test`（**18/18 测试文件、85/85 用例 100% 通过**）、`npm run build`（`vue-tsc` + `tsc` + `vite build` 零报错）及 9 步端到端实机浏览器 QA（覆盖双胶囊布局、InvokeAI/WebUI/NovelAI/Anima 语法切换、WebUI 采样器别名、独立草稿恢复与暗/亮主题对比度，全程 0 Console 错误）。

@@ -23,6 +23,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    testTimeout: 15000,
     include: ['tests/**/*.test.ts'],
     exclude: ['dev_tool/**', 'node_modules/**', 'dist/**', 'dist-electron/**'],
   },

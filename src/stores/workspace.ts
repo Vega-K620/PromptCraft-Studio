@@ -1,13 +1,22 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import {
-  ILLUSTRIOUS_COMFYUI_PROFILE,
   WORKSPACE_BACKUP_SCHEMA_VERSION,
   createEmptyPromptDocument,
   diffSnapshots,
+  evaluateModelClientCompatibility,
+  migratePromptDocument,
+  resolveEffectiveSyntaxOptions,
+  resolvePromptClient,
+  resolvePromptProfile,
+  type MigratePromptResult,
+  type ModelClientCompatibility,
+  type PromptClientId,
+  type PromptClientProfile,
   type PromptDocument,
   type PromptPreset,
   type PromptPresetKind,
+  type PromptProfile,
   type SnapshotDiffReport,
   type WorkspaceDraft,
   type WorkspaceSnapshot,
@@ -24,6 +33,7 @@ import {
   type StorageBackend,
   type WorkspaceStorageAdapter,
 } from '@/utils/storage'
+import { useAppStore } from './app'
 import { useEditorStore } from './editor'
 import { useParamsStore } from './params'
 
@@ -44,6 +54,7 @@ export interface ImportBackupOutcome {
 }
 
 export const useWorkspaceStore = defineStore('workspace', () => {
+  const appStore = useAppStore()
   const editorStore = useEditorStore()
   const paramsStore = useParamsStore()
 
@@ -54,6 +65,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const storageBackend = ref<StorageBackend>('memory')
   const lastSavedAt = ref<number | null>(null)
   const persistenceError = ref<string | null>(null)
+  const savedDraftProfileIds = ref<string[]>([])
 
   const presets = ref<PromptPreset<ZoneId>[]>([])
   const snapshots = ref<WorkspaceSnapshot<ZoneId>[]>([])
@@ -81,7 +93,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     return diffSnapshots(
       snapshotA.value,
       snapshotB.value,
-      ILLUSTRIOUS_COMFYUI_PROFILE,
+      resolvePromptProfile(snapshotB.value.profileId),
     )
   })
 
@@ -96,6 +108,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     return clonePlain({
       schemaVersion: WORKSPACE_BACKUP_SCHEMA_VERSION,
       profileId: editorStore.profile.id,
+      clientId: appStore.activeClientId,
       doc: editorStore.doc,
       syntaxOptions: editorStore.syntaxOptions,
       params: paramsStore.params,
@@ -110,7 +123,10 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
     try {
       const draft = buildCurrentDraft()
-      await storage.saveDraft(draft)
+      await storage.saveDraft(draft, draft.profileId)
+      if (!savedDraftProfileIds.value.includes(draft.profileId)) {
+        savedDraftProfileIds.value = [...savedDraftProfileIds.value, draft.profileId]
+      }
       lastSavedAt.value = draft.updatedAt
       persistenceError.value = null
     } catch (err) {
@@ -156,20 +172,31 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       const backend = await storage.init()
       storageBackend.value = backend
 
-      const [draft, storedPresets, storedSnapshots] = await Promise.all([
-        storage.loadDraft(),
+      const activeId = appStore.activeProfileId
+      const [draft, draftIds, storedPresets, storedSnapshots] = await Promise.all([
+        storage.loadDraft(activeId),
+        storage.listDraftProfileIds(),
         storage.listPresets(),
         storage.listSnapshots(),
       ])
 
+      savedDraftProfileIds.value = draftIds
       presets.value = storedPresets
       snapshots.value = storedSnapshots
 
       if (draft) {
         suppressAutoSave = true
+        if (draft.clientId) {
+          appStore.setActiveClient(draft.clientId)
+        }
         editorStore.replaceWorkspaceDocument(draft.doc, draft.syntaxOptions)
         paramsStore.setParams(draft.params)
         lastSavedAt.value = draft.updatedAt
+        suppressAutoSave = false
+      } else {
+        suppressAutoSave = true
+        editorStore.resetForActiveProfile()
+        paramsStore.resetToDefaults()
         suppressAutoSave = false
       }
 
@@ -188,7 +215,12 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   function enableAutoSave(debounceMs = 300): void {
     if (autoSaveStopHandle) return
     autoSaveStopHandle = watch(
-      [() => editorStore.doc, () => editorStore.syntaxOptions, () => paramsStore.params],
+      [
+        () => editorStore.doc,
+        () => editorStore.syntaxOptions,
+        () => paramsStore.params,
+        () => appStore.activeClientId,
+      ],
       () => {
         if (suppressAutoSave) return
         if (autoSaveTimer) clearTimeout(autoSaveTimer)
@@ -211,9 +243,167 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Preset Library CRUD & Apply
-  // ---------------------------------------------------------------------------
+  /**
+   * Switches the active target client (e.g. ComfyUI / WebUI / SwarmUI / InvokeAI / NovelAI / Plain API)
+   * while keeping all current prompt tokens intact and recomposing effective syntax options.
+   */
+  async function switchClient(
+    targetClientId: PromptClientId | string,
+  ): Promise<{
+    switched: boolean
+    client: PromptClientProfile
+    compatibility: ModelClientCompatibility
+  }> {
+    const targetClient = resolvePromptClient(targetClientId)
+    if (targetClient.id === appStore.activeClientId) {
+      return {
+        switched: false,
+        client: targetClient,
+        compatibility: appStore.modelClientCompatibility,
+      }
+    }
+
+    suppressAutoSave = true
+    try {
+      appStore.setActiveClient(targetClient.id)
+      editorStore.syncSyntaxOptionsForClient()
+    } finally {
+      suppressAutoSave = false
+    }
+
+    await saveDraftNow()
+    return {
+      switched: true,
+      client: targetClient,
+      compatibility: appStore.modelClientCompatibility,
+    }
+  }
+
+  /**
+   * Switches the active model profile while independently persisting the current
+   * model's draft and seamlessly restoring the target model's saved draft.
+   */
+  async function switchProfile(
+    targetProfileId: string,
+  ): Promise<{
+    switched: boolean
+    restoredDraft: boolean
+    profile: PromptProfile<ZoneId>
+    client: PromptClientProfile
+    autoSwitchedClient: boolean
+  }> {
+    const targetProfile = resolvePromptProfile(targetProfileId)
+    if (targetProfile.id === appStore.activeProfileId) {
+      return {
+        switched: false,
+        restoredDraft: false,
+        profile: targetProfile,
+        client: appStore.activeClient,
+        autoSwitchedClient: false,
+      }
+    }
+
+    // 1. Persist current model draft before leaving
+    await saveDraftNow()
+
+    // 2. Switch profile & load target model's independent draft
+    suppressAutoSave = true
+    let autoSwitchedClient = false
+    try {
+      appStore.setActiveProfile(targetProfile.id)
+      const saved = await storage.loadDraft(targetProfile.id)
+      if (saved) {
+        if (saved.clientId && saved.clientId !== appStore.activeClientId) {
+          appStore.setActiveClient(saved.clientId)
+        }
+        editorStore.replaceWorkspaceDocument(saved.doc, saved.syntaxOptions)
+        paramsStore.setParams(saved.params)
+        lastSavedAt.value = saved.updatedAt
+        return {
+          switched: true,
+          restoredDraft: true,
+          profile: targetProfile,
+          client: appStore.activeClient,
+          autoSwitchedClient,
+        }
+      }
+
+      // If current client is uncommon for the newly selected model (e.g. ComfyUI <-> NovelAI),
+      // auto-select the model's native default client for a smooth start.
+      const compat = evaluateModelClientCompatibility(targetProfile, appStore.activeClient)
+      if (compat.status === 'uncommon' && targetProfile.defaultClientId !== appStore.activeClientId) {
+        appStore.setActiveClient(targetProfile.defaultClientId)
+        autoSwitchedClient = true
+      }
+
+      editorStore.resetForActiveProfile()
+      paramsStore.resetToDefaults()
+      return {
+        switched: true,
+        restoredDraft: false,
+        profile: targetProfile,
+        client: appStore.activeClient,
+        autoSwitchedClient,
+      }
+    } finally {
+      suppressAutoSave = false
+    }
+  }
+
+  /**
+   * Migrates the current model's prompt tokens into another model profile,
+   * preserving the source model's draft and auto-adapting quality/artist prefixes.
+   */
+  async function migrateCurrentPromptToProfile(
+    targetProfileId: string,
+    mode: 'replace' | 'append' = 'replace',
+  ): Promise<MigratePromptResult> {
+    const sourceProfile = appStore.activeProfile
+    const targetProfile = resolvePromptProfile(targetProfileId)
+    const sourceDoc = clonePlain(editorStore.doc)
+
+    // Preserve source model's own draft before switching
+    await saveDraftNow()
+
+    const result = migratePromptDocument(sourceDoc, sourceProfile, targetProfile)
+
+    suppressAutoSave = true
+    try {
+      appStore.setActiveProfile(targetProfile.id)
+      const existingTargetDraft = await storage.loadDraft(targetProfile.id)
+
+      const compat = evaluateModelClientCompatibility(targetProfile, appStore.activeClient)
+      if (compat.status === 'uncommon') {
+        appStore.setActiveClient(targetProfile.defaultClientId)
+      }
+
+      const effectiveSyntax = resolveEffectiveSyntaxOptions(
+        targetProfile,
+        appStore.activeClient,
+      )
+
+      if (mode === 'append' && existingTargetDraft) {
+        editorStore.replaceWorkspaceDocument(
+          existingTargetDraft.doc,
+          existingTargetDraft.syntaxOptions,
+        )
+        editorStore.applyPresetDocument(result.doc, 'append')
+      } else {
+        editorStore.replaceWorkspaceDocument(result.doc, effectiveSyntax)
+      }
+
+      if (existingTargetDraft?.params) {
+        paramsStore.setParams(existingTargetDraft.params)
+      } else {
+        paramsStore.resetToDefaults()
+      }
+    } finally {
+      suppressAutoSave = false
+    }
+
+    await saveDraftNow()
+    return result
+  }
   async function saveCurrentAsPreset(
     input: CreatePresetInput,
   ): Promise<PromptPreset<ZoneId>> {
@@ -223,16 +413,17 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     let presetDoc: PromptDocument<ZoneId>
     let includedZones: ZoneId[] | undefined
 
+    const activeProf = editorStore.profile
     if (
       input.kind === 'prompt_fragment' &&
       input.includedZones &&
       input.includedZones.length > 0
     ) {
       includedZones = [...input.includedZones]
-      presetDoc = createEmptyPromptDocument(ILLUSTRIOUS_COMFYUI_PROFILE)
+      presetDoc = createEmptyPromptDocument(activeProf)
       presetDoc.zoneOrder = [...editorStore.doc.zoneOrder]
       const zoneSet = new Set<ZoneId>(includedZones)
-      for (const z of ILLUSTRIOUS_COMFYUI_PROFILE.defaultZoneOrder) {
+      for (const z of activeProf.defaultZoneOrder) {
         if (zoneSet.has(z)) {
           presetDoc.tracks[z] = clonePlain(editorStore.doc.tracks[z])
         }
@@ -342,6 +533,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       note: note?.trim() || undefined,
       createdAt: now,
       profileId: editorStore.profile.id,
+      clientId: appStore.activeClientId,
       doc: clonePlain(editorStore.doc),
       syntaxOptions: clonePlain(editorStore.syntaxOptions),
       params: clonePlain(paramsStore.params),
@@ -391,6 +583,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   function rollbackToSnapshot(snapshotId: string): boolean {
     const target = snapshots.value.find((s) => s.id === snapshotId)
     if (!target) return false
+    if (target.clientId) {
+      appStore.setActiveClient(target.clientId)
+    }
     editorStore.replaceWorkspaceDocument(target.doc, target.syntaxOptions)
     paramsStore.setParams(clonePlain(target.params))
     void saveDraftNow()
@@ -589,6 +784,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     storageBackend,
     lastSavedAt,
     persistenceError,
+    savedDraftProfileIds,
     presets,
     snapshots,
     selectedDiffAId,
@@ -601,6 +797,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     enableAutoSave,
     disableAutoSave,
     saveDraftNow,
+    switchProfile,
+    switchClient,
+    migrateCurrentPromptToProfile,
     saveCurrentAsPreset,
     applyPreset,
     updatePresetMeta,

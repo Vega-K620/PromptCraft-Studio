@@ -1,8 +1,9 @@
-import type {
-  PromptPreset,
-  WorkspaceDraft,
-  WorkspaceSnapshot,
-  ZoneId,
+import {
+  ILLUSTRIOUS_COMFYUI_PROFILE,
+  type PromptPreset,
+  type WorkspaceDraft,
+  type WorkspaceSnapshot,
+  type ZoneId,
 } from '@/core'
 
 export type StorageBackend = 'indexeddb' | 'localstorage' | 'memory'
@@ -10,9 +11,10 @@ export type StorageBackend = 'indexeddb' | 'localstorage' | 'memory'
 export interface WorkspaceStorageAdapter {
   readonly backend: StorageBackend
   init(): Promise<StorageBackend>
-  loadDraft(): Promise<WorkspaceDraft<ZoneId> | null>
-  saveDraft(draft: WorkspaceDraft<ZoneId>): Promise<void>
-  clearDraft(): Promise<void>
+  loadDraft(profileId?: string): Promise<WorkspaceDraft<ZoneId> | null>
+  saveDraft(draft: WorkspaceDraft<ZoneId>, profileId?: string): Promise<void>
+  clearDraft(profileId?: string): Promise<void>
+  listDraftProfileIds(): Promise<string[]>
   listPresets(): Promise<PromptPreset<ZoneId>[]>
   putPreset(preset: PromptPreset<ZoneId>): Promise<void>
   deletePreset(id: string): Promise<void>
@@ -30,11 +32,29 @@ const STORE_META = 'meta'
 const STORE_PRESETS = 'presets'
 const STORE_SNAPSHOTS = 'snapshots'
 const DRAFT_KEY = 'current_draft'
+const DRAFT_KEY_PREFIX = 'draft:'
 
 const LS_PREFIX = 'promptcraft_studio_v1:'
 const LS_DRAFT_KEY = `${LS_PREFIX}draft`
+const LS_DRAFT_KEY_PREFIX = `${LS_PREFIX}draft:`
 const LS_PRESETS_KEY = `${LS_PREFIX}presets`
 const LS_SNAPSHOTS_KEY = `${LS_PREFIX}snapshots`
+
+const DEFAULT_PROFILE_ID = ILLUSTRIOUS_COMFYUI_PROFILE.id
+
+function resolveMetaDraftKey(profileId?: string): string {
+  if (!profileId || profileId === DEFAULT_PROFILE_ID) return DRAFT_KEY
+  return `${DRAFT_KEY_PREFIX}${profileId}`
+}
+
+function resolveLsDraftKey(profileId?: string): string {
+  if (!profileId || profileId === DEFAULT_PROFILE_ID) return LS_DRAFT_KEY
+  return `${LS_DRAFT_KEY_PREFIX}${profileId}`
+}
+
+function resolveMemoryDraftKey(profileId?: string): string {
+  return profileId || DEFAULT_PROFILE_ID
+}
 
 /**
  * Strips Vue reactive proxies and ensures plain JSON-serializable clones
@@ -119,7 +139,7 @@ export function createWorkspaceStorage(
   let initialized = false
 
   // In-memory fallback backing store
-  let memDraft: WorkspaceDraft<ZoneId> | null = null
+  const memDrafts = new Map<string, WorkspaceDraft<ZoneId>>()
   const memPresets = new Map<string, PromptPreset<ZoneId>>()
   const memSnapshots = new Map<string, WorkspaceSnapshot<ZoneId>>()
 
@@ -196,31 +216,41 @@ export function createWorkspaceStorage(
       return activeBackend
     },
 
-    async loadDraft(): Promise<WorkspaceDraft<ZoneId> | null> {
+    async loadDraft(profileId?: string): Promise<WorkspaceDraft<ZoneId> | null> {
+      const metaKey = resolveMetaDraftKey(profileId)
+      const lsKey = resolveLsDraftKey(profileId)
+      const memKey = resolveMemoryDraftKey(profileId)
+
       const db = await ensureInitialized()
       if (db) {
         try {
           const tx = db.transaction(STORE_META, 'readonly')
           const store = tx.objectStore(STORE_META)
-          const res = await requestToPromise(store.get(DRAFT_KEY))
+          const res = await requestToPromise(store.get(metaKey))
           return (res as WorkspaceDraft<ZoneId> | undefined) ?? null
         } catch {
           // Fall through
         }
       }
       if (activeBackend === 'localstorage') {
-        return readLsJson<WorkspaceDraft<ZoneId> | null>(LS_DRAFT_KEY, null)
+        return readLsJson<WorkspaceDraft<ZoneId> | null>(lsKey, null)
       }
-      return memDraft ? clonePlain(memDraft) : null
+      const existing = memDrafts.get(memKey)
+      return existing ? clonePlain(existing) : null
     },
 
-    async saveDraft(draft: WorkspaceDraft<ZoneId>): Promise<void> {
+    async saveDraft(draft: WorkspaceDraft<ZoneId>, profileId?: string): Promise<void> {
       const plain = clonePlain(draft)
+      const resolvedId = profileId ?? plain.profileId ?? DEFAULT_PROFILE_ID
+      const metaKey = resolveMetaDraftKey(resolvedId)
+      const lsKey = resolveLsDraftKey(resolvedId)
+      const memKey = resolveMemoryDraftKey(resolvedId)
+
       const db = await ensureInitialized()
       if (db) {
         try {
           const tx = db.transaction(STORE_META, 'readwrite')
-          tx.objectStore(STORE_META).put(plain, DRAFT_KEY)
+          tx.objectStore(STORE_META).put(plain, metaKey)
           await transactionDone(tx)
           return
         } catch {
@@ -228,17 +258,21 @@ export function createWorkspaceStorage(
         }
       }
       if (activeBackend === 'localstorage') {
-        writeLsJson(LS_DRAFT_KEY, plain)
+        writeLsJson(lsKey, plain)
       }
-      memDraft = plain
+      memDrafts.set(memKey, plain)
     },
 
-    async clearDraft(): Promise<void> {
+    async clearDraft(profileId?: string): Promise<void> {
+      const metaKey = resolveMetaDraftKey(profileId)
+      const lsKey = resolveLsDraftKey(profileId)
+      const memKey = resolveMemoryDraftKey(profileId)
+
       const db = await ensureInitialized()
       if (db) {
         try {
           const tx = db.transaction(STORE_META, 'readwrite')
-          tx.objectStore(STORE_META).delete(DRAFT_KEY)
+          tx.objectStore(STORE_META).delete(metaKey)
           await transactionDone(tx)
           return
         } catch {
@@ -247,12 +281,47 @@ export function createWorkspaceStorage(
       }
       if (activeBackend === 'localstorage') {
         try {
-          window.localStorage.removeItem(LS_DRAFT_KEY)
+          window.localStorage.removeItem(lsKey)
         } catch {
           // ignore
         }
       }
-      memDraft = null
+      memDrafts.delete(memKey)
+    },
+
+    async listDraftProfileIds(): Promise<string[]> {
+      const ids = new Set<string>()
+      const db = await ensureInitialized()
+      if (db) {
+        try {
+          const tx = db.transaction(STORE_META, 'readonly')
+          const keys = await requestToPromise(tx.objectStore(STORE_META).getAllKeys())
+          for (const k of keys) {
+            if (typeof k !== 'string') continue
+            if (k === DRAFT_KEY) ids.add(DEFAULT_PROFILE_ID)
+            else if (k.startsWith(DRAFT_KEY_PREFIX)) ids.add(k.slice(DRAFT_KEY_PREFIX.length))
+          }
+          return Array.from(ids)
+        } catch {
+          // Fall through
+        }
+      }
+      if (activeBackend === 'localstorage') {
+        try {
+          for (let i = 0; i < window.localStorage.length; i += 1) {
+            const k = window.localStorage.key(i)
+            if (!k) continue
+            if (k === LS_DRAFT_KEY) ids.add(DEFAULT_PROFILE_ID)
+            else if (k.startsWith(LS_DRAFT_KEY_PREFIX)) {
+              ids.add(k.slice(LS_DRAFT_KEY_PREFIX.length))
+            }
+          }
+        } catch {
+          // ignore
+        }
+        return Array.from(ids)
+      }
+      return Array.from(memDrafts.keys())
     },
 
     async listPresets(): Promise<PromptPreset<ZoneId>[]> {

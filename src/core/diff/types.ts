@@ -1,5 +1,6 @@
 import type {
   ComfyGenParams,
+  PromptClientId,
   PromptDocument,
   PromptTokenItem,
   SyntaxOptions,
@@ -16,6 +17,7 @@ export type PromptPresetKind = 'prompt_fragment' | 'full_recipe'
 export interface WorkspaceDraft<TZoneId extends string = ZoneId> {
   schemaVersion: typeof WORKSPACE_BACKUP_SCHEMA_VERSION
   profileId: string
+  clientId?: PromptClientId
   doc: PromptDocument<TZoneId>
   syntaxOptions: SyntaxOptions
   params: ComfyGenParams
@@ -31,6 +33,7 @@ export interface WorkspaceSnapshot<TZoneId extends string = ZoneId> {
   note?: string
   createdAt: number
   profileId: string
+  clientId?: PromptClientId
   doc: PromptDocument<TZoneId>
   syntaxOptions: SyntaxOptions
   params: ComfyGenParams

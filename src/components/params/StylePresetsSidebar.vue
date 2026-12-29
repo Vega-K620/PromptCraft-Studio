@@ -16,7 +16,7 @@ const categoryTabs: Array<{ id: 'all' | StylePresetCategory; label: string }> = 
 ]
 
 const filteredPresets = computed(() => {
-  const list = paramsStore.knowledgeBase?.stylePresets ?? []
+  const list = paramsStore.activeStylePresets
   if (activeCategory.value === 'all') return list
   return list.filter((p) => p.category === activeCategory.value)
 })
@@ -49,7 +49,7 @@ function categoryBadgeClass(cat: StylePresetCategory): string {
         <div class="flex items-center gap-2 min-w-0">
           <Palette class="h-4 w-4 text-emerald-400 shrink-0" />
           <h2 class="text-xs font-semibold text-slate-100 truncate">
-            Illustrious 画风推荐套餐
+            {{ paramsStore.profile.shortName }} 画风推荐套餐
           </h2>
         </div>
         <span class="font-mono text-[10px] text-slate-400 shrink-0">

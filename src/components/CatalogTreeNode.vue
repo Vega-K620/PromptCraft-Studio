@@ -270,6 +270,7 @@ function handlePickLeaf(item: ResolvedLeaf, event: MouseEvent) {
     raw: item.leaf.tag,
     zh: item.leaf.zh || undefined,
     curatedEntry: item.leaf.curatedEntry,
+    isArtistTag: item.leaf.category === 'artist',
   })
   if (added) {
     void animateTagSelectFlight(btnEl, added.id, item.leaf.zoneId, flyLabel, flySub)

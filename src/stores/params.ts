@@ -2,7 +2,6 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import {
   DEFAULT_PIXEL_BUDGET,
-  ILLUSTRIOUS_COMFYUI_PROFILE,
   alignToStep,
   analyzeResolution,
   applyStylePreset,
@@ -12,51 +11,81 @@ import {
   formatComfyParamsSummary,
   normalizeComfyGenParams,
   swapResolution,
+  type AspectRatioPreset,
+  type BuiltinPromptProfile,
   type ComfyGenParams,
   type ComfyParamsKnowledgeBase,
   type ParamImpactReport,
   type ParamsSummaryFormat,
   type PixelBudgetConfig,
+  type PromptClientProfile,
   type ResolutionMetrics,
   type StyleParamPreset,
+  type ZoneId,
 } from '@/core'
+import { useAppStore } from './app'
 
 export const useParamsStore = defineStore('params', () => {
-  const profile = ILLUSTRIOUS_COMFYUI_PROFILE
+  const appStore = useAppStore()
+  const profile = computed<BuiltinPromptProfile<ZoneId>>(() => appStore.activeProfile)
+  const client = computed<PromptClientProfile>(() => appStore.activeClient)
 
   const params = ref<ComfyGenParams>({
-    ...profile.paramSpec.defaultParams,
+    ...profile.value.paramSpec.defaultParams,
   })
   const knowledgeBase = ref<ComfyParamsKnowledgeBase | null>(null)
   const loaded = ref(false)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  const pixelBudget = computed<PixelBudgetConfig>(
-    () => knowledgeBase.value?.pixelBudget ?? DEFAULT_PIXEL_BUDGET,
-  )
+  const pixelBudget = computed<PixelBudgetConfig>(() => {
+    const spec = profile.value.paramSpec
+    const base = knowledgeBase.value?.pixelBudget ?? DEFAULT_PIXEL_BUDGET
+    return {
+      ...base,
+      targetPixels: spec.targetPixelBudget,
+      pixelStep: spec.pixelStep,
+      minResolution: spec.minResolution,
+      maxResolution: spec.maxResolution,
+    }
+  })
+
+  const activeAspectPresets = computed<readonly AspectRatioPreset[]>(() => {
+    if (profile.value.aspectPresets && profile.value.aspectPresets.length > 0) {
+      return profile.value.aspectPresets
+    }
+    return knowledgeBase.value?.aspectPresets ?? []
+  })
+
+  const activeStylePresets = computed<readonly StyleParamPreset[]>(() => {
+    if (profile.value.stylePresets && profile.value.stylePresets.length > 0) {
+      return profile.value.stylePresets
+    }
+    return knowledgeBase.value?.stylePresets ?? []
+  })
 
   const resolutionMetrics = computed<ResolutionMetrics>(() =>
     analyzeResolution(params.value.width, params.value.height, pixelBudget.value),
   )
 
-  const matchedPreset = computed<StyleParamPreset | undefined>(() => {
-    const kb = knowledgeBase.value
-    if (!kb) return undefined
-    return detectMatchingStylePreset(params.value, kb.stylePresets)
-  })
+  const matchedPreset = computed<StyleParamPreset | undefined>(() =>
+    detectMatchingStylePreset(params.value, activeStylePresets.value),
+  )
 
   const impactReport = computed<ParamImpactReport | null>(() => {
     const kb = knowledgeBase.value
     if (!kb) return null
-    return evaluateParamImpacts(params.value, kb)
+    return evaluateParamImpacts(params.value, {
+      ...kb,
+      pixelBudget: pixelBudget.value,
+    })
   })
 
   function getFormattedSummary(format: ParamsSummaryFormat = 'text'): string {
     return formatComfyParamsSummary(params.value, {
       format,
       presetName: matchedPreset.value?.name,
-      profileId: profile.id,
+      profileId: profile.value.id,
       pixelBudget: pixelBudget.value,
     })
   }
@@ -141,7 +170,7 @@ export const useParamsStore = defineStore('params', () => {
   }
 
   function applyAspectPreset(presetId: string): boolean {
-    const preset = knowledgeBase.value?.aspectPresets.find((p) => p.id === presetId)
+    const preset = activeAspectPresets.value.find((p) => p.id === presetId)
     if (!preset) return false
     params.value.width = preset.width
     params.value.height = preset.height
@@ -174,7 +203,7 @@ export const useParamsStore = defineStore('params', () => {
         ...params.value,
         [key]: value,
       },
-      profile.paramSpec,
+      profile.value.paramSpec,
     )
     params.value = next
     if (key !== 'notes') {
@@ -183,32 +212,35 @@ export const useParamsStore = defineStore('params', () => {
   }
 
   function applyStylePresetById(presetId: string): boolean {
-    const preset = knowledgeBase.value?.stylePresets.find((p) => p.id === presetId)
+    const preset = activeStylePresets.value.find((p) => p.id === presetId)
     if (!preset) return false
     params.value = applyStylePreset(params.value, preset)
     return true
   }
 
   function setParams(next: Partial<ComfyGenParams>): void {
-    params.value = normalizeComfyGenParams(next, profile.paramSpec)
+    params.value = normalizeComfyGenParams(next, profile.value.paramSpec)
     syncMatchedPresetId()
   }
 
   function resetToDefaults(): void {
     params.value = {
-      ...profile.paramSpec.defaultParams,
+      ...profile.value.paramSpec.defaultParams,
     }
     syncMatchedPresetId()
   }
 
   return {
     profile,
+    client,
     params,
     knowledgeBase,
     loaded,
     loading,
     error,
     pixelBudget,
+    activeAspectPresets,
+    activeStylePresets,
     resolutionMetrics,
     matchedPreset,
     impactReport,

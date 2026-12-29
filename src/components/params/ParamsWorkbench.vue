@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Palette, SlidersHorizontal } from 'lucide-vue-next'
+import { Palette, SlidersHorizontal, Info } from 'lucide-vue-next'
+import { useAppStore } from '@/stores/app'
+import { useParamsStore } from '@/stores/params'
 import StylePresetsSidebar from './StylePresetsSidebar.vue'
 import ResolutionBucketCard from './ResolutionBucketCard.vue'
 import SamplerControlsCard from './SamplerControlsCard.vue'
 
+const app = useAppStore()
+const paramsStore = useParamsStore()
 const mobilePane = ref<'presets' | 'controls'>('controls')
 </script>
 
@@ -56,6 +60,23 @@ const mobilePane = ref<'presets' | 'controls'>('controls')
         :class="mobilePane === 'controls' ? 'block' : 'hidden lg:block'"
         aria-label="ComfyUI 生图参数配置工作区"
       >
+        <div
+          class="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-[#161F34]/85 px-3.5 py-2.5 text-xs text-slate-300"
+        >
+          <Info class="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
+          <div class="min-w-0 leading-relaxed space-y-0.5">
+            <div>
+              <span class="font-semibold text-slate-100">{{ paramsStore.profile.name }}</span>
+              <span class="mx-1.5 text-slate-500">×</span>
+              <span class="font-semibold text-sky-300">{{ paramsStore.client.name }}</span>
+              <span class="mx-1.5 text-slate-600">·</span>
+              <span>{{ paramsStore.profile.guidanceHint }}</span>
+            </div>
+            <p class="text-[11px] text-slate-400">
+              {{ app.modelClientCompatibility.note }}
+            </p>
+          </div>
+        </div>
         <ResolutionBucketCard />
         <SamplerControlsCard />
       </main>

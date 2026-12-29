@@ -199,7 +199,13 @@ function handleTokenDropOnToken(targetZoneId: ZoneId, targetIndex: number) {
           class="inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-medium text-red-300"
         >
           <ShieldAlert class="h-3 w-3" />
-          负面提示词轨道 (Negative)
+          <span>负面提示词轨道 (Negative)</span>
+          <span
+            v-if="!editor.profile.supportsNegative"
+            class="rounded bg-slate-800/80 px-1.5 py-0.2 text-[10px] text-slate-300"
+          >
+            {{ editor.profile.shortName }} 默认不启用
+          </span>
         </span>
         <div class="h-px flex-1 bg-red-500/25" />
       </div>
